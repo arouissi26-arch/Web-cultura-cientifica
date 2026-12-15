@@ -129,7 +129,7 @@ export const STORY = {
   c3: {
     dur: 8.0, card: true, audio: 'blackhole', seg: 'arrive',
     cam: { via: at(W.B, 0, 30, 640), p: at(W.B, 0, 3.5, 160), l: W.B.toArray(), fov: 34 },
-    params: { grid: 0, disk: 0, bgStar: 1, lens: 1, pal: 3, skyI: 0.22, stars: 0.75, chroma: 0.12, grain: 0, bloom: 0.85 },
+    params: { grid: 0, disk: 0, bgStar: 1, lens: 1, pal: 3, skyI: 0.22, stars: 0.75, chroma: 0.12, grain: 0, bloom: 0.3 },
   },
   // El disc s'encén mentre ens hi acostem, gairebé de cantell (el «plec» d'Interstellar)
   disc: {
@@ -139,7 +139,7 @@ export const STORY = {
     track: [{ at: 0.05, d: 0.7, p: { disk: 1 }, ease: 'power2.inOut' }],
   },
   // Òrbita: de cantell a vist des de dalt (com veiem M87*)
-  eht: { dur: 6.5, ease: 'power2.inOut', cam: { p: at(W.B, 8, 30, 22), l: at(W.B, -6, 0, 2), fov: 40 }, params: { jet: 0.8 } },
+  eht: { dur: 6.5, ease: 'power2.inOut', cam: { p: at(W.B, 8, 30, 22), l: at(W.B, -6, 0, 2), fov: 40 }, params: { jet: 0 } },
   // Caiguda (inspirada en la visualització de NASA Goddard, 2024): aberració, blueshift, l'horitzó
   caiguda: {
     dur: 9.0, audio: 'falling', seg: 'fall', ease: 'none', camEase: 'power2.in',
@@ -175,7 +175,7 @@ export const STORY = {
   c4: {
     dur: 6.2, card: true, audio: 'deep',
     cam: { via: at(W.D, 0, 10, 760), p: at(W.D, 0, 0, 260), l: W.D.toArray(), fov: 42 },
-    params: { ring: 0, sgra: 0, deep: 1, pal: 4, skyI: 0.25, stars: 0.8, grain: 1 },
+    params: { ring: 0, sgra: 0, deep: 1, pal: 4, skyI: 0.25, stars: 0.8, grain: 1, bloom: 1.1 },
   },
   frb: { dur: 3.0, cam: { p: at(W.D, 0, 0, 150), l: W.D.toArray(), fov: 46 }, params: { frb: 1 } },
   magnetar: { dur: 2.8, cam: { p: at(W.D, 8, 3, 112), l: W.D.toArray(), fov: 46 }, params: {} },

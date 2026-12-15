@@ -328,7 +328,7 @@ export const BEATS = [
       { l: null, t: 'Veu tan fi com si llegíssiu un diari a Nova York des de París.' },
     ],
     src: 'ESO, eso1907 (2019)',
-    img: { k: 'sim', t: 'Simulació física. Raig (jet): Simulació. El raig és real; aquesta imatge, no' },
+    img: { k: 'sim', t: 'Simulació física: el disc vist des de dalt. El costat que s\'acosta brilla més i és més blanc (Doppler)' },
     say: 'Mentre girem per veure\'l des de dalt, que és com el veiem nosaltres a M87*: per fotografiar-ne un caldria un telescopi enorme, així que se\'n fan servir molts. Radiotelescopis de tot el planeta observen alhora i després combinen les dades. És com tenir una antena de la mida de la Terra, capaç de llegir un diari a Nova York des de París. (Si voleu, premeu O i gireu el forat negre amb el ratolí; fletxa dreta per continuar.)',
   },
   {

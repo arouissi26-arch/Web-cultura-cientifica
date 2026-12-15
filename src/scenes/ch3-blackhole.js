@@ -317,7 +317,7 @@ export function createBlackHole(engine, { reducedMotion = false } = {}) {
         float Tn = tempProfile(rr);
         // Cos negre desplaçat = cos negre a g·T: color a g·T i intensitat bolomètrica ∝ (g·T)⁴
         float I = pow(Tn * g, 4.0);
-        vec3 col = blackbody(uT0 * Tn * g) * pow(I, 0.6) * 3.2; // I^0,6: estirament de contrast
+        vec3 col = blackbody(uT0 * Tn * g) * pow(I, 0.8) * 1.6; // I^0,8: lleuger estirament de contrast
         return vec4(col * dens, clamp(dens * 1.25, 0.0, 0.97));
       }
 
