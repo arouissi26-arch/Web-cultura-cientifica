@@ -76,7 +76,8 @@ function wipe(layer, beat, { full = false, align = null, zoom = null, to = null 
       apply();
       const tl = gsap.timeline({ paused: true, onUpdate: apply });
       tl.set(m, { seq: 0 }, 0);
-      tl.fromTo(st, { x: 100 }, { x: full || zoom ? 0 : 50, duration: full || zoom ? 2.2 : 1.6, ease: 'power2.inOut' }, 2.4);
+      // Amb una esfera alineada, la línia s'atura al centre del disc (meitat recreació, meitat foto)
+      tl.fromTo(st, { x: 100 }, { x: full || zoom ? 0 : () => m.stopX || 50, duration: full || zoom ? 2.2 : 1.6, ease: 'power2.inOut' }, 2.4);
       tl.set(m, { seq: 1 }, 3.2);
       if (zoom) {
         tl.fromTo(m.el.querySelectorAll('.wipe__lab'), { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.3 }, 4.4);
@@ -153,7 +154,8 @@ function frb(layer, beat, audio) {
     layer,
     build(m) {
       m.el.innerHTML =
-        `<figure class="frbplot"><canvas></canvas><figcaption>${kindHTML('sim', 'Simulació amb la dispersió real de FRB 20200428 (DM = 332,7)')}</figcaption></figure>`;
+        `<figure class="frbplot"><canvas></canvas><figcaption>${kindHTML('sim', 'Simulació amb la dispersió real de FRB 20200428 (DM = 332,7)')}</figcaption></figure>` +
+        `<figure class="frbchime"><img src="${MEDIA.chime.src}" alt="${esc(MEDIA.chime.caption)}" draggable="false"><figcaption>${kindHTML('real', 'CHIME (Canadà), 2019')} <span>${esc(MEDIA.chime.credit)}</span></figcaption></figure>`;
       const cv = m.el.querySelector('canvas');
       const st = { p: 0 };
       m.draw = () => {
@@ -217,6 +219,8 @@ function frb(layer, beat, audio) {
       tl.fromTo(m.el.querySelector('.frbplot'), { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'power2.out' }, 1.6);
       tl.call(() => !m.fastEnter && audio.dispersion?.({ duration: TMAX }), null, 2.6);
       tl.fromTo(st, { p: 0 }, { p: 1, duration: 7, ease: 'none' }, 2.6);
+      // Quan se'n parla: la foto real del radiotelescopi
+      tl.fromTo(m.el.querySelector('.frbchime'), { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'power2.out' }, 10.2);
       m.tl = tl;
     },
     onEnter(m, fast) {
@@ -307,6 +311,7 @@ export function createMoments({ BEATS, audio, bh, gwPlot, reducedMotion }) {
           im.style.left = `${a.x - m.align.cx * w}px`;
           im.style.top = `${a.y - m.align.cy * h}px`;
           im.style.transform = 'none';
+          m.stopX = Math.min(80, Math.max(30, (a.x / window.innerWidth) * 100));
         }
         if (m.id === 'm87' && anchors.bh) {
           const a = anchors.bh;

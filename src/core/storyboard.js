@@ -26,6 +26,7 @@ export const P0 = {
   fade: 0,
   ring: 0,
   sgra: 0,
+  jet: 0, // raig del forat negre (simulació)
   frb: 0,
   deep: 0,
   lrd: 0,
@@ -41,7 +42,6 @@ export const P0 = {
   ifo: 0, // interferòmetre de LIGO (vista zenital)
   blur: 0, // forat negre a la resolució de l'EHT
   face: 0, // forat negre vist de cara (com M87*)
-  chime: 0, // radiotelescopi CHIME
 };
 
 const DIM = 0.55;
@@ -82,10 +82,11 @@ export const STORY = {
     cam: { p: at(W.EN, 4, -10, 9), l: at(W.EN, 0, -2.6, 0), fov: 50 },
     params: { dim: DIM },
   },
+  // Descens a Tità: de lluny, a través de la boira, fins a tocar l'atmosfera (com la Huygens el 2005)
   tita: {
-    dur: 4.6, audio: 'titan', whoosh: true,
-    cam: { p: at(W.TI, 13, 3, 30), l: at(W.TI, -6, 0, 0), fov: 36 },
-    params: { geyser: 0, haze: 0.36, pal: 1, skyI: 0.9, dim: 0 },
+    dur: 6.0, audio: 'titan', whoosh: true, ease: 'power2.inOut',
+    cam: { via: at(W.TI, 18, 7, 36), p: at(W.TI, 4.6, 3.0, 10.4), l: at(W.TI, -2.2, -1.2, 0), fov: 40 },
+    params: { geyser: 0, haze: 0.55, pal: 1, skyI: 0.9, dim: 0 },
   },
   clipper: {
     dur: 4.2, ease: 'power2.inOut',
@@ -124,12 +125,12 @@ export const STORY = {
     cam: { via: at(W.B, 0, 60, 420), p: at(W.B, 0, 12, 150), l: W.B.toArray(), fov: 40 },
     params: { grid: 0, disk: 1, lens: 1, pal: 3, skyI: 0.45, chroma: 0.4 },
   },
-  disc: { dur: 3.6, cam: { p: at(W.B, 4, 5.2, 44), l: at(W.B, -7, 0.4, 0), fov: 40 } },
-  eht: { dur: 3.2, cam: { p: at(W.B, -20, 7, 36), l: at(W.B, 0, 0.4, 0), fov: 40 } },
+  disc: { dur: 3.6, cam: { p: at(W.B, 4, 5.2, 44), l: at(W.B, -7, 0.4, 0), fov: 40 }, params: { jet: 1 } },
+  eht: { dur: 3.2, cam: { p: at(W.B, -20, 7, 36), l: at(W.B, 0, 0.4, 0), fov: 40 }, params: { jet: 0.8 } },
   caiguda: {
     dur: 5.4, audio: 'falling', ease: 'power2.in',
     cam: { p: at(W.B, 0, 0.7, 7.0), l: W.B.toArray(), fov: 64 },
-    params: { fall: 1, chroma: 1.2, skyI: 0.2 },
+    params: { fall: 1, chroma: 1.2, skyI: 0.2, jet: 0 },
   },
   silenci: {
     dur: 2.6, audio: 'silence', ease: 'power3.in',
@@ -157,8 +158,8 @@ export const STORY = {
     cam: { via: at(W.D, 0, 10, 760), p: at(W.D, 0, 0, 260), l: W.D.toArray(), fov: 42 },
     params: { ring: 0, sgra: 0, deep: 1, pal: 4, skyI: 0.25, stars: 0.8 },
   },
-  frb: { dur: 3.0, cam: { p: at(W.D, 0, 0, 150), l: W.D.toArray(), fov: 46 }, params: { frb: 1, chime: 1 } },
-  magnetar: { dur: 2.8, cam: { p: at(W.D, 8, 3, 112), l: W.D.toArray(), fov: 46 }, params: { chime: 0 } },
+  frb: { dur: 3.0, cam: { p: at(W.D, 0, 0, 150), l: W.D.toArray(), fov: 46 }, params: { frb: 1 } },
+  magnetar: { dur: 2.8, cam: { p: at(W.D, 8, 3, 112), l: W.D.toArray(), fov: 46 }, params: {} },
   peryton: { dur: 2.4, cam: { p: at(W.D, 14, 6, 100), l: W.D.toArray(), fov: 46 }, params: { dim: DIM } },
   lrd: {
     dur: 4.2, audio: 'deeper',

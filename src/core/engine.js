@@ -14,7 +14,8 @@ import {
 import { CinemaEffect } from '../fx/CinemaEffect.js';
 
 // Motor de render: un únic renderer, una única càmera, una única escena.
-export function createEngine(canvas, { reducedMotion = false, lowQuality = false } = {}) {
+export function createEngine(canvas, { reducedMotion = false, tier }) {
+  // tier: configuració de src/core/tier.js (resolució, efectes, límit de fps)
   const renderer = new THREE.WebGLRenderer({
     canvas,
     antialias: false, // el compositor treballa en buffers propis; l'antialiàsing no hi arribaria
@@ -22,7 +23,9 @@ export function createEngine(canvas, { reducedMotion = false, lowQuality = false
     depth: true,
     powerPreference: 'high-performance',
   });
-  const maxRatio = lowQuality ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+  // Resolució interna: per sota d'1 es dibuixa a menys píxels i el navegador ho escala
+  const maxRatio = Math.min(window.devicePixelRatio || 1, tier.maxRatio) * tier.scale;
+  const minRatio = tier.low ? 0.6 : 0.75;
   let ratio = maxRatio;
   renderer.setPixelRatio(ratio);
   renderer.setSize(window.innerWidth, window.innerHeight, false);
@@ -39,7 +42,7 @@ export function createEngine(canvas, { reducedMotion = false, lowQuality = false
   const dof = new DepthOfFieldEffect(camera, { focusDistance: 18, focusRange: 6, bokehScale: 0, resolutionScale: 0.5 });
   const dofPass = new EffectPass(camera, dof);
   dofPass.enabled = false;
-  composer.addPass(dofPass);
+  if (tier.dof) composer.addPass(dofPass);
 
   const cinema = new CinemaEffect();
   composer.addPass(new EffectPass(camera, cinema));
@@ -50,13 +53,13 @@ export function createEngine(canvas, { reducedMotion = false, lowQuality = false
     mipmapBlur: true,
     intensity: 1.1,
     radius: 0.78,
-    levels: 7,
+    levels: tier.bloomLevels,
   });
   const tone = new ToneMappingEffect({ mode: ToneMappingMode.AGX });
   const vignette = new VignetteEffect({ offset: 0.28, darkness: 0.72 });
   const grain = new NoiseEffect({ blendFunction: BlendFunction.OVERLAY, premultiply: false });
   grain.blendMode.opacity.value = 0.14;
-  composer.addPass(new EffectPass(camera, bloom, tone, vignette, grain));
+  composer.addPass(tier.grain ? new EffectPass(camera, bloom, tone, vignette, grain) : new EffectPass(camera, bloom, tone, vignette));
 
   // ── Rig de càmera ─────────────────────────────────────────
   // El timeline anima aquest objecte; cada frame se li suma una respiració suau.
@@ -126,13 +129,28 @@ export function createEngine(canvas, { reducedMotion = false, lowQuality = false
   }
   window.addEventListener('resize', resize);
 
-  // Si el portàtil no arriba a ~55 fps, es baixa la resolució interna pas a pas.
+  // Si l'ordinador no arriba al ritme objectiu, es baixa la resolució interna pas a pas.
+  // (Objectiu: ~52 fps; en gama baixa, amb el límit de 30 fps, ~27 fps.)
+  const slow = tier.fpsCap ? 1 / (tier.fpsCap - 3) : 1 / 52;
   let acc = 0;
   let frames = 0;
   let cooldown = 3;
   let qualityLocked = false;
+  // Mitjana mòbil de fps (la fa servir el mode segur automàtic)
+  let fpsAvg = 60;
+  let mAcc = 0;
+  let mFrames = 0;
+  function measure(dt) {
+    mAcc += dt;
+    mFrames++;
+    if (mAcc > 1) {
+      fpsAvg = mFrames / mAcc;
+      mAcc = 0;
+      mFrames = 0;
+    }
+  }
   function adapt(dt) {
-    if (qualityLocked) return;
+    if (qualityLocked || dt <= 0) return;
     if (cooldown > 0) {
       cooldown -= dt;
       return;
@@ -141,8 +159,8 @@ export function createEngine(canvas, { reducedMotion = false, lowQuality = false
     frames++;
     if (acc > 1.5) {
       const avg = acc / frames;
-      if (avg > 1 / 52 && ratio > 0.75) {
-        ratio = Math.max(0.75, +(ratio - 0.25).toFixed(2));
+      if (avg > slow && ratio > minRatio) {
+        ratio = Math.max(minRatio, +(ratio - 0.25).toFixed(2));
         resize();
         cooldown = 2;
       }
@@ -151,9 +169,12 @@ export function createEngine(canvas, { reducedMotion = false, lowQuality = false
     }
   }
 
+  let drawn = 0; // fotogrames dibuixats (per a les mesures)
   function render(dt) {
-    dofPass.enabled = dof.bokehScale > 0.01;
+    drawn++;
+    dofPass.enabled = tier.dof && dof.bokehScale > 0.01;
     composer.render(dt);
+    measure(dt);
     adapt(dt);
   }
 
@@ -177,6 +198,13 @@ export function createEngine(canvas, { reducedMotion = false, lowQuality = false
     get ratio() {
       return ratio;
     },
+    get fps() {
+      return fpsAvg;
+    },
+    get frames() {
+      return drawn;
+    },
+    tier,
     lockQuality(v = true) {
       qualityLocked = v;
     },

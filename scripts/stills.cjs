@@ -1,0 +1,75 @@
+// ─────────────────────────────────────────────────────────────
+//  Genera les imatges fixes del mode segur (src/assets/stills/*.webp)
+//  i les posicions d'Europa, del forat negre i de les columnes de Sgr A*.
+//
+//  Ús:  npm run build && npm run stills && npm run build
+//  Cal Playwright amb Chromium (require('playwright')).
+//  Es fa amb la gamma alta per tenir la millor imatge; a 1280×720 i WebP 55 %.
+// ─────────────────────────────────────────────────────────────
+const { chromium } = require('playwright');
+const fs = require('fs');
+const path = require('path');
+
+const ROOT = path.resolve(__dirname, '..');
+const OUT = path.join(ROOT, 'src/assets/stills');
+const W = 1280;
+const H = 720;
+const Q = 0.55;
+
+(async () => {
+  fs.mkdirSync(OUT, { recursive: true });
+  const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
+  const page = await browser.newPage({ viewport: { width: W, height: H } });
+  page.on('pageerror', (e) => console.error('PAGEERROR', e.message));
+  await page.goto('file://' + path.join(ROOT, 'dist/index.html') + '?debug&nofs&nosafe&gamma=alta');
+  await page.waitForFunction(() => { const b = document.getElementById('pre-start'); return b && !b.disabled; }, null, { timeout: 180000 });
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => window.__ULTIMA && window.__ULTIMA.scenes, null, { timeout: 180000 });
+  // Només el 3D (i les etiquetes lligades al 3D): fora textos, fotos, HUD…
+  await page.addStyleTag({ content: '#stage,#wipes,#photos,#kindtag,.hud-layer,#cursor,#chirp,#safe-toast,#flash,#sweep,#curtain{visibility:hidden!important}' });
+  const n = await page.evaluate(() => window.__ULTIMA.director.count);
+  for (const f of fs.readdirSync(OUT)) if (f.endsWith('.webp')) fs.unlinkSync(path.join(OUT, f));
+  const anchors = {};
+  let bytes = 0;
+  for (let i = 0; i < n; i++) {
+    await page.evaluate((i) => window.__ULTIMA.director.goTo(i, 'jump'), i);
+    await page.waitForFunction((i) => { const d = window.__ULTIMA.director; return Math.abs(d.tl.time() - d.beats[i].time) < 0.01; }, i, { timeout: 120000 });
+    await page.waitForTimeout(1200);
+    // El forat negre sempre nítid (l'emborronat i la imatge real els fa el mode segur per sobre)
+    await page.evaluate(() => { const m = window.__ULTIMA.scenes.ch3.mstate; m.blur = 0; m.real = 0; });
+    await page.waitForTimeout(500);
+    const id = await page.evaluate((i) => window.__ULTIMA.director.beats[i].id, i);
+    const png = await page.screenshot({ type: 'png' });
+    const webp = await page.evaluate(async ({ b64, q }) => {
+      const img = new Image();
+      img.src = 'data:image/png;base64,' + b64;
+      await img.decode();
+      const c = new OffscreenCanvas(img.width, img.height);
+      c.getContext('2d').drawImage(img, 0, 0);
+      const blob = await c.convertToBlob({ type: 'image/webp', quality: q });
+      const buf = new Uint8Array(await blob.arrayBuffer());
+      let s = '';
+      for (let k = 0; k < buf.length; k += 0x8000) s += String.fromCharCode.apply(null, buf.subarray(k, k + 0x8000));
+      return btoa(s);
+    }, { b64: png.toString('base64'), q: Q });
+    const file = path.join(OUT, `${String(i).padStart(2, '0')}-${id}.webp`);
+    fs.writeFileSync(file, Buffer.from(webp, 'base64'));
+    bytes += fs.statSync(file).size;
+    anchors[i] = await page.evaluate(() => {
+      const U = window.__ULTIMA;
+      const w = innerWidth;
+      const h = innerHeight;
+      const r = {};
+      const e = U.anchors.europa;
+      if (U.scenes.ch1.group.visible && e) r.europa = { x: e.x / w, y: e.y / h, r: e.r / h };
+      const b = U.scenes.ch3.screen;
+      if (U.scenes.ch3.group.visible && b && b.on) r.bh = { x: b.x / w, y: b.y / h, r: b.r / h };
+      if (U.P.sgra > 0.02) r.cols = U.compareCols.map((c) => ({ x: parseFloat(c.style.left) / w, y: parseFloat(c.style.top) / h }));
+      return r;
+    });
+    process.stdout.write(`${i} ${id}  `);
+  }
+  fs.writeFileSync(path.join(OUT, 'anchors.json'), JSON.stringify(anchors) + '\n');
+  console.log(`\n${n} imatges, ${(bytes / 1024).toFixed(0)} kB en total`);
+  await browser.close();
+})();

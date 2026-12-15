@@ -59,7 +59,12 @@ export function createPreloader({ reducedMotion }) {
 
   gsap.to(signal, { duration: 1.2, scrambleText: { text: META.signal, chars: '01░▒', speed: 0.5 } });
 
+  const tierEl = document.getElementById('pre-tier');
   return {
+    // Gamma detectada (es mostra petit sota el botó)
+    setTier(label, reason) {
+      if (tierEl) tierEl.textContent = `Qualitat gràfica: ${label} (${reason}) · Tecla S: mode segur amb imatges fixes`;
+    },
     setProgress(p) {
       gsap.to(S, {
         progress: p,

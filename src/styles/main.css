@@ -150,14 +150,17 @@ button { font: inherit; color: inherit; }
   display: grid;
   place-content: center;
   text-align: center;
+  /* Velo fosc horitzontal: el títol es llegeix encara que hi hagi Júpiter al darrere */
+  background: radial-gradient(ellipse 70% 32% at 50% 50%, rgba(0, 0, 0, 0.55), transparent 75%);
+  text-shadow: 0 2px 30px rgba(0, 0, 0, 0.8), 0 0 6px rgba(0, 0, 0, 0.6);
 }
 .t-title {
   font-family: var(--f-sans);
   font-stretch: 125%;
-  font-weight: 800;
+  font-weight: 900;
   font-size: 9.2vw;
   line-height: 0.9;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.02em;
   margin: 0;
   white-space: nowrap;
   font-kerning: none;
@@ -1162,14 +1165,28 @@ body.photo-zoom #kindtag { opacity: 0 !important; }
   position: absolute;
   margin: 0;
   right: 5vw;
-  top: 12vh;
+  top: 10vh;
   width: min(46vw, 900px);
-  height: 52vh;
+  height: 46vh;
   visibility: hidden;
   opacity: 0;
 }
 .frbplot canvas { width: 100%; height: 100%; display: block; border: 1px solid rgba(255, 255, 255, 0.25); }
 .frbplot figcaption { margin-top: 0.8vh; font-size: clamp(0.8rem, 0.95vw, 1.2rem); }
+.frbchime {
+  position: absolute;
+  margin: 0;
+  right: 5vw;
+  bottom: 6vh;
+  width: min(46vw, 900px);
+  display: flex;
+  align-items: flex-end;
+  gap: 1.2vw;
+  visibility: hidden;
+  opacity: 0;
+}
+.frbchime img { height: 24vh; width: auto; display: block; border: 1px solid rgba(255, 255, 255, 0.25); }
+.frbchime figcaption { font-size: clamp(0.72rem, 0.85vw, 1.05rem); color: #c9d2d8; display: grid; gap: 0.5em; }
 
 /* Mite amb foto al costat: el bloc va a l'esquerra */
 .beat--myth.has-media .myth { left: calc(var(--pad) - 2rem); transform: translateY(-50%); width: min(52vw, 56rem); text-align: left; }
@@ -1193,4 +1210,148 @@ body.photo-zoom #kindtag { opacity: 0 !important; }
   visibility: hidden;
   opacity: 0;
   background: radial-gradient(closest-side, rgba(0, 0, 0, 0.55), transparent);
+}
+
+/* ── Mode segur: imatges fixes en lloc del 3D (mai pantalla negra) ── */
+#safe {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: none;
+  background: radial-gradient(ellipse at 60% 40%, #1b2440 0%, #070a14 60%, #020308 100%);
+}
+#safe img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+}
+.is-safe #safe { display: block; }
+.is-safe #gl,
+.is-safe #callouts,
+.is-safe #ifo { visibility: hidden !important; }
+#safe-toast {
+  position: fixed;
+  left: 50%;
+  top: 2.2vh;
+  translate: -50% 0;
+  z-index: 70;
+  max-width: 70vw;
+  padding: 0.7em 1.2em;
+  border: 1px solid rgba(255, 194, 61, 0.6);
+  border-radius: 0.4em;
+  background: rgba(6, 8, 14, 0.88);
+  color: #ffe2a0;
+  font: 600 clamp(0.85rem, 1.05vw, 1.3rem) / 1.35 Archivo, sans-serif;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+.pre__tier {
+  position: absolute;
+  left: 50%;
+  bottom: 4vh;
+  translate: -50% 0;
+  margin: 0;
+  width: max-content;
+  max-width: 90vw;
+  color: var(--dust);
+  font: 500 clamp(0.72rem, 0.85vw, 1rem) / 1.4 Archivo, sans-serif;
+  letter-spacing: 0.02em;
+  text-align: center;
+}
+
+/* ══ Introducció: teletip «EN DIRECTE» ═══════════════════════ */
+#intro {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: #000;
+  color: #eaf1f5;
+  overflow: hidden;
+}
+.intro__screen { position: absolute; inset: 0; background: #000; transform-origin: 50% 50%; }
+.intro__flash { position: absolute; inset: 0; }
+.intro__img { position: absolute; inset: 0; margin: 0; will-change: transform, opacity; }
+.intro__img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.intro__scan {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.2) 0 2px, transparent 2px 4px);
+  pointer-events: none;
+}
+.intro__live,
+.intro__clock {
+  position: absolute;
+  top: 4.4vh;
+  font: 700 clamp(0.8rem, 1.1vw, 1.4rem) / 1 var(--f-sans);
+  letter-spacing: 0.18em;
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  text-shadow: 0 1px 8px #000;
+}
+.intro__live { left: var(--pad); }
+.intro__live i { width: 0.75em; height: 0.75em; border-radius: 50%; background: #ff3347; box-shadow: 0 0 14px #ff3347; }
+.intro__clock { right: var(--pad); color: #aab4bd; letter-spacing: 0.12em; }
+.intro__clock b { font-weight: 700; color: #eaf1f5; font-variant-numeric: tabular-nums; }
+.intro__kind { position: absolute; left: var(--pad); top: 9.5vh; font-size: clamp(0.8rem, 1vw, 1.3rem); }
+.intro__type { position: absolute; left: var(--pad); right: var(--pad); top: 50%; translate: 0 -60%; }
+.intro__type .intro__head { font: 500 clamp(2rem, 4.3vw, 5.6rem) / 1.08 var(--f-serif); margin: 0; max-width: 24ch; }
+.intro__date { margin: 0 0 1.1em; font: 700 clamp(0.8rem, 1.15vw, 1.45rem) / 1 var(--f-sans); letter-spacing: 0.2em; color: #ff5468; }
+.intro__cap { position: absolute; left: var(--pad); bottom: 17vh; max-width: 70vw; text-shadow: 0 2px 24px #000, 0 0 4px #000; }
+.intro__cap .intro__date { color: #ffc23d; margin-bottom: 0.6em; }
+.intro__cap .intro__head { font: 500 clamp(1.6rem, 3.2vw, 4.2rem) / 1.1 var(--f-serif); margin: 0; }
+.intro__cur { display: inline-block; width: 0.48em; height: 0.95em; margin-left: 0.08em; background: #eaf1f5; vertical-align: -0.12em; animation: intro-blink 0.9s steps(1) infinite; }
+@keyframes intro-blink { 50% { opacity: 0; } }
+.intro__tick {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 6vh;
+  height: clamp(2.4rem, 6.6vh, 4.6rem);
+  display: flex;
+  align-items: stretch;
+  background: rgba(10, 12, 18, 0.92);
+  border-block: 1px solid rgba(255, 255, 255, 0.16);
+  font: 600 clamp(0.9rem, 1.4vw, 1.8rem) / 1 var(--f-sans);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.intro__tick > b {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  padding: 0 1.2em;
+  background: #e8112d;
+  color: #fff;
+  font-weight: 900;
+  font-stretch: 125%;
+  letter-spacing: 0.06em;
+}
+.intro__track { display: flex; align-items: center; will-change: transform; }
+.intro__run { display: flex; align-items: center; }
+.intro__run span { margin-left: 2.4em; color: #c9d2d8; }
+.intro__run em { font-style: normal; color: #ffc23d; margin-right: 0.6em; }
+.intro__dot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1.4vw;
+  height: 1.4vw;
+  margin: -0.7vw 0 0 -0.7vw;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 30px 10px rgba(200, 230, 255, 0.9);
+}
+.intro__skip {
+  position: absolute;
+  right: var(--pad);
+  bottom: 1.6vh;
+  margin: 0;
+  font: 500 clamp(0.7rem, 0.85vw, 1rem) / 1 var(--f-sans);
+  color: #7d8792;
 }

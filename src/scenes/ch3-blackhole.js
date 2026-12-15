@@ -109,6 +109,49 @@ export function createBlackHole(engine) {
   diskGroup.add(haze, disk);
   group.add(diskGroup);
 
+  // ── Raig (jet): plasma que surt pels pols a gairebé la velocitat de la llum ──
+  // M87* en té un de real (5.000 anys llum). Aquí és una SIMULACIÓ visual: forma i color inventats.
+  const jetMat = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+    uniforms: { uTime: { value: 0 }, uAlpha: { value: 0 } },
+    vertexShader: /* glsl */ `
+      varying vec3 vP; varying vec3 vN; varying vec3 vV;
+      void main(){
+        vP = position;
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vN = normalize(mat3(modelMatrix) * normal);
+        vV = normalize(cameraPosition - wp.xyz);
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }`,
+    fragmentShader: /* glsl */ `
+      ${NOISE}
+      uniform float uTime; uniform float uAlpha;
+      varying vec3 vP; varying vec3 vN; varying vec3 vV;
+      void main(){
+        float h = abs(vP.y) / 110.0;                       // 0 a la base, 1 a la punta
+        float core = pow(abs(dot(normalize(vN), vV)), 3.5); // més brillant al centre del feix
+        float n = snoise(vec3(vP.x * 0.35, abs(vP.y) * 0.07 - uTime * 1.6, vP.z * 0.35)) * 0.5 + 0.5;
+        float knots = snoise(vec3(0.0, abs(vP.y) * 0.025 - uTime * 0.5, 3.0)) * 0.5 + 0.5; // nusos, com al de M87
+        float a = core * (0.1 + 0.9 * n * n) * (0.5 + knots) * smoothstep(0.03, 0.3, h) * pow(1.0 - h, 1.3) * uAlpha;
+        vec3 col = mix(vec3(0.62, 0.72, 1.0), vec3(0.42, 0.38, 1.0), h);
+        gl_FragColor = vec4(col * a * 0.32, 1.0);
+      }`,
+  });
+  const jetGeo = new THREE.CylinderGeometry(3.4, 0.5, 110, 48, 32, true);
+  jetGeo.translate(0, 55 + 2.5, 0);
+  const jetUp = new THREE.Mesh(jetGeo, jetMat);
+  const jetDown = new THREE.Mesh(jetGeo, jetMat);
+  jetDown.rotation.x = Math.PI;
+  jetUp.renderOrder = jetDown.renderOrder = 2;
+  jetUp.frustumCulled = jetDown.frustumCulled = false;
+  const jet = new THREE.Group();
+  jet.add(jetUp, jetDown);
+  jet.visible = false;
+  diskGroup.add(jet);
+
   // ── Forat negre de Schwarzschild amb traçat de raigs ─────
   // Unitats: radi de Schwarzschild rs = 1 (l'ombra fa 3√3/2 rs ≈ 2,6). Cada píxel llança un
   // fotó cap enrere i n'integra la geodèsica (a = −1,5·h²·r/|r|⁵). Si creua el disc hi suma
@@ -398,6 +441,9 @@ export function createBlackHole(engine) {
       hazeMat.uniforms.uAlpha.value = dim;
       hazeMat.uniforms.uTime.value = clock;
       diskGroup.visible = P.disk > 0.001;
+      jet.visible = P.jet > 0.001 && diskGroup.visible;
+      jetMat.uniforms.uAlpha.value = P.jet * dim;
+      jetMat.uniforms.uTime.value = clock;
       rayMesh.visible = useRay && diskGroup.visible && P.fade < 0.985;
       disk.visible = haze.visible = !useRay && diskGroup.visible;
       if (rayMesh.visible) {
@@ -439,7 +485,9 @@ export function createBlackHole(engine) {
         screen.r = (Math.abs(c1.y - c0.y) / 2) * window.innerHeight;
         screen.on = c0.z < 1;
         const bufH = engine.renderer.getDrawingBufferSize(bufSize).y;
-        compMat.uniforms.uBlurR.value = mstate.blur * screen.r * 0.55 * (bufH / window.innerHeight);
+        // Resolució de l'EHT: feix de ~20 µas (FWHM) per a un anell de ~42 µas de diàmetre
+        // (EHT, ApJL 875, L4, 2019) → σ = 20/2,355 µas ≈ 0,42 del radi de l'anell.
+        compMat.uniforms.uBlurR.value = mstate.blur * screen.r * 0.42 * (bufH / window.innerHeight);
         compMat.uniforms.uKeep.value = 1 - mstate.real;
       }
       lens.on = 0;

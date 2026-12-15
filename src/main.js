@@ -7,6 +7,9 @@ import newsItalicUrl from '@fontsource-variable/newsreader/files/newsreader-lati
 
 import { META, BEATS } from './content/ca.js';
 import { createEngine } from './core/engine.js';
+import { detectTier, TIERS } from './core/tier.js';
+import { createSafeMode } from './ui/safe.js';
+import { createGwPlot } from './ui/gwplot.js';
 import { createDirector } from './core/director.js';
 import { P0 } from './core/storyboard.js';
 import { AudioEngine } from './audio/engine.js';
@@ -20,11 +23,11 @@ import { createPresenter } from './ui/presenter.js';
 import { buildOverlay, splitAll, buildHud, createKindTag } from './ui/overlay.js';
 import { createMoments } from './ui/moments.js';
 import { createPreloader } from './ui/preloader.js';
+import { createIntro } from './ui/intro.js';
 import { initCursor } from './ui/cursor.js';
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const query = new URLSearchParams(location.search);
-const lowQuality = query.has('low');
 
 async function loadFonts() {
   const faces = [
@@ -54,9 +57,27 @@ async function boot() {
   const items = buildOverlay(stage, calloutLayer);
   splitAll(items);
 
+  // ── Gamma de l'ordinador: alta, mitjana, baixa o mode segur (imatges fixes) ──
+  const det = detectTier(query);
+  const tier = TIERS[det.tier];
+  pre.setTier(tier.label, det.reason);
   const canvas = document.getElementById('gl');
-  const engine = createEngine(canvas, { reducedMotion, lowQuality });
-  engine.lowQuality = lowQuality;
+  let engine = null;
+  try {
+    // En mode segur també s'intenta crear el 3D (amb la configuració baixa) per poder-hi tornar amb S
+    engine = createEngine(canvas, { reducedMotion, tier: tier.safe ? TIERS.baixa : tier });
+    engine.lowQuality = engine.tier.low;
+  } catch (err) {
+    console.warn('Sense WebGL: mode segur', err);
+    engine = null;
+  }
+  const has3D = !!engine;
+  const lowQuality = has3D ? engine.lowQuality : true;
+  const safe = createSafeMode({ on: tier.safe || !has3D, locked: !has3D, auto: !query.has('nosafe') });
+  if (!has3D) {
+    // Sense 3D el director només necessita el rig de la càmera (objecte pla)
+    engine = { rig: { x: 0, y: 0, z: 0, tx: 0, ty: 0, tz: -1, fov: 40, roll: 0, shake: 0, breathe: 1 }, ratio: 1, fps: 60 };
+  }
   const audio = new AudioEngine();
   const P = { ...P0 };
 
@@ -86,32 +107,46 @@ async function boot() {
   };
 
   // ── Escenes ──────────────────────────────────────────────
-  const sky = createSky();
-  const stars = createStars(lowQuality ? 5000 : 9000);
-  engine.scene.add(sky.mesh, stars.mesh);
-  sky.mesh.layers.enable(1); // capa 1: el que veu la captura del cel del forat negre
-  stars.mesh.layers.enable(1);
   const chirpCanvas = document.getElementById('chirp');
-  const scenes = {
-    ch1: createOceans(engine),
-    ch2: createWaves(engine, { audio, fx, chirpCanvas, reducedMotion }),
-    ch3: createBlackHole(engine),
-    ch4: createMysteries(engine, { audio, fx, reducedMotion }),
-  };
-  for (const s of Object.values(scenes)) engine.scene.add(s.group);
+  let sky = null;
+  let stars = null;
+  let scenes = null;
+  if (has3D) {
+    sky = createSky();
+    stars = createStars(lowQuality ? 5000 : 9000);
+    engine.scene.add(sky.mesh, stars.mesh);
+    sky.mesh.layers.enable(1); // capa 1: el que veu la captura del cel del forat negre
+    stars.mesh.layers.enable(1);
+    scenes = {
+      ch1: createOceans(engine),
+      ch2: createWaves(engine, { audio, fx, chirpCanvas, reducedMotion }),
+      ch3: createBlackHole(engine),
+      ch4: createMysteries(engine, { audio, fx, reducedMotion }),
+    };
+    for (const s of Object.values(scenes)) engine.scene.add(s.group);
+  }
   // Fotos reals i moments en temps real (barrids, zoom del Webb, EHT, FRB, Pale Blue Dot)
   const photos = createPhotos(BEATS);
-  const moments = createMoments({ BEATS, audio, bh: scenes.ch3.mstate, gwPlot: scenes.ch2.plot, reducedMotion });
-  moments.extra.fusio = () => scenes.ch2.moment.seq;
+  const bhState = has3D ? scenes.ch3.mstate : { blur: 0, real: 0 };
+  const gwPlot = has3D ? scenes.ch2.plot : createGwPlot(chirpCanvas);
+  const moments = createMoments({ BEATS, audio, bh: bhState, gwPlot, reducedMotion });
+  moments.extra.fusio = () => (has3D ? scenes.ch2.moment.seq : 1);
   const kindTag = createKindTag();
   pre.setProgress(0.45);
 
   // Compila tots els shaders ara, i no a mig espectacle
-  try {
-    // Si la gràfica triga massa, no ens quedem penjats: la resta es compila sobre la marxa
-    await Promise.race([engine.renderer.compileAsync(engine.scene, engine.camera), new Promise((r) => setTimeout(r, 8000))]);
-  } catch {
-    engine.renderer.compile(engine.scene, engine.camera);
+  if (has3D) {
+    try {
+      // Si la gràfica triga massa, no ens quedem penjats: la resta es compila sobre la marxa
+      await Promise.race([engine.renderer.compileAsync(engine.scene, engine.camera), new Promise((r) => setTimeout(r, 8000))]);
+    } catch {
+      engine.renderer.compile(engine.scene, engine.camera);
+    }
+    // Si la gràfica es perd (controlador, memòria), no es queda la pantalla negra
+    canvas.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+      safe.set(true, 'auto');
+    });
   }
   pre.setProgress(0.8);
 
@@ -121,7 +156,7 @@ async function boot() {
     items,
     audio,
     reducedMotion,
-    moments: [{ beat: 'fusio', ctrl: scenes.ch2.moment }],
+    moments: has3D ? [{ beat: 'fusio', ctrl: scenes.ch2.moment }] : [],
     hooks: [photos.schedule],
   });
   const hud = buildHud((c) => director.chapter(c));
@@ -144,12 +179,19 @@ async function boot() {
   const anchors = { europa: null, bh: null };
   let introOn = true;
   const compareCols = items.get('sgra').parts.cols;
-  const cin = engine.cinema;
+  const cin = has3D ? engine.cinema : null;
   let frame = 0;
+  // Gamma baixa: tot (3D, textos i introducció) a 30 fps: ritme constant i menys calor
+  if (has3D && engine.tier.fpsCap) gsap.ticker.fps(engine.tier.fpsCap);
 
   function onFrame(time, deltaMs) {
     const dt = Math.min(deltaMs / 1000, 0.05);
     const st = director.tick();
+    if (!has3D || safe.on) {
+      safeFrame(st, dt);
+      return;
+    }
+    if (!introOn) safe.watch(engine.fps, dt);
     engine.updateCamera(time, dt);
     const cam = engine.camera;
 
@@ -166,7 +208,7 @@ async function boot() {
     // Postprocessat
     const warp = Math.min(Math.max(engine.speed / 170 - 0.12, 0), 1) * (reducedMotion ? 0.25 : 1);
     cin.u('uWarp').value = warp;
-    cin.u('uChroma').value = P.chroma + FX.chroma + warp * 0.9;
+    cin.u('uChroma').value = (P.chroma + FX.chroma + warp * 0.9) * engine.tier.chroma;
     // Lent gravitacional: el forat negre del capítol 3, o la parella del capítol 2 (sense anell)
     const lens = scenes.ch3.lens;
     const l2 = scenes.ch2.lens;
@@ -200,23 +242,6 @@ async function boot() {
     engine.bloom.intensity = P.bloom + FX.bloom;
     engine.dof.bokehScale = reducedMotion ? 0 : P.dof;
     engine.dof.cocMaterial.focusDistance = P.focus;
-
-    // Escombrada de llum de les title cards
-    if (P.sweep > 0.001 && P.sweep < 0.999) {
-      sweepEl.style.opacity = (Math.sin(P.sweep * Math.PI) * 0.85).toFixed(3);
-      sweepEl.style.transform = `translateX(${(-50 + P.sweep * 200).toFixed(2)}vw) skewX(-8deg)`;
-    } else if (sweepEl.style.opacity !== '0') {
-      sweepEl.style.opacity = '0';
-    }
-
-    // Accent que muta per capítol
-    const hex = `#${paletteAt(P.pal, accent).getHexString()}`;
-    if (hex !== lastAccent) {
-      root.style.setProperty('--accent', hex);
-      lastAccent = hex;
-    }
-
-    chirpCanvas.style.opacity = P.chirp.toFixed(3);
 
     // Etiquetes de la secció d'Europa
     if (P.europaCut > 0.02 && scenes.ch1.group.visible) {
@@ -253,6 +278,29 @@ async function boot() {
     }
     anchors.bh = scenes.ch3.screen.on ? scenes.ch3.screen : null;
     moments.frame(anchors);
+    domFrame(st);
+    engine.render(dt);
+  }
+
+  // Part del frame que no depèn del 3D (textos, etiquetes, HUD): també corre en mode segur
+  function domFrame(st) {
+    // Escombrada de llum de les title cards
+    if (P.sweep > 0.001 && P.sweep < 0.999) {
+      sweepEl.style.opacity = (Math.sin(P.sweep * Math.PI) * 0.85).toFixed(3);
+      sweepEl.style.transform = `translateX(${(-50 + P.sweep * 200).toFixed(2)}vw) skewX(-8deg)`;
+    } else if (sweepEl.style.opacity !== '0') {
+      sweepEl.style.opacity = '0';
+    }
+
+    // Accent que muta per capítol
+    const hex = `#${paletteAt(P.pal, accent).getHexString()}`;
+    if (hex !== lastAccent) {
+      root.style.setProperty('--accent', hex);
+      lastAccent = hex;
+    }
+
+    chirpCanvas.style.opacity = P.chirp.toFixed(3);
+
 
     const idx = director.index;
     if (idx !== lastCount) {
@@ -274,7 +322,20 @@ async function boot() {
       else kindTag.hide();
     }
     if (frame++ % 3 === 0) hud.update(director.currentChapter, director.chapterProgress());
-    engine.render(dt);
+  }
+
+  // Mode segur: cap render 3D; una imatge fixa per beat i tota la resta igual
+  function safeFrame(st) {
+    safe.show(st.segment);
+    const a = safe.anchors(st.segment);
+    moments.frame(a);
+    if (a.cols && P.sgra > 0.02) {
+      a.cols.forEach((c, i) => {
+        compareCols[i].style.left = `${c.x}px`;
+        compareCols[i].style.top = `${c.y}px`;
+      });
+    }
+    domFrame(st);
   }
   gsap.ticker.add(onFrame);
   gsap.ticker.lagSmoothing(500, 33);
@@ -320,6 +381,15 @@ async function boot() {
 
   // ── Teclat, clic i comandament de presentació (actius des del principi) ──
   let introTl = null;
+  let introDone = null;
+  const intro = createIntro({ audio, reducedMotion, title: items.get('titol').parts, P });
+  // Saltar: sense disparar els sons pendents (suppressEvents) i deixant l'estat final
+  function skipIntro() {
+    introTl.progress(1, true);
+    introTl.kill();
+    intro.finish();
+    introDone && introDone();
+  }
   let presentMode = query.has('presentacio');
   function handleKey(e) {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -330,11 +400,12 @@ async function boot() {
     }
     if (k === 'f' || k === 'F') return toggleFs();
     if (k === 'm' || k === 'M') return toggleSound();
+    if (k === 's' || k === 'S') return safe.toggle();
     // Durant la introducció: qualsevol tecla la salta (excepte en mode presentació)
     if (introOn) {
       if (introTl && !presentMode && !['Shift', 'Tab'].includes(k)) {
         e.preventDefault();
-        introTl.progress(1);
+        skipIntro();
       }
       return;
     }
@@ -368,6 +439,7 @@ async function boot() {
   });
   window.addEventListener('keydown', handleKey);
   canvas.addEventListener('click', () => !introOn && director.next());
+  document.getElementById('safe').addEventListener('click', () => !introOn && director.next());
   // Pantalla completa dins del mateix gest de l'usuari (si el navegador ho permet)
   if (!document.fullscreenElement && !query.has('nofs')) {
     document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => {});
@@ -377,19 +449,19 @@ async function boot() {
   if (query.has('debug')) window.__ULTIMA = { director, P, engine, audio, moments, intro: true };
   await pre.countdown(audio);
 
-  // Títol: les lletres es descodifiquen i el tracking es tanca
-  introTl = gsap.timeline();
-  introTl.call(() => audio.impact({ intensity: 1.1 }));
-  introTl.to(P, { cardDip: 0, duration: 2.0, ease: 'expo.inOut' }, 0);
-  introTl.fromTo(title.big, { letterSpacing: '0.7em' }, { letterSpacing: '0.06em', duration: 3.2, ease: 'expo.out' }, 0);
-  introTl.to(title.split.chars, { autoAlpha: 1, duration: 0.08, stagger: { each: 0.07, from: 'random' }, ease: 'none' }, 0.1);
-  introTl.fromTo(title.small, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 1.2, ease: 'power3.out' }, 1.6);
-  await introTl;
+  // Introducció (≈43 s): teletip, flaixos, col·lapse, silenci i títol (src/ui/intro.js)
+  await new Promise((resolve) => {
+    introTl = intro.build();
+    introTl.eventCallback('onComplete', resolve);
+    introDone = resolve;
+    introTl.play();
+  });
   introOn = false;
+  intro.destroy();
   director.enable();
 
   // Per a proves: window.__ULTIMA = { director, P }
-  if (query.has('debug')) window.__ULTIMA = { director, P, engine, audio, scenes, moments };
+  if (query.has('debug')) window.__ULTIMA = { director, P, engine, audio, scenes, moments, anchors, safe, tier: det, compareCols };
 }
 
 boot().catch((err) => {

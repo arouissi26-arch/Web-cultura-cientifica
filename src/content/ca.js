@@ -22,6 +22,19 @@ export const META = {
   safe: 'Mode segur: imatges fixes',
 };
 
+// ── Introducció: titulars reals, amb data (dia de la notícia o de la publicació) ──
+// still: imatge fixa d'un beat (render de la presentació); media: foto real de media.js
+export const INTRO = [
+  { date: '11/02/2016', head: 'Detectades per primera vegada les ones gravitacionals', still: 13, kind: 'fant', t: 'Metàfora: la malla representa l\'espai-temps', src: 'LIGO/Virgo, PRL 116, 061102' },
+  { date: '10/04/2019', head: 'Primera imatge d\'un forat negre: M87*', media: 'eht-m87', src: 'EHT, ApJL 875, L1' },
+  { date: '28/04/2020', head: 'Un magnetar de la nostra galàxia emet un esclat ràpid de ràdio', still: 33, kind: 'sim', t: 'Simulació d\'un esclat', src: 'CHIME/FRB i STARE2, Nature 587 (2020)' },
+  { date: '12/05/2022', head: 'Primera imatge de Sagitari A*, el forat negre de la Via Làctia', media: 'eht-sgra', src: 'EHT, ApJL 930, L12' },
+  { date: '14/06/2023', head: 'Trobat fòsfor als guèisers d\'Encèlad', media: 'enceladus-geysers', src: 'Postberg et al., Nature 618, 489' },
+  { date: '21/09/2023', head: 'El James Webb detecta diòxid de carboni a Europa', media: 'europa-galileo', src: 'Villanueva et al. i Trumbo i Brown, Science 381' },
+  { date: '14/10/2024', head: 'S\'enlaira la sonda Europa Clipper cap a Júpiter', media: 'clipper-chamber', src: 'NASA' },
+  { date: '01/2026', head: 'CHIME publica el segon catàleg: més de 4.500 esclats ràpids de ràdio', media: 'chime', src: 'CHIME/FRB, arXiv:2601.09399' },
+];
+
 // ── Nivells de certesa (criteri 2) ─────────────────────────
 // Cada nivell té color i FORMA pròpia (cercle ple, mig cercle, cercle buit discontinu, creu),
 // perquè es distingeixi encara que el projector renti els colors o hi hagi daltonisme.
@@ -60,7 +73,7 @@ export const BEATS = [
   {
     id: 'titol', chapter: -1, layout: 'title', who: 'Tots', sec: 42,
     big: 'ÚLTIMA HORA', small: 'Descobriments del cosmos',
-    img: { k: 'fant', t: 'Introducció: titulars reals, imatges de cada fenomen' },
+    img: { k: 'sim', t: 'Recreació 3D. Júpiter i Saturn mai no es veuen així de junts' },
     say: '(Introducció de 40 segons: no parleu. Deixeu que passin els titulars i els flaixos; cada imatge porta la seva etiqueta.)',
   },
   {
@@ -302,7 +315,7 @@ export const BEATS = [
       { l: 'fet', t: 'Un costat brilla més: el gas que s\'acosta a nosaltres sembla més brillant (efecte Doppler).' },
     ],
     src: 'EHT Collaboration, ApJL 875, L5 (2019)',
-    img: { k: 'sim', t: 'Simulació física: cada píxel segueix un raig de llum amb la relativitat general. El disc és inventat' },
+    img: { k: 'sim', t: 'Simulació física: cada píxel segueix un raig de llum amb la relativitat general. El disc i el raig (jet) són inventats' },
     say: 'Un forat negre no emet llum: és negre. El que veiem és el gas que hi cau, que gira, s\'escalfa fins a milions de graus i brilla. Aquesta imatge és una simulació, però feta de debò: l\'ordinador segueix cada raig de llum amb les equacions d\'Einstein. Per això veieu el disc per sobre i per sota: la gravetat corba la llum. I un costat brilla més que l\'altre perquè aquell gas ve cap a nosaltres a una velocitat enorme.',
   },
   {
@@ -314,7 +327,7 @@ export const BEATS = [
       { l: null, t: 'Veu tan fi com si llegíssiu un diari a Nova York des de París.' },
     ],
     src: 'ESO, eso1907 (2019)',
-    img: { k: 'sim', t: 'Simulació física' },
+    img: { k: 'sim', t: 'Simulació física. El raig blau (jet) és una recreació: M87* en té un de real' },
     say: 'Per fotografiar-ne un caldria un telescopi enorme, així que se\'n fan servir molts: radiotelescopis de tot el planeta que observen alhora i després combinen les dades. És com tenir una antena de la mida de la Terra, capaç de llegir un diari a Nova York des de París.',
   },
   {
@@ -402,7 +415,7 @@ export const BEATS = [
       { l: 'fet', t: 'Les freqüències baixes arriben més tard: el gas de l\'espai les frena. Com més retard, més lluny.' },
     ],
     src: 'Lorimer et al., Science (2007) · CHIME/FRB, Nature 587, 54 (2020) · Catàleg 2 (2026)',
-    img: { k: 'sim', t: 'Simulació amb la dispersió real de FRB 20200428. CHIME: recreació, no a escala' },
+    img: { k: 'sim', t: 'Simulació amb la dispersió real de FRB 20200428. A baix, foto real de CHIME' },
     say: 'Els FRB són flaixos de ràdio que duren mil·lisegons i que, en la majoria dels casos, vénen d\'altres galàxies. Mireu el gràfic i escolteu: un FRB no arriba tot de cop. Les freqüències altes arriben abans i les baixes, més tard, perquè el gas que hi ha entre les estrelles les frena. Aquest és el retard real d\'un esclat del 2020: més de sis segons entre la part alta i la baixa. Com més retard, més lluny. El radiotelescopi canadenc CHIME, amb quatre cilindres de 100 metres, n\'ha catalogat més de 4.500.',
   },
   {

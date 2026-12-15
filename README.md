@@ -1,20 +1,30 @@
 # ÚLTIMA HORA — descobriments del cosmos
 
-Experiencia web cinematográfica para la presentación de Cultura Científica.
-Un único plano secuencia en Three.js: la cámara viaja desde las lunas heladas
-hasta el borde del universo observable. Todo el texto visible está en catalán
-(`src/content/ca.js`). Concepto, paleta y storyboard completos en `CONCEPT.md`.
+Presentación web cinematográfica para Cultura Científica (bachillerato). Un único
+plano secuencia en Three.js y GSAP: lunas con océanos, ondas gravitacionales,
+las primeras imágenes de agujeros negros y misterios actuales (FRB, LRD y ORC).
+Todo el texto visible y el guion están en catalán (`src/content/ca.js`).
 
-## Abrir la presentación (lo más fácil)
+- **Guion para los 4 presentadores:** `GUIO.md` (unos 18 min; se genera con `npm run guio`).
+- **Auditoría antes/después:** `AUDITORIA.md`.
+- **Lista para el día de la presentación:** `CHECKLIST-DIA-D.md`.
 
-Doble clic en **`ULTIMA-HORA.html`** (en la raíz del repositorio). Es un único
-archivo con todo dentro y funciona sin internet. **No** abras `index.html` con
-doble clic: es el código fuente y el navegador lo bloquea (se quedaría en la
-pantalla de carga; ahora muestra un aviso).
+## Abrir la presentación
 
-`npm run build` regenera `dist/index.html` y lo copia a `ULTIMA-HORA.html`.
+Doble clic en **`ULTIMA-HORA.html`**. Es un único archivo (unos 5,8 MB) con todo
+dentro y funciona sin internet desde `file://`. **No** abras `index.html`: es el
+código fuente.
 
-## Ejecutar en desarrollo
+Al cargar, la pantalla inicial indica la **calidad gráfica** que ha detectado
+(alta, media, baja o modo seguro).
+
+## Antes de presentar: los nombres
+
+En `src/content/ca.js`, cambia `[Nom 1]`…`[Nom 4]` en `PRESENTERS` y ejecuta
+`npm run build`. Después, ejecuta `npm run guio` para que el guion también los
+lleve.
+
+## Comandos
 
 ```bash
 npm install
@@ -24,28 +34,16 @@ npm install
 npm run dev
 ```
 
-Abre la URL que muestra Vite (normalmente http://localhost:5173).
-
-## Build offline (para el día de la presentación)
-
 ```bash
 npm run build
 ```
 
-Genera **un único archivo** `dist/index.html` (~4 MB) con todo dentro:
-JavaScript, CSS, tipografías, texturas y las 16 fotografías reales. No necesita internet ni servidor:
+`npm run build` genera `dist/index.html` y lo copia a `ULTIMA-HORA.html`.
+`npm run guio` vuelve a generar `GUIO.md` a partir de `ca.js` y cuenta las palabras.
+`npm run stills` vuelve a capturar las imágenes fijas del modo seguro (necesita
+Playwright con Chromium; después hay que volver a hacer `npm run build`).
 
-- **Opción A:** doble clic en `dist/index.html` (probado en Chrome/Chromium con `file://`).
-- **Opción B:** servirlo en local:
-
-```bash
-npx serve dist
-```
-
-Recomendación: copia `dist/index.html` a un USB y pruébalo en el portátil del
-proyector la víspera, con el sonido del aula conectado.
-
-## Controles (modo presentación)
+## Controles
 
 | Tecla | Acción |
 |---|---|
@@ -54,75 +52,85 @@ proyector la víspera, con el sonido del aula conectado.
 | `1` `2` `3` `4` | Saltar al capítulo |
 | `Inicio` / `Fin` | Principio / créditos finales |
 | `F` | Pantalla completa |
-| `M` | Silenciar / activar sonido |
-| `R` | Ampliar / cerrar la foto real del beat (`Esc` también cierra) |
-| `P` | Abrir la vista de presentador (otra ventana: beat actual, siguiente, notas y cronómetro; `0` lo reinicia) |
-| Rueda / trackpad / deslizar | Un gesto = un beat (la inercia del trackpad no salta beats) |
-| Flechas en pantalla | Anterior / siguiente (abajo a la derecha, con contador) |
-| Clic en la escena | Siguiente beat |
+| `M` | Silenciar / activar el sonido |
+| `S` | Modo seguro (imágenes fijas) / volver al 3D |
+| `R` | Ampliar / cerrar la foto real del beat (`Esc` también la cierra) |
+| `P` | Vista del presentador: quién habla, guion, sellos, tipo de imagen, fuente, siguiente beat y cronómetros (`0` los reinicia) |
+| Clic, rueda, deslizar o flechas en pantalla | Siguiente / anterior |
 
-Pulsar «siguiente» durante una transición la termina al momento (no encola beats).
-Al pulsar «Prem per començar» se pide pantalla completa. La interfaz y el cursor
-se ocultan tras 3 s sin mover el ratón.
+**Introducción (≈43 s):** cualquier tecla la salta. Si en la pantalla de inicio
+pulsas `P` (o abres con `?presentacio`), se activa el **modo presentación**:
+la intro se reproduce entera y las teclas no la saltan.
 
-El audio (Web Audio, sintetizado, sin archivos) empieza con la primera pulsación
-en «Prem per començar».
+Cronómetros de la vista del presentador: el del beat se pone ámbar al pasar del
+tiempo objetivo y rojo al pasar del 125 %; el total se pone ámbar si vais más de
+30 s por detrás y rojo si pasáis de los 20 minutos.
 
-## Editar nombres y textos
+## Calidad gráfica y modo seguro
 
-Todo el texto está en `src/content/ca.js`. Cambia `[Nom 1]`…`[Nom 4]` en
-`PRESENTERS` y vuelve a hacer `npm run build`.
+Durante la carga se hace una prueba de unos 250 ms con la tarjeta gráfica
+(`src/core/tier.js`):
+
+| Gama | Qué cambia |
+|---|---|
+| **Alta** | Resolución nativa (hasta ×2), todos los efectos. |
+| **Media** | Resolución hasta ×1,25 y un nivel menos de bloom. |
+| **Baja** | Resolución interna al 75 %, pixel ratio ≤ 1, la mitad de partículas, menos pasos de trazado de rayos en el agujero negro, sin profundidad de campo, sin aberración cromática, sin grano, bloom reducido y un máximo de 30 fps. |
+| **Modo seguro** | Sin 3D: una imagen fija por beat (renders de la misma presentación) con todo lo demás igual (textos, sellos, fotos, gráficos y sonido). |
+
+- El modo seguro se activa solo si no hay WebGL 2, si se pierde el contexto
+  gráfico o si la media baja de 9 fps durante 8 segundos. Con `S` se entra y se sale.
+- Además, en cualquier gama, si no se llega al ritmo objetivo, la resolución
+  baja sola por pasos.
+- Los umbrales de la prueba son **estimaciones**: no se han podido calibrar
+  con portátiles reales, solo con un Chromium sin GPU (SwiftShader).
 
 ## Parámetros de URL
 
-- `?low`: calidad reducida (menos partículas, pixel ratio 1). Úsalo si el
-  portátil del aula va a tirones.
+- `?gamma=alta|mitja|baixa`: fuerza la gama. `?low` equivale a `?gamma=baixa`.
+- `?safe`: empieza en modo seguro. `?nosafe`: nunca pasa al modo seguro automáticamente.
+- `?presentacio`: modo presentación (la intro no se puede saltar).
 - `?nofs`: no pide pantalla completa al empezar.
-- `?nobh`: usa el agujero negro antiguo (partículas + lente de pantalla) en lugar del trazado de rayos, por si el portátil va justo.
-- `?debug`: expone `window.__ULTIMA` en la consola (director, parámetros, motor, audio).
-
-La calidad también se adapta sola: si la media de frame supera ~19 ms, baja el
-pixel ratio por pasos (mínimo 0,75).
+- `?nobh`: agujero negro antiguo (sin trazado de rayos), por si el portátil va justo.
+- `?debug`: expone `window.__ULTIMA` en la consola.
 
 ## Estructura
 
 ```
 src/
-  content/ca.js        todo el texto (catalán) y las fuentes científicas
-  core/engine.js       renderer, cámara, postprocesado, calidad adaptativa
-  core/director.js     línea de tiempo maestra, navegación por beats (teclas, rueda, táctil)
+  content/ca.js        texto, guion (say), segundos (sec), sellos, tipos de imagen, fuentes e intro
+  content/media.js     fotos reales: misión, fecha, crédito, licencia y URL de origen
+  content/gw150914.js  datos reales de GW150914 (GWOSC, CC BY 4.0)
+  core/tier.js         detección de la gama
+  core/engine.js       renderer, cámara, postprocesado y calidad adaptativa
+  core/director.js     línea de tiempo maestra y navegación por beats
   core/storyboard.js   cámara y parámetros de cada beat
-  core/world.js        posiciones de cada escena en el espacio
-  scenes/              cosmos (cielo, estrellas) + un archivo por capítulo
-  fx/CinemaEffect.js   lente gravitacional, ondas de choque, neblina, aberración
-  audio/engine.js      drones, whooshes, impactos y chirp de LIGO sintetizados
-  content/media.js     fotografías reales: misión, fecha, crédito, identificador y URL de origen
-  scenes/carriers.js   naves y objetos que llevan el texto (cofia, placa, Cassini, paracaídas, tubo de LIGO, antena, CHIME, JWST, Disco de Oro)
-  ui/photos.js         paneles «Imatge real» con las fotos de cada beat
-  ui/presenter.js      vista de presentador (tecla P)
-  ui/                  overlay de textos, HUD, cursor magnético, preloader
-  assets/media/        fotos reales (JPG, máx. 1600 px)
-  assets/tex/          texturas de Júpiter y Saturno (Solar System Scope, CC BY 4.0)
+  scenes/              cosmos y un archivo por capítulo
+  fx/CinemaEffect.js   lente gravitacional, onda de choque, neblina y aberración
+  audio/engine.js      sonido sintetizado (drones, chirp de LIGO, dispersión de un FRB…)
+  ui/intro.js          introducción (teletipo, destellos, colapso, título)
+  ui/marks.js          sellos de certeza y etiquetas de tipo de imagen
+  ui/moments.js        barridos recreación ↔ imagen real, zoom JADES, EHT, FRB, Pale Blue Dot
+  ui/gwplot.js         gráficos de GW150914 (simulación y datos reales)
+  ui/safe.js           modo seguro
+  ui/presenter.js      vista del presentador
+  assets/media/        fotos reales
+  assets/stills/       imágenes fijas del modo seguro (WebP, `npm run stills`)
+scripts/guio.mjs       genera GUIO.md
+scripts/stills.cjs     captura las imágenes fijas
 ```
-
-## Texto sobre las naves
-
-Cada beat con texto lo lleva pintado, grabado o iluminado sobre un objeto 3D
-(`carrier` en `src/content/ca.js`). El objeto se escala solo para que su cartel
-ocupe ~44 % del ancho de pantalla; `pos` (`bl`, `tl`, `c`, `br`) elige la esquina.
-El HTML sigue existiendo, oculto visualmente, para lectores de pantalla.
-
-Las naves son **modelos procedurales** inspirados en el hardware real, no los
-modelos 3D oficiales de NASA.
 
 ## Honestidad científica
 
-- El agujero negro del capítulo 3 se calcula de verdad: cada píxel sigue la trayectoria de un fotón en la métrica de Schwarzschild (sombra de 3√3/2 rs, anillo de fotones, Doppler y corrimiento al rojo del disco). El disco es ilustrativo (grosor y textura inventados).
-- Los anillos de M87* y Sgr A* usan como textura las **imágenes reales** del EHT.
-- Las fotos con la etiqueta «Imatge real» son de las misiones citadas (créditos e
-  identificadores en `src/content/media.js` y en los créditos finales).
-- Las naves y escenas 3D son recreaciones (así lo dicen los créditos finales).
-- El corte de Europa no está a escala.
-- El chirp de LIGO suena **ralentizado**: la señal real subió de 35 a 250 Hz en 0,2 s
-  (el propio texto lo indica).
-- Cifras y referencias: `SOURCES` en `src/content/ca.js`.
+- **Sellos de certeza** en cada frase: FET PROVAT (círculo lleno), HIPÒTESI
+  PLAUSIBLE (medio círculo), ESPECULACIÓ (círculo discontinuo) y FALS (cruz).
+  Se distinguen por la forma, no solo por el color.
+- **Etiqueta de tipo de imagen** permanente: imagen real (con su color: real,
+  falso o infrarrojo), reconstrucción a partir de datos, simulación o metáfora.
+- El agujero negro se calcula con trazado de rayos en la métrica de
+  Schwarzschild. El disco y el chorro son recreaciones. No hay rotación (Kerr).
+- El emborronado de M87* usa el haz del EHT (~20 µas para un anillo de ~42 µas).
+- El interferómetro de LIGO exagera el movimiento y lo dice: el real es de unos
+  4·10⁻¹⁸ m, unas 400 veces menos que un protón.
+- Los datos de GW150914 son los de GWOSC; el retraso Hanford–Livingston es de 6,9 ms.
+- Fuentes: `SOURCES` en `ca.js`, en los créditos finales y con enlaces en `GUIO.md`.

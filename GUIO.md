@@ -29,7 +29,7 @@ La introducció (42 s) i el silenci del forat negre (6 s) no tenen text. El torn
 ### 01 · ÚLTIMA HORA
 
 - **Qui parla:** Tots · **Temps:** 42 s · **Paraules:** 0
-- **Imatge:** Fantasia / metàfora (Introducció: titulars reals, imatges de cada fenomen)
+- **Imatge:** Simulació / recreació (Recreació 3D. Júpiter i Saturn mai no es veuen així de junts)
 
 > (Introducció de 40 segons: no parleu. Deixeu que passin els titulars i els flaixos; cada imatge porta la seva etiqueta.)
 
@@ -309,7 +309,7 @@ La introducció (42 s) i el silenci del forat negre (6 s) no tenen text. El torn
 ### 24 · Un forat negre no es veu. El que l'envolta, sí.
 
 - **Qui parla:** [Nom 3] · **Temps:** 36 s · **Paraules:** 79
-- **Imatge:** Simulació / recreació (Simulació física: cada píxel segueix un raig de llum amb la relativitat general. El disc és inventat)
+- **Imatge:** Simulació / recreació (Simulació física: cada píxel segueix un raig de llum amb la relativitat general. El disc i el raig (jet) són inventats)
 - **Frases a la pantalla:**
   - [FET PROVAT] El gas que hi cau fa un disc, s'escalfa a milions de graus i brilla.
   - [FET PROVAT] Un costat brilla més: el gas que s'acosta a nosaltres sembla més brillant (efecte Doppler).
@@ -322,7 +322,7 @@ La introducció (42 s) i el silenci del forat negre (6 s) no tenen text. El torn
 ### 25 · Un telescopi de la mida de la Terra.
 
 - **Qui parla:** [Nom 3] · **Temps:** 22 s · **Paraules:** 48
-- **Imatge:** Simulació / recreació (Simulació física)
+- **Imatge:** Simulació / recreació (Simulació física. El raig blau (jet) és una recreació: M87* en té un de real)
 - **Frases a la pantalla:**
   - [FET PROVAT] Radiotelescopis de tot el món observen alhora i ajunten les dades com si fossin una sola antena.
   - [—] Veu tan fi com si llegíssiu un diari a Nova York des de París.
@@ -420,7 +420,7 @@ La introducció (42 s) i el silenci del forat negre (6 s) no tenen text. El torn
 ### 33 · Un flaix de ràdio de mil·lisegons.
 
 - **Qui parla:** [Nom 4] · **Temps:** 42 s · **Paraules:** 92
-- **Imatge:** Simulació / recreació (Simulació amb la dispersió real de FRB 20200428. CHIME: recreació, no a escala)
+- **Imatge:** Simulació / recreació (Simulació amb la dispersió real de FRB 20200428. A baix, foto real de CHIME)
 - **Frases a la pantalla:**
   - [FET PROVAT] Descoberts el 2007. La majoria venen d'altres galàxies.
   - [FET PROVAT] Les freqüències baixes arriben més tard: el gas de l'espai les frena. Com més retard, més lluny.

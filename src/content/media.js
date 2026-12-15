@@ -26,6 +26,7 @@ import m87Square from '../assets/media/eht-m87-square.jpg';
 import jades0 from '../assets/media/jades-0.jpg';
 import jades1 from '../assets/media/jades-1.jpg';
 import jades2 from '../assets/media/jades-2.jpg';
+import chime from '../assets/media/chime.jpg';
 
 export const MEDIA = {
   'europa-galileo': {
@@ -172,6 +173,13 @@ export const MEDIA = {
     src: jades2, id: 'JADES2', mission: 'James Webb (NIRCam)', year: '2023',
     caption: 'Zoom ×16.', credit: 'NASA, ESA, CSA, B. Robertson, B. Johnson, S. Tacchella, M. Rieke, D. Eisenstein, A. Pagan',
     url: 'https://esawebb.org/images/JADES2/',
+  },
+  chime: {
+    kind: 'real', color: 'color real',
+    src: chime, id: 'Wikimedia Commons', mission: 'Radiotelescopi CHIME (Canadà)', year: '9 d\'agost de 2019',
+    caption: 'CHIME: quatre cilindres de 20 × 100 m, sense parts mòbils. Escolta de 400 a 800 MHz.',
+    credit: 'Z22 / Wikimedia Commons (CC BY-SA 4.0)',
+    url: 'https://commons.wikimedia.org/wiki/File:Canadian_Hydrogen_Intensity_Mapping_Experiment_-_overall.jpg',
   },
 };
 
