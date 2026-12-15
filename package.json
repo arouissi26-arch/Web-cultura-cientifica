@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "postbuild": "node -e \"require('fs').copyFileSync('dist/index.html','ULTIMA-HORA.html')\""
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.1",

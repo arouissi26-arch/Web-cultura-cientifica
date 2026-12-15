@@ -5,6 +5,15 @@ Un único plano secuencia en Three.js: la cámara viaja desde las lunas heladas
 hasta el borde del universo observable. Todo el texto visible está en catalán
 (`src/content/ca.js`). Concepto, paleta y storyboard completos en `CONCEPT.md`.
 
+## Abrir la presentación (lo más fácil)
+
+Doble clic en **`ULTIMA-HORA.html`** (en la raíz del repositorio). Es un único
+archivo con todo dentro y funciona sin internet. **No** abras `index.html` con
+doble clic: es el código fuente y el navegador lo bloquea (se quedaría en la
+pantalla de carga; ahora muestra un aviso).
+
+`npm run build` regenera `dist/index.html` y lo copia a `ULTIMA-HORA.html`.
+
 ## Ejecutar en desarrollo
 
 ```bash

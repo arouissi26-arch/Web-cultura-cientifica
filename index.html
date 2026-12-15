@@ -75,6 +75,14 @@
   <div id="cursor" aria-hidden="true"><span class="cursor__dot"></span><span class="cursor__ring"></span></div>
 
   <noscript>Aquesta presentació necessita JavaScript i WebGL.</noscript>
+  <script>
+    // Si s'obre el codi font amb doble clic (file://), el navegador bloqueja els mòduls: avisem
+    setTimeout(function () {
+      if (window.__ULTIMA_BOOT) return;
+      var p = document.getElementById('preloader');
+      if (p) p.innerHTML = '<p style="max-width:46ch;padding:2rem;font:1.15rem/1.5 sans-serif;color:#eaf1f5">Aquest fitxer és el codi font i no es pot obrir amb doble clic.<br><br>Obre <b>ULTIMA-HORA.html</b> (a la mateixa carpeta), o executa <code>npm install</code> i <code>npm run dev</code>.</p>';
+    }, 4000);
+  </script>
   <script type="module" src="./src/main.js"></script>
 </body>
 </html>

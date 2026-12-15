@@ -43,6 +43,7 @@ async function loadFonts() {
 }
 
 async function boot() {
+  window.__ULTIMA_BOOT = true;
   const pre = createPreloader({ reducedMotion });
   pre.setProgress(0.06);
   await loadFonts();
@@ -103,7 +104,8 @@ async function boot() {
 
   // Compila tots els shaders ara, i no a mig espectacle
   try {
-    await engine.renderer.compileAsync(engine.scene, engine.camera);
+    // Si la gràfica triga massa, no ens quedem penjats: la resta es compila sobre la marxa
+    await Promise.race([engine.renderer.compileAsync(engine.scene, engine.camera), new Promise((r) => setTimeout(r, 8000))]);
   } catch {
     engine.renderer.compile(engine.scene, engine.camera);
   }
