@@ -1405,3 +1405,7 @@ body.photo-zoom #kindtag { opacity: 0 !important; }
 /* Mode òrbita (tecla O) */
 body.is-orbit #stage .beat { opacity: 0.18 !important; transition: opacity 0.6s; }
 body.is-orbit { cursor: grab; }
+
+/* Caiguda: el text («Hem creuat l'horitzó…») només apareix un cop creuat, sobre negre */
+html:not(.is-safe) body.has-bh:not(.bh-inside) .beat[data-id='caiguda'] .block { opacity: 0; }
+.beat[data-id='caiguda'] .block { transition: opacity 0.8s ease 0.6s; }

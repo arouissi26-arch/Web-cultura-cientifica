@@ -16,8 +16,9 @@
   - **Alta o media**: perfecto.
   - **Baja**: va bien, pero con menos efectos.
   - **Modo segur**: el 3D no funciona en ese ordenador. La presentación funciona igual con imágenes fijas.
-- [ ] Recorrer todos los beats con `→` y fijarse en los fragmentos pesados: el agujero negro (capítulo 3, beats 24–28) y la intro. Si alguno va a tirones, probad `ULTIMA-HORA.html?gamma=baixa` (o pulsad `S` para el modo seguro).
-- [ ] Probar el **sonido** con los altavoces del aula: el chirp de LIGO (beat 18), la dispersión del FRB (beat 33) y el silencio del agujero negro (beat 27). Volumen alto pero sin distorsión.
+- [ ] Recorrer todos los beats con `→` y fijarse en los fragmentos pesados: el agujero negro (capítulo 3, beats 23–29), la vuelta rápida del final (beat 40) y la intro. Si alguno va a tirones, probad `ULTIMA-HORA.html?gamma=baixa` (o pulsad `S` para el modo seguro).
+- [ ] Probar el **sonido** con los altavoces del aula: el chirp de LIGO (beat 18), la sonificación real de Perseo al llegar al agujero negro (beat 23), el retumbo de la caída y el corte a silencio (beats 26–27), la dispersión del FRB (beat 33) y el acorde final (beat 42). Volumen alto pero sin distorsión.
+- [ ] Probar la tecla `O` en el agujero negro (beat 24 o 25): arrastrar con el ratón lo hace girar y `→` sigue. Si alguien del público se marea con las sacudidas, abrid `ULTIMA-HORA.html?noshake`.
 - [ ] Probar el proyector: pantalla completa (`F`), que se vean bien los colores de los sellos y que el texto pequeño (fuentes, etiquetas) se pueda leer desde el fondo de la clase.
 
 ## El día de la presentación
@@ -42,4 +43,4 @@
 
 ## Teclas
 
-`→` siguiente · `←` anterior · `1-4` capítulos · `Inicio`/`Fin` · `F` pantalla completa · `M` sonido · `S` modo seguro · `R` ampliar la foto · `P` presentador (`0` reinicia los cronómetros).
+`→` siguiente · `←` anterior · `1-4` capítulos · `Inicio`/`Fin` · `F` pantalla completa · `M` sonido · `S` modo seguro · `R` ampliar la foto · `O` girar el agujero negro · `P` presentador (`0` reinicia los cronómetros).

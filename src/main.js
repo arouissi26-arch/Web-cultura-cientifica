@@ -131,7 +131,10 @@ async function boot() {
     // Horitzó de successos: tall sec a silenci (el shader ja ho fa tot negre)
     scenes.ch3.hooks.onHorizon = () => {
       audio.hardCut();
+      document.body.classList.add('bh-inside');
     };
+    scenes.ch3.hooks.onExit = () => document.body.classList.remove('bh-inside');
+    document.body.classList.add('has-bh');
     for (const s of Object.values(scenes)) engine.scene.add(s.group);
   }
   // Fotos reals i moments en temps real (barrids, zoom del Webb, EHT, FRB, Pale Blue Dot)
@@ -444,7 +447,8 @@ async function boot() {
     {
       const bs = director.beats;
       let k = st.segment;
-      if (k > 0 && st.time < bs[k].textAt) k = st.index;
+      // Arribada, caiguda i tornada: l'etiqueta canvia tan bon punt comença el tram (ja es veu una altra cosa)
+      if (k > 0 && st.time < bs[k].textAt && !bs[k].story?.seg) k = st.index;
       const b = bs[k].beat;
       const seq = b.imgSeq ? b.imgSeq[Math.min(moments.seqFor(b.id), b.imgSeq.length - 1)] : b.img;
       if (introOn) kindTag.hide();

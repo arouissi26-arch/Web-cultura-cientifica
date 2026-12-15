@@ -148,3 +148,28 @@ Medido con Playwright en un Chromium **sin GPU** (SwiftShader, renderizado por C
 - **Intro, LIGO y M87 en un proyector**: solo los he visto en capturas de un Chromium sin GPU (SwiftShader). Los tiempos de la intro se alargan en SwiftShader; en un portátil normal deberían ir a su ritmo, pero no lo he podido comprobar.
 - **Cifras sin contrastar con la fuente primaria** (sí con fuentes secundarias fiables): Kivelson 2000, Villanueva/Trumbo 2023, Thomas 2016, Postberg 2023, Hulse-Taylor 1975, Weber 1969, BICEP2/Planck 2015, Lingam y Loeb 2017, Matthee 2024, Coil 2024, Norris 2021, y los DOI de Petricca, Levin (Juno) y de Graaff/Naidu. Las referencias están en `GUIO.md`; conviene que alguien del grupo abra cada enlace antes del día D.
 - **Titulares de la intro**: las fechas corresponden al anuncio o a la publicación (LIGO 11/02/2016, EHT 10/04/2019 y 12/05/2022, FRB del magnetar 28/04/2020, Encèlad 14/06/2023, Europa CO₂ 21/09/2023, Clipper 14/10/2024, catálogo de CHIME en enero de 2026). La del catálogo de CHIME sale del número de arXiv (2601), no de una nota de prensa.
+
+## 5. Segunda ronda: agujero negro y final
+
+Detalle, fuentes, maquetas y propuestas descartadas en `INVESTIGACION-AGUJERO-NEGRO.md`.
+Capturas antes/después en `docs/investigacion/capturas/` (recortes al 300 %, secuencias de la caída
+y del final).
+
+| Beat | Antes, alta | Después, alta | Antes, baja | Después, baja |
+|---|--:|--:|--:|--:|
+| c3 | 7,1 | 6,0 | 13,2 | 10,1 |
+| disc | 4,3 | 4,3 | 9,7 | 10,1 |
+| eht | 4,7 | 4,1 | 9,7 | 8,4 |
+| caiguda | 3,4 | 7,9 | 8,2 | 14,0 |
+| silenci | 13,3 | 13,5 | 19,8 | 21,7 |
+| m87 | 4,2 | 3,6 | 7,1 | 7,2 |
+| mites-fn | 4,4 | 4,4 | 6,9 | 7,2 |
+| sgra | 13,3 | 13,2 | 21,3 | 18,4 |
+| eht-avui | 13,2 | 12,1 | 19,9 | 20,1 |
+| orc | 13,9 | 13,5 | 18,1 | 18,2 |
+| allunyament | 13,4 | — | 20,1 | — |
+| vora | — | 11,9 | — | 17,4 |
+| tornada | — | 14,1 | — | 21,7 |
+| terra | — | 13,6 | — | 21,4 |
+| outro | 14,2 | 11,9 | 21,4 | 21,3 |
+| roll | 13,6 | 13,2 | 21,0 | 21,3 |

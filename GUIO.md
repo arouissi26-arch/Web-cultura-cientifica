@@ -11,10 +11,10 @@ Ritme de referència: 130 paraules per minut. Els noms `[Nom 1]`…`[Nom 4]` es 
 | Introducció, crèdits i llegenda | [Nom 1] (i tots) | 129 | 1:48 |
 | Capítol 01. Llunes amb oceans? | [Nom 1] | 535 | 4:13 |
 | Capítol 02. Ones gravitacionals | [Nom 2] | 603 | 4:41 |
-| Capítol 03. Les primeres fotos de forats negres | [Nom 3] | 461 | 3:39 |
-| Capítol 04. Misteris actuals | [Nom 4] | 497 | 3:53 |
-| Final | Tots | 11 | 0:06 |
-| **Total** | | **2236** | **18:20** |
+| Capítol 03. Les primeres fotos de forats negres | [Nom 3] | 576 | 3:43 |
+| Capítol 04. Misteris actuals | [Nom 4] | 553 | 4:20 |
+| Final | Tots | 11 | 0:08 |
+| **Total** | | **2407** | **18:53** |
 
 La introducció (42 s) i el silenci del forat negre (6 s) no tenen text. El torn de preguntes no compta.
 
@@ -301,15 +301,15 @@ La introducció (42 s) i el silenci del forat negre (6 s) no tenen text. El torn
 
 ### 23 · 03 Les primeres fotos de forats negres
 
-- **Qui parla:** [Nom 3] · **Temps:** 6 s · **Paraules:** 10
-- **Imatge:** Simulació / recreació (Simulació física)
+- **Qui parla:** [Nom 3] · **Temps:** 10 s · **Paraules:** 24
+- **Imatge:** Simulació / recreació (Simulació física: la llum d'una estrella del fons, desviada per un forat negre que no es veu)
 
-> Tercera notícia: hem fotografiat el que no es pot veure.
+> Tercera notícia: hem fotografiat el que no es pot veure. (Deixeu un moment de silenci: la remor que sona és una sonificació real del forat negre del cúmul de Perseu, feta per la NASA amb dades del telescopi Chandra.) Mireu l'estrella del fons: alguna cosa invisible la deforma i en fa un anell.
 
 ### 24 · Un forat negre no es veu. El que l'envolta, sí.
 
-- **Qui parla:** [Nom 3] · **Temps:** 36 s · **Paraules:** 79
-- **Imatge:** Simulació / recreació (Simulació física: cada píxel segueix un raig de llum amb la relativitat general. El disc i el raig (jet) són inventats)
+- **Qui parla:** [Nom 3] · **Temps:** 36 s · **Paraules:** 137
+- **Imatge:** Simulació / recreació (Simulació física: cada píxel segueix un raig de llum amb la relativitat general. Raig (jet): Simulació. El raig és real; aquesta imatge, no)
 - **Frases a la pantalla:**
   - [FET PROVAT] El gas que hi cau fa un disc, s'escalfa a milions de graus i brilla.
   - [FET PROVAT] Un costat brilla més: el gas que s'acosta a nosaltres sembla més brillant (efecte Doppler).
@@ -317,12 +317,12 @@ La introducció (42 s) i el silenci del forat negre (6 s) no tenen text. El torn
 - **Enllaços:**
   - EHT, ApJL 875, L5 (2019): https://doi.org/10.3847/2041-8213/ab0f43
 
-> Un forat negre no emet llum: és negre. El que veiem és el gas que hi cau, que gira, s'escalfa fins a milions de graus i brilla. Aquesta imatge és una simulació, però feta de debò: l'ordinador segueix cada raig de llum amb les equacions d'Einstein. Per això veieu el disc per sobre i per sota: la gravetat corba la llum. I un costat brilla més que l'altre perquè aquell gas ve cap a nosaltres a una velocitat enorme.
+> Un forat negre no emet llum: és negre. El que veiem és el gas que hi cau, que gira, s'escalfa fins a milions de graus i brilla. Aquesta imatge és una simulació, però feta de debò: l'ordinador segueix cada raig de llum amb les equacions d'Einstein. Per això veieu el disc per sobre i per sota: la gravetat corba la llum, i la de darrere el forat ens arriba per dalt. Fixeu-vos també en els anells prims al voltant de l'ombra: és llum que ha fet una volta sencera al forat abans d'arribar-nos. I un costat brilla molt més que l'altre perquè aquell gas ve cap a nosaltres a la meitat de la velocitat de la llum. El raig blau també és una simulació: M87* en té un de real, però aquesta imatge no és la seva.
 
 ### 25 · Un telescopi de la mida de la Terra.
 
-- **Qui parla:** [Nom 3] · **Temps:** 22 s · **Paraules:** 48
-- **Imatge:** Simulació / recreació (Simulació física. El raig blau (jet) és una recreació: M87* en té un de real)
+- **Qui parla:** [Nom 3] · **Temps:** 22 s · **Paraules:** 62
+- **Imatge:** Simulació / recreació (Simulació física: el disc vist des de dalt. El costat que s'acosta brilla més i és més blanc (Doppler))
 - **Frases a la pantalla:**
   - [FET PROVAT] Radiotelescopis de tot el món observen alhora i ajunten les dades com si fossin una sola antena.
   - [—] Veu tan fi com si llegíssiu un diari a Nova York des de París.
@@ -330,20 +330,20 @@ La introducció (42 s) i el silenci del forat negre (6 s) no tenen text. El torn
 - **Enllaços:**
   - ESO, eso1907: https://www.eso.org/public/news/eso1907/
 
-> Per fotografiar-ne un caldria un telescopi enorme, així que se'n fan servir molts: radiotelescopis de tot el planeta que observen alhora i després combinen les dades. És com tenir una antena de la mida de la Terra, capaç de llegir un diari a Nova York des de París.
+> Mentre girem per veure'l des de dalt, que és com el veiem nosaltres a M87*: per fotografiar-ne un caldria un telescopi enorme, així que se'n fan servir molts. Radiotelescopis de tot el planeta observen alhora i després combinen les dades. És com tenir una antena de la mida de la Terra, capaç de llegir un diari a Nova York des de París. (Si voleu, premeu O i gireu el forat negre amb el ratolí; fletxa dreta per continuar.)
 
 ### 26 · D'aquí, ni la llum en surt.
 
-- **Qui parla:** [Nom 3] · **Temps:** 31 s · **Paraules:** 67
-- **Imatge:** Simulació / recreació (Simulació física)
+- **Qui parla:** [Nom 3] · **Temps:** 31 s · **Paraules:** 96
+- **Imatge:** Simulació / recreació (Simulació física: aberració i blueshift d'algú que cau. El temps està comprimit)
 - **Frases a la pantalla:**
-  - [FET PROVAT] L'ombra negra és unes 2,5 vegades més gran que l'horitzó: la gravetat hi desvia la llum.
+  - [FET PROVAT] L'ombra que vèiem des de fora no és l'horitzó: és unes 2,5 vegades més gran, perquè la gravetat desvia la llum que hi passa a prop.
   - [ESPECULACIÓ] Un túnel cap a un altre univers a dins? Especulació: des de fora no es pot observar.
-- **Font a la pantalla:** ESO, eso1907 (2019)
+- **Font a la pantalla:** EHT Collaboration, ApJL 875, L1 (2019) · NASA Goddard (2024)
 - **Enllaços:**
   - ESO, eso1907: https://www.eso.org/public/news/eso1907/
 
-> Ara hi caiem. La frontera d'on ni tan sols la llum pot sortir és l'horitzó de successos. L'ombra que veiem és unes dues vegades i mitja més gran que l'horitzó, perquè la gravetat corba la llum del voltant. I què hi ha a dins? Hi ha qui diu que un túnel cap a un altre univers. Això és especulació: des de fora, no ho podrem observar mai.
+> (Mentre caiem, no parleu.) Ara hi caiem. Fixeu-vos: el cel de darrere s'encongeix i la llum que ens arriba de costat es torna blava, perquè caiem a una velocitat enorme. I en creuar l'horitzó de successos: negre i silenci. D'aquí, ni la llum en surt. Compte: l'ombra que vèiem des de fora no era l'horitzó, sinó unes dues vegades i mitja més gran, perquè la gravetat desvia la llum del voltant. I què hi ha a dins? Hi ha qui diu que un túnel cap a un altre univers. Això és especulació: des de fora, no ho podrem observar mai.
 
 ### 27 · Silenci (6 s)
 
@@ -355,7 +355,7 @@ La introducció (42 s) i el silenci del forat negre (6 s) no tenen text. El torn
 ### 28 · La primera imatge d'un forat negre.
 
 - **Qui parla:** [Nom 3] · **Temps:** 44 s · **Paraules:** 96
-- **Imatge:** Simulació / recreació (Simulació nítida) → Simulació / recreació (La mateixa simulació, a la resolució de l'EHT) → Reconstrucció a partir de dades (M87*: reconstrucció a partir de dades de ràdio (EHT))
+- **Imatge:** Simulació / recreació (Simulació (vista des de 17°, com M87*)) → Simulació / recreació (Resolució de l'EHT: la mateixa simulació, borrosa (feix de 20 µas)) → Reconstrucció a partir de dades (Reconstrucció a partir de dades: M87*, EHT, abril de 2017)
 - **Frases a la pantalla:**
   - [FET PROVAT] 6.500 milions de masses solars, a 55 milions d'anys llum.
   - [FET PROVAT] Quatre equips separats, sense parlar-se, van obtenir el mateix anell.
@@ -502,34 +502,50 @@ La introducció (42 s) i el silenci del forat negre (6 s) no tenen text. El torn
 
 > I l'últim misteri: els ORC, uns cercles de ràdio enormes, d'un milió d'anys llum. Compte: no els va descobrir el Webb, sinó un radiotelescopi australià, ASKAP, el 2019, i només es veuen en ràdio. La hipòtesi principal és que són ones de xoc, de vents de galàxies o del xoc de dos forats negres gegants. I els forats de cuc que potser heu llegit? Especulació.
 
-### 39 · Com més lluny mirem…
+### 39 · L'univers que podem veure.
 
-- **Qui parla:** [Nom 4] · **Temps:** 21 s · **Paraules:** 45
-- **Imatge:** Imatge real (Voyager 1, 14/2/1990 (PIA23645, versió restaurada el 2020))
+- **Qui parla:** [Nom 4] · **Temps:** 22 s · **Paraules:** 66
+- **Imatge:** Reconstrucció a partir de dades (Dades reals (Planck, ESA): mapa del fons de microones)
 - **Frases a la pantalla:**
-  - [FET PROVAT] Aquest punt és la Terra, fotografiada per la Voyager 1 a 6.000 milions de km (1990).
-- **Font a la pantalla:** NASA/JPL, PIA23645
-- **Enllaços:**
-  - PIA23645: https://photojournal.jpl.nasa.gov/catalog/PIA23645
+  - [FET PROVAT] Més enllà no hi veiem: la llum no ha tingut temps d'arribar-nos. La paret és la llum més antiga, el fons de microones, de fa 13.800 milions d'anys.
+  - [—] No hi ha un «fora»: l'esfera és la part que podem veure, no una vora de l'univers.
+- **Font a la pantalla:** ESA i Planck Collaboration, A&A 641, A6 (2020)
 
-> Hem viatjat fins al límit. I des d'allà, mirem enrere. Aquesta foto és real: la va fer la Voyager 1 el 1990, a 6.000 milions de quilòmetres. I aquest punt, que no arriba ni a un píxel, és la Terra. Tots nosaltres som aquí dins.
+> Ens allunyem. Passem el camp profund del Webb, i encara més enllà, fins a la llum més antiga que existeix: el fons de microones, emès fa 13.800 milions d'anys. Aquest mapa és real: el va fer el satèl·lit Planck. Ara, compte: l'esfera és una fantasia. No hi ha un «fora» de l'univers; aquesta bola és només la part que podem veure. I ara, tornem a casa.
+
+### 40 · Silenci (6 s)
+
+- **Qui parla:** [Nom 4] · **Temps:** 10 s · **Paraules:** 0
+- **Imatge:** Simulació / recreació (Tornada: les mateixes simulacions de la presentació, en ordre invers)
+
+> (No parleu: deixeu que el viatge de tornada soni. Dura deu segons.)
+
+### 41 · Som aquí.
+
+- **Qui parla:** [Nom 4] · **Temps:** 16 s · **Paraules:** 35
+- **Imatge:** Imatge real (Imatge real (Voyager 1, 1990). Versió restaurada el 2020)
+- **Frases a la pantalla:**
+  - [FET PROVAT] Aquest punt blau és la Terra, fotografiada per la Voyager 1 a 6.000 milions de km, el 14 de febrer de 1990.
+- **Font a la pantalla:** NASA/JPL-Caltech, PIA23645
+
+> (Deixeu dos segons de silenci.) Aquesta foto és real. La va fer la Voyager 1 el 1990, des de 6.000 milions de quilòmetres. I aquest punt blau, que no arriba ni a un píxel, és la Terra. Som aquí. Tots.
 
 
 ## Final
 
-### 40 · …més preguntes trobem.
+### 42 · Com més lluny mirem… més preguntes trobem.
 
-- **Qui parla:** Tots · **Temps:** 6 s · **Paraules:** 11
-- **Imatge:** Simulació / recreació (Recreació: l'univers s'allunya fins a un punt)
+- **Qui parla:** Tots · **Temps:** 8 s · **Paraules:** 11
+- **Imatge:** Fantasia / metàfora (Decoració: camp d'estrelles)
 
-> Com més lluny mirem, més preguntes trobem. Moltes gràcies. Teniu preguntes?
+> Com més lluny mirem, més preguntes trobem. Moltes gràcies. Teniu preguntes? (Deixeu aquesta pantalla quieta tota l'estona que calgui.)
 
-### 41 · Crèdits finals i fonts
+### 43 · Crèdits finals i fonts
 
 - **Qui parla:** Tots · **Temps:** 0 s · **Paraules:** 0
 - **Imatge:** Fantasia / metàfora
 
-> (Torn de preguntes. Els crèdits i les fonts queden a la pantalla.)
+> (Crèdits i fonts: ensenyeu-los si el professor ho demana, o al final del torn de preguntes.)
 
 
 ## Xifres clau (per si us pregunten)

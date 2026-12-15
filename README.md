@@ -55,6 +55,7 @@ Playwright con Chromium; después hay que volver a hacer `npm run build`).
 | `M` | Silenciar / activar el sonido |
 | `S` | Modo seguro (imágenes fijas) / volver al 3D |
 | `R` | Ampliar / cerrar la foto real del beat (`Esc` también la cierra) |
+| `O` | En el agujero negro (beats c3, disc, eht, m87 y mites-fn): girarlo con el ratón (arrastrar) y acercarse con la rueda. `→` continúa la presentación |
 | `P` | Vista del presentador: quién habla, guion, sellos, tipo de imagen, fuente, siguiente beat y cronómetros (`0` los reinicia) |
 | Clic, rueda, deslizar o flechas en pantalla | Siguiente / anterior |
 
@@ -91,6 +92,7 @@ Durante la carga se hace una prueba de unos 250 ms con la tarjeta gráfica
 - `?safe`: empieza en modo seguro. `?nosafe`: nunca pasa al modo seguro automáticamente.
 - `?presentacio`: modo presentación (la intro no se puede saltar).
 - `?nofs`: no pide pantalla completa al empezar.
+- `?noshake`: sin sacudidas de cámara (también se quitan solas con «reducir movimiento» del sistema).
 - `?nobh`: agujero negro antiguo (sin trazado de rayos), por si el portátil va justo.
 - `?debug`: expone `window.__ULTIMA` en la consola.
 
@@ -105,12 +107,12 @@ src/
   core/engine.js       renderer, cámara, postprocesado y calidad adaptativa
   core/director.js     línea de tiempo maestra y navegación por beats
   core/storyboard.js   cámara y parámetros de cada beat
-  scenes/              cosmos y un archivo por capítulo
+  scenes/              cosmos, un archivo por capítulo y edge.js (esfera de Planck del final)
   fx/CinemaEffect.js   lente gravitacional, onda de choque, neblina y aberración
   audio/engine.js      sonido sintetizado (drones, chirp de LIGO, dispersión de un FRB…)
   ui/intro.js          introducción (teletipo, destellos, colapso, título)
   ui/marks.js          sellos de certeza y etiquetas de tipo de imagen
-  ui/moments.js        barridos recreación ↔ imagen real, zoom JADES, EHT, FRB, Pale Blue Dot
+  ui/moments.js        barridos recreación ↔ imagen real, zoom JADES, EHT, FRB, Pale Blue Dot, PREGUNTES?
   ui/gwplot.js         gráficos de GW150914 (simulación y datos reales)
   ui/safe.js           modo seguro
   ui/presenter.js      vista del presentador
@@ -128,7 +130,14 @@ scripts/stills.cjs     captura las imágenes fijas
 - **Etiqueta de tipo de imagen** permanente: imagen real (con su color: real,
   falso o infrarrojo), reconstrucción a partir de datos, simulación o metáfora.
 - El agujero negro se calcula con trazado de rayos en la métrica de
-  Schwarzschild. El disco y el chorro son recreaciones. No hay rotación (Kerr).
+  Schwarzschild (ecuación de Binet, un solo disco trazado, anillo de fotones n = 1 y n = 2).
+  El disco usa un perfil de temperatura tipo Novikov–Thorne (aproximación newtoniana), color de
+  cuerpo negro e intensidad ∝ g⁴ (Doppler + corrimiento gravitacional). El chorro es una recreación
+  y lo dice: «El raig és real; aquesta imatge, no». No hay rotación (Kerr): ver
+  `INVESTIGACION-AGUJERO-NEGRO.md`.
+- La llegada al agujero suena con la sonificación real del cúmulo de Perseo (Chandra), con su crédito.
+- El final («Fins a la vora i tornada») envuelve el recorrido en una esfera con el mapa real de
+  Planck. Etiquetas: «Dades reals (Planck, ESA)» y «Fantasia: no hi ha un "fora"».
 - El emborronado de M87* usa el haz del EHT (~20 µas para un anillo de ~42 µas).
 - El interferómetro de LIGO exagera el movimiento y lo dice: el real es de unos
   4·10⁻¹⁸ m, unas 400 veces menos que un protón.
