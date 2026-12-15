@@ -232,7 +232,7 @@ export function createBlackHole(engine, { reducedMotion = false } = {}) {
     transparent: true,
     depthWrite: false,
     side: THREE.BackSide,
-    defines: { STEPS: low ? 140 : 200, DTK: low ? '0.07' : '0.055' },
+    defines: { STEPS: low ? 96 : 136, DPHI: low ? '0.095' : '0.07', UESC: '0.025' },
     uniforms: {
       uCamL: { value: new THREE.Vector3() },
       uRot: { value: new THREE.Matrix3() },
@@ -346,9 +346,17 @@ export function createBlackHole(engine, { reducedMotion = false } = {}) {
         float impact = length(cross(uCamL, rd));
         float a = (1.0 - smoothstep(RB * 0.45, RB * 0.92, impact)) * uAlpha;
         if (a < 0.002) discard;
-        vec3 pos = ro, vel = rd;
-        vec3 hv = cross(pos, vel);
-        float h2 = dot(hv, hv);
+        // Geodèsica nul·la de Schwarzschild dins el pla de l'òrbita (equació de Binet):
+        // u = 1/r, d²u/dφ² = −u + 3/2·u² (rs = 1). Integrada en l'angle φ amb Verlet: pas fix en angle,
+        // així els rajos que volten la esfera de fotons (anells n = 1, 2) no esgoten el pressupost de passos.
+        float r0 = length(ro);
+        vec3 e1 = ro / r0;
+        vec3 tg = rd - dot(rd, e1) * e1;
+        float tl = length(tg);
+        vec3 e2 = tl > 1e-5 ? tg / tl : normalize(cross(e1, vec3(0.31, 1.0, 0.17)));
+        float u = 1.0 / r0;
+        float du = -u * dot(rd, e1) / max(tl, 1e-4);
+        float phi = 0.0, yp = e1.y;
         vec4 hit0 = vec4(0.0), hit1 = vec4(0.0), hit2 = vec4(0.0);
         vec3 dir0 = vec3(0.0), dir1 = vec3(0.0), dir2 = vec3(0.0);
         float len0 = 0.0, len1 = 0.0, len2 = 0.0, path = length(ro - uCamL);
@@ -356,31 +364,38 @@ export function createBlackHole(engine, { reducedMotion = false } = {}) {
         float captured = 0.0;
         float tEst = 1.0;
         for (int i = 0; i < STEPS; i++) {
-          float r2 = dot(pos, pos);
-          float r = sqrt(r2);
-          if (r < 1.0) { captured = 1.0; break; }
-          if (r > RB + 0.5 && dot(pos, vel) > 0.0) break;
-          float dt = clamp(DTK * r * (r - 0.6) / (r + 1.5), 0.012, 6.0);
-          vec3 acc = -1.5 * h2 * pos / (r2 * r2 * r);
-          vec3 v2 = vel + acc * dt;
-          vec3 np = pos + v2 * dt;
-          path += dt * length(v2);
-          if (pos.y * np.y < 0.0) {
-            vec3 hp = mix(pos, np, pos.y / (pos.y - np.y));
-            float rr = length(hp.xz);
+          if (u > 1.0) { captured = 1.0; break; }
+          if (u < UESC && du < 0.0) break;
+          float ac = -u + 1.5 * u * u;
+          float un = u + du * DPHI + 0.5 * ac * DPHI * DPHI;
+          float an = -un + 1.5 * un * un;
+          float dun = du + 0.5 * (ac + an) * DPHI;
+          float pn = phi + DPHI;
+          float yn = cos(pn) * e1.y + sin(pn) * e2.y;
+          float rA = 1.0 / max(u, 1e-4), rB = 1.0 / max(un, 1e-4);
+          path += length(vec2(rB - rA, 0.5 * (rA + rB) * DPHI));
+          if (yp * yn < 0.0 && un > 0.0) {
+            float f = yp / (yp - yn);
+            float uc = mix(u, un, f);
+            float pc = phi + DPHI * f;
+            float rr = 1.0 / uc;
             if (rr > RIN && rr < ROUT) {
-              if (hits == 0) { hit0 = vec4(hp, rr); dir0 = v2; len0 = path; }
-              else if (hits == 1) { hit1 = vec4(hp, rr); dir1 = v2; len1 = path; }
-              else { hit2 = vec4(hp, rr); dir2 = v2; len2 = path; }
+              vec3 radial = cos(pc) * e1 + sin(pc) * e2;
+              vec3 hp = rr * radial;
+              vec3 dv = normalize(-mix(du, dun, f) * radial + uc * (-sin(pc) * e1 + cos(pc) * e2));
+              if (hits == 0) { hit0 = vec4(hp, rr); dir0 = dv; len0 = path; }
+              else if (hits == 1) { hit1 = vec4(hp, rr); dir1 = dv; len1 = path; }
+              else { hit2 = vec4(hp, rr); dir2 = dv; len2 = path; }
               hits++;
               float tq = (rr - RIN) / (ROUT - RIN);
               tEst *= 1.0 - clamp(smoothstep(0.0, 0.02, tq) * (1.0 - smoothstep(0.55, 1.0, tq)) * 0.55 * uDisk, 0.0, 0.95);
               if (hits == 3 || tEst < 0.05) break;
             }
           }
-          pos = np;
-          vel = v2;
+          u = un; du = dun; phi = pn; yp = yn;
+          if (u <= 0.0) break;
         }
+        vec3 vel = normalize(-du * (cos(phi) * e1 + sin(phi) * e2) + max(u, 0.0) * (-sin(phi) * e1 + cos(phi) * e2));
         vec3 col = vec3(0.0);
         float trans = 1.0;
         if (uDisk > 0.001) {
