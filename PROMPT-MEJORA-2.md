@@ -8,7 +8,7 @@ Copia todo lo que hay debajo de la línea y pégalo en Claude Code (o en otra IA
 
 ## Contexto
 
-Eres el responsable de dejar **terminada y de nota máxima** la web-presentación «ÚLTIMA HORA» de este repositorio. Es una presentación cinematográfica en Three.js + GSAP para la asignatura de Cultura Científica (bachillerato, Cataluña). Todo el texto visible está en **catalán** y así debe seguir. Habla conmigo en español.
+Eres el responsable de dejar **terminada, espectacular de principio a fin y de nota máxima** la web-presentación «ÚLTIMA HORA» de este repositorio. Es una presentación cinematográfica en Three.js + GSAP para la asignatura de Cultura Científica (bachillerato, Cataluña). Todo el texto visible está en **catalán** y así debe seguir. Habla conmigo en español.
 
 **Esta es la última ronda de trabajo.** No dejes nada a medias para «una próxima versión»: lo que empieces, lo acabas, lo pruebas y lo dejas en el build final. Si no te da para todo, sigue el orden de prioridades del final y dime con sinceridad qué ha quedado fuera.
 
@@ -257,7 +257,38 @@ El portátil del aula puede ser un Intel con gráfica integrada, 8 GB de RAM, pa
 - **Memoria bajo control.** Libera geometrías y texturas de los capítulos que ya han pasado, si hace falta.
 - **Un solo archivo HTML que funciona sin internet** con doble clic. Dime el peso final.
 
-### Tarea 8: Más espectacular en todo (sin romper lo anterior)
+### Tarea 8A: Un agujero negro todavía más espectacular
+
+El agujero negro del capítulo 3 ya es lo mejor de la web. **Quiero que lo sea aún más**, sin que deje de ser física de verdad y sin hundir el rendimiento. Ideas (investiga, elige las de más impacto y dime cuáles has hecho):
+
+- **Disco de acreción de cine:** turbulencia volumétrica animada, con filamentos y grumos que giran más rápido cerca del centro, como en las órbitas de Kepler. Doppler relativista exagerado lo justo para que un lado brille mucho más que el otro (y en el guion, explicar por qué). Temperatura y color que cambian con el radio.
+- **Anillo de fotones nítido**, con sus subanillos visibles en el plano de cerca.
+- **Chorro relativista** de M87*: existe de verdad y mide miles de años luz. Etiquétalo como «Simulació» y explica que es real pero que aquí está recreado.
+- **Rotación (Kerr):** si es viable en gama alta, una versión con espín que deforme la sombra (verifica que la física está bien hecha). Si no es viable, no la pongas.
+- **La caída:** que la bajada hacia el horizonte sea un plano inolvidable. El cielo de fondo se comprime en un anillo cada vez más pequeño, la luz se desplaza al azul y luego llega el silencio total. Respeta `prefers-reduced-motion`.
+- **El momento clave del criterio 4, hecho espectáculo:** la simulación nítida se **emborrona en directo hasta la resolución real del EHT** y se convierte en el anillo naranja borroso de M87*. Así la clase entiende por qué la foto real es borrosa y qué diferencia hay entre una simulación y una reconstrucción a partir de datos. Etiquetas: «Simulació» → «Resolució de l'EHT» → «Reconstrucció a partir de dades».
+- Sonido a la altura: un rumor grave que crece y se corta de golpe en el horizonte.
+- **En gama baja:** que conserve la esencia (sombra, anillo, lente, Doppler) a menos resolución interna o con menos pasos. Si hace falta, usa una textura de lente precalculada. Nunca a tirones.
+
+### Tarea 8B: Todo igual de espectacular que el agujero negro
+
+El agujero negro es el **listón de calidad**. **Cada capítulo tiene que tener al menos un momento estrella del mismo nivel**: física real, imagen cuidada, sonido sincronizado y una etiqueta honesta. Ahora mismo no lo tienen. Objetivos concretos (mejóralos si tienes ideas mejores):
+
+| Capítulo | Momento estrella al nivel del agujero negro |
+|---|---|
+| Intro | El teletipo con los destellos y el título formado a partir de un fenómeno real (Tarea 5). |
+| 01 Europa | Las grietas de la superficie usan la textura real de Galileo/Juno. El corte de la luna deja ver el océano con luz que ondula, como bajo el agua, y la capa de hielo tiene un grosor creíble. Paso «Recreació ↔ Imatge real». |
+| 01 Encèlad | Los géiseres a contraluz del Sol, con partículas volumétricas que dispersan la luz como en la foto real PIA17184 de Cassini (verifica el identificador). Saturno y sus anillos de fondo, con sombras correctas. |
+| 01 Tità | El descenso de la Huygens a través de una neblina naranja volumétrica de verdad, hasta el suelo con los guijarros de la foto real. Si existe vídeo o datos reales del descenso, úsalos como guía. |
+| 02 Ondas | El interferómetro con el láser que brilla, la onda que estira los brazos y los datos reales de GW150914 que se dibujan con el chirp (Tarea 4). Agujeros negros con lente gravitacional real, como en el capítulo 3. |
+| 04 FRB | La antena CHIME de verdad (4 cilindros) bajo un cielo nocturno. El destello cruza la pantalla con el barrido de dispersión de un FRB real: las frecuencias bajas llegan tarde, y se ve y se oye. |
+| 04 LRDs | Zoom infinito por un campo profundo del Webb (imagen real como base) hasta que los puntos rojos se encienden uno a uno. Paso a los 6 recortes reales. |
+| 04 ORCs | Los anillos de radio aparecen sobre la imagen óptica, como en las imágenes reales de ASKAP/MeerKAT, con el paso «Recreació ↔ Dades reals». |
+| Final | El alejamiento hasta el punto azul pálido con la Tierra marcada, y un «Preguntes?» grande y centrado que cierre con la misma fuerza que la intro. |
+
+Para cada momento estrella: captura antes / después, fps en gama baja y la etiqueta que lleva. Si algún capítulo sigue claramente por debajo del agujero negro, dilo.
+
+### Tarea 8C: Pulido general y mejoras extra (sin romper lo anterior)
 
 Investiga referencias de calidad: NASA Scientific Visualization Studio, ESA, webs premiadas en Awwwards y experimentos de Google. Con eso, sube el nivel de **cada capítulo** para que todo esté a la altura del agujero negro del capítulo 3. Como mínimo:
 - Arregla **todos** los problemas de la revisión beat a beat.
@@ -302,14 +333,14 @@ Puedes instalar skills nuevas de GitHub **si mejoran claramente el resultado**; 
 2. Tarea 6 (guion de 20 minutos).
 3. Tarea 4 (capítulo de ondas).
 4. Tarea 7 (rendimiento y modo seguro).
-5. Tarea 5 (intro) y los fallos de legibilidad de la revisión beat a beat.
+5. Tarea 5 (intro), Tarea 8A (agujero negro aún mejor), Tarea 8B (todo al nivel del agujero negro) y los fallos de legibilidad de la revisión beat a beat. Para mí esto es igual de importante que lo anterior: quiero que **toda** la web sea espectacular.
 6. El resto.
 
 ## Lo que quiero recibir al final
 
 1. `AUDITORIA.md` con la nota antes y después en cada criterio.
 2. `GUIO.md` con la duración estimada de cada capítulo.
-3. Capturas de la intro nueva, del capítulo 2 nuevo y de los sellos y etiquetas.
+3. Capturas de la intro nueva, del capítulo 2 nuevo, del agujero negro mejorado, del momento estrella de cada capítulo y de los sellos y etiquetas.
 4. El benchmark de rendimiento en gama baja, antes y después.
 5. `ULTIMA-HORA.html` final, con su peso, y `CHECKLIST-DIA-D.md`.
 6. Una lista **honesta** de lo que no has podido hacer o verificar.
