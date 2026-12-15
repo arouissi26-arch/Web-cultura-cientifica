@@ -14,7 +14,8 @@ He leído el código (`src/core/director.js`, `src/core/storyboard.js`, `src/mai
 
 > **Estado (actualizado):**
 > - **Hecho:** navegación por pasos; pantalla completa sin franjas; texto sobre naves procedurales (cofia, placa, Cassini, paracaídas de Huygens, tubo de LIGO, antena EHT, CHIME con revelado «dispersado», parasol del JWST, Disco de Oro); 16 fotos reales con crédito e ID, zoom con R; texturas reales de Júpiter y Saturno y del anillo; anillos de M87* y Sgr A* con las imágenes del EHT; beats nuevos (Europa Clipper, GW250114); vista de presentador (P) con notas; build offline de un archivo (~4 MB).
-> - **Pendiente:** modelos GLB oficiales de NASA (las naves son procedurales); agujero negro de Schwarzschild por ray-marching; cámaras por splines y la secuencia de lanzamiento completa de la sección 7; LOD.
+> - **Hecho también:** agujero negro de Schwarzschild por trazado de rayos (geodésicas de fotones, sombra, anillo de fotones, Doppler relativista, corrimiento gravitacional, cielo real lensado desde un cubemap); cámaras por trayectorias (órbitas con slerp y arcos de grúa Bézier, deterministas al rebobinar); intro de lanzamiento (plano general con la llama, acercamiento, apagado del motor y grabado del título).
+> - **Pendiente:** modelos GLB oficiales de NASA (las naves son procedurales); LOD; ondas gravitacionales cuadrupolares a 2× la frecuencia orbital.
 
 | Problema | Por qué pasa | Solución |
 |---|---|---|

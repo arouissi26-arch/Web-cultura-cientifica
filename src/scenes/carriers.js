@@ -398,6 +398,44 @@ const BUILDERS = {
     nozzle.rotation.z = Math.PI / 2;
     nozzle.position.x = -8.95;
     group.add(stage, adapter, nozzle);
+    // Flama del motor (s'encén només a l'obertura: el llançament)
+    const plumeMat = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+      uniforms: { uBurn: { value: 0 }, uT: { value: 0 } },
+      vertexShader: /* glsl */ `
+        varying float vA; varying float vF;
+        void main(){
+          vA = 0.5 - position.y / 16.0;       // 0 a la tovera, 1 a la cua
+          vec4 mv = modelViewMatrix * vec4(position, 1.0);
+          vec3 n = normalize(normalMatrix * normal);
+          vF = abs(dot(n, normalize(-mv.xyz))); // centre de la silueta = més gruix de gas
+          gl_Position = projectionMatrix * mv;
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        uniform float uBurn; uniform float uT;
+        varying float vA; varying float vF;
+        void main(){
+          float a = clamp(vA, 0.0, 1.0);
+          float flick = 0.85 + 0.15 * sin(uT * 53.0 + a * 9.0) * sin(uT * 31.0);
+          float diamonds = 0.65 + 0.35 * cos(a * 46.0 - uT * 4.0) * (1.0 - a);
+          float core = pow(vF, 2.5);
+          float fall = pow(1.0 - a, 1.6) * smoothstep(0.0, 0.03, a);
+          vec3 hot = vec3(1.0, 0.95, 0.85) * 3.0;
+          vec3 mid = vec3(1.0, 0.5, 0.16) * 1.6;
+          vec3 col = mix(hot, mid, smoothstep(0.0, 0.35, a));
+          gl_FragColor = vec4(col * core * fall * diamonds * flick * uBurn, 1.0);
+        }
+      `,
+    });
+    const plume = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 2.4, 16, 40, 24, true), plumeMat);
+    plume.rotation.z = -Math.PI / 2;
+    plume.position.x = -10.05 - 8;
+    plume.visible = false;
+    group.add(plume);
     // Càrrega útil dins la cofia: una sonda plegada amb manta daurada
     const payload = new THREE.Group();
     const bus = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 1.3, 12), M.goldMLI);
@@ -423,14 +461,19 @@ const BUILDERS = {
       look: { style: 'paint', ink: '#101215', sub: '#2b2f35', display: true, align: 'center', pad: 0.05 },
       tick(st, t) {
         const o = st.open;
+        plume.visible = st.burn > 0.005;
+        plumeMat.uniforms.uBurn.value = st.burn;
+        plumeMat.uniforms.uT.value = t;
+        nozzle.material.emissiveIntensity = 0.9 + st.burn * 3;
         topPivot.rotation.z = o * 0.55;
         botPivot.rotation.z = -o * 0.55;
         topPivot.position.y = o * 1.1;
         botPivot.position.y = -o * 1.1;
         group.rotation.x = 0.28 + Math.sin(t * 0.2) * 0.02;
-        group.rotation.z = Math.sin(t * 0.13) * 0.015;
+        group.rotation.z = Math.sin(t * 0.13) * 0.015 + Math.sin(t * 41.0) * Math.sin(t * 17.0) * 0.006 * st.burn;
+        group.position.y = Math.sin(t * 47.0 + 1.3) * Math.sin(t * 13.0) * 0.035 * st.burn;
       },
-      layout: { rotY: -0.18 },
+      layout: { rotY: -0.18, scale: 0.78 },
     };
   },
 
@@ -899,7 +942,7 @@ export function createCarriers(engine, BEATS) {
       probe.parent.remove(probe);
       probe.geometry.dispose();
       const fit = { c: box.getCenter(new THREE.Vector3()), size: box.getSize(new THREE.Vector3()) };
-      run = { type: b.carrier, first: i, last: i, built, holder, fit, state: { show: 0, open: 0, ax: a0[0], ay: a0[1] }, pos: b.pos || 'bl', beats: [] };
+      run = { type: b.carrier, first: i, last: i, built, holder, fit, state: { show: 0, open: 0, burn: 0, zoom: 1, ax: a0[0], ay: a0[1] }, pos: b.pos || 'bl', beats: [] };
       runs.push(run);
     }
     run.last = i;
@@ -958,7 +1001,7 @@ export function createCarriers(engine, BEATS) {
       // El cartell (no la nau) ocupa una amplada fixa de pantalla: ~44 % (o ~60 % centrat)
       const wantW = halfW * (centred ? 1.2 : 0.84) * (L.scale ?? 1);
       const wantH = halfH * (centred ? 0.9 : 0.72) * (L.scale ?? 1);
-      const sc = Math.min(wantW / Math.max(run.fit.size.x, 1e-3), wantH / Math.max(run.fit.size.y, 1e-3));
+      const sc = Math.min(wantW / Math.max(run.fit.size.x, 1e-3), wantH / Math.max(run.fit.size.y, 1e-3)) * run.state.zoom;
       e.set((L.rotX ?? 0) + Math.sin(t * 0.21 + run.first) * 0.015, (L.rotY ?? 0.25) + spin + Math.sin(t * 0.17) * 0.02, 0);
       run.holder.quaternion.setFromEuler(e);
       run.holder.scale.setScalar(sc);

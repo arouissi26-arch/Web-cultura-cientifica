@@ -154,6 +154,8 @@ async function boot() {
       if (vis) s.update(time, dt, P, cam);
     }
 
+    if (scenes.ch3.group.visible) scenes.ch3.captureSky(engine.renderer, engine.scene, cam, [carriers.root], stars);
+
     // Postprocessat
     const warp = Math.min(Math.max(engine.speed / 170 - 0.12, 0), 1) * (reducedMotion ? 0.25 : 1);
     cin.u('uWarp').value = warp;
@@ -281,10 +283,23 @@ async function boot() {
   await pre.countdown(audio);
 
   // Títol: les lletres es descodifiquen i el tracking es tanca
+  if (query.has('debug')) window.__ULTIMA = { director, P, engine, audio, carriers, intro: true };
   const intro = gsap.timeline();
   intro.call(() => audio.impact({ intensity: 1.1 }));
-  intro.to(P, { cardDip: 0, duration: 2.4, ease: 'expo.inOut' }, 0);
-  if (titleDecal) intro.fromTo(titleDecal.state, { reveal: 0 }, { reveal: 1, duration: 2.8, ease: 'power1.inOut' }, 0.5);
+  intro.to(P, { cardDip: 0, duration: 2.0, ease: 'expo.inOut' }, 0);
+  // Llançament: el coet entra amb el motor encès, la càmera tremola, apagada del motor i es grava el títol
+  const launch = carriers.byBeat.get('titol')?.run;
+  if (launch) {
+    launch.state.show = 0;
+    launch.state.burn = 1;
+    launch.state.zoom = 0.22;
+    intro.to(launch.state, { show: 1, duration: 2.6, ease: 'power3.out' }, 0);
+    // Pla general del coet sencer amb la flama → la càmera s'hi acosta fins a la cofia
+    intro.to(launch.state, { zoom: 1, duration: 3.4, ease: 'power2.inOut' }, 0.6);
+    intro.to(launch.state, { burn: 0, duration: 0.5, ease: 'power2.in' }, 3.2);
+    if (!reducedMotion) intro.fromTo(engine.rig, { shake: 0.55 }, { shake: 0, duration: 3.4, ease: 'power2.in' }, 0);
+  }
+  if (titleDecal) intro.fromTo(titleDecal.state, { reveal: 0 }, { reveal: 1, duration: 2.4, ease: 'power1.inOut' }, launch ? 3.4 : 0.5);
   intro.fromTo(title.big, { letterSpacing: '0.7em' }, { letterSpacing: '0.06em', duration: 3.2, ease: 'expo.out' }, 0);
   intro.to(title.split.chars, { autoAlpha: 1, duration: 0.08, stagger: { each: 0.07, from: 'random' }, ease: 'none' }, 0.1);
   intro.fromTo(title.small, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 1.2, ease: 'power3.out' }, 1.6);
@@ -327,7 +342,7 @@ async function boot() {
   canvas.addEventListener('click', () => director.next());
 
   // Per a proves: window.__ULTIMA = { director, P }
-  if (query.has('debug')) window.__ULTIMA = { director, P, engine, audio };
+  if (query.has('debug')) window.__ULTIMA = { director, P, engine, audio, carriers };
 }
 
 boot().catch((err) => {

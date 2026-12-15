@@ -69,6 +69,7 @@ Todo el texto está en `src/content/ca.js`. Cambia `[Nom 1]`…`[Nom 4]` en
 - `?low`: calidad reducida (menos partículas, pixel ratio 1). Úsalo si el
   portátil del aula va a tirones.
 - `?nofs`: no pide pantalla completa al empezar.
+- `?nobh`: usa el agujero negro antiguo (partículas + lente de pantalla) en lugar del trazado de rayos, por si el portátil va justo.
 - `?debug`: expone `window.__ULTIMA` en la consola (director, parámetros, motor, audio).
 
 La calidad también se adapta sola: si la media de frame supera ~19 ms, baja el
@@ -107,6 +108,7 @@ modelos 3D oficiales de NASA.
 
 ## Honestidad científica
 
+- El agujero negro del capítulo 3 se calcula de verdad: cada píxel sigue la trayectoria de un fotón en la métrica de Schwarzschild (sombra de 3√3/2 rs, anillo de fotones, Doppler y corrimiento al rojo del disco). El disco es ilustrativo (grosor y textura inventados).
 - Los anillos de M87* y Sgr A* usan como textura las **imágenes reales** del EHT.
 - Las fotos con la etiqueta «Imatge real» son de las misiones citadas (créditos e
   identificadores en `src/content/media.js` y en los créditos finales).

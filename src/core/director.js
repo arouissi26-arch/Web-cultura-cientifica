@@ -1,4 +1,5 @@
 import gsap from 'gsap';
+import * as THREE from 'three';
 import { BEATS } from '../content/ca.js';
 import { STORY, SCENE_RANGES } from './storyboard.js';
 import { addIn, addOut } from '../ui/overlay.js';
@@ -8,6 +9,50 @@ import { addIn, addOut } from '../ui/overlay.js';
 //  Les tecles, la roda (un gest = un beat) i el tàctil mouen el seu capçal.
 // ─────────────────────────────────────────────────────────────
 const camVals = (c) => ({ x: c.p[0], y: c.p[1], z: c.p[2], tx: c.l[0], ty: c.l[1], tz: c.l[2], fov: c.fov ?? 40 });
+
+// Trajectòries de càmera: en lloc d'anar en línia recta, la càmera orbita al voltant del que
+// mira (si l'objectiu es manté) o fa un arc de grua (Bézier cúbica) si es desplaça.
+const UP = new THREE.Vector3(0, 1, 0);
+function makePath(A, B) {
+  const pa = new THREE.Vector3(A.x, A.y, A.z), pb = new THREE.Vector3(B.x, B.y, B.z);
+  const la = new THREE.Vector3(A.tx, A.ty, A.tz), lb = new THREE.Vector3(B.tx, B.ty, B.tz);
+  const span = pa.distanceTo(pb);
+  if (span < 0.5) return null;
+  const oa = pa.clone().sub(la), ob = pb.clone().sub(lb);
+  const ra = oa.length(), rb = ob.length();
+  const L = new THREE.Vector3(), P = new THREE.Vector3(), d = new THREE.Vector3();
+  const set = (rig, u) => {
+    rig.x = P.x; rig.y = P.y; rig.z = P.z;
+    rig.tx = L.x; rig.ty = L.y; rig.tz = L.z;
+    rig.fov = A.fov + (B.fov - A.fov) * u;
+  };
+  if (la.distanceTo(lb) < 0.35 * Math.min(ra, rb) && oa.angleTo(ob) > 0.2) {
+    // Òrbita: es gira la direcció (slerp) i s'interpola la distància
+    const da = oa.clone().normalize();
+    const q = new THREE.Quaternion().setFromUnitVectors(da, ob.clone().normalize());
+    const id = new THREE.Quaternion(), qu = new THREE.Quaternion();
+    return (u, rig) => {
+      L.lerpVectors(la, lb, u);
+      qu.slerpQuaternions(id, q, u);
+      d.copy(da).applyQuaternion(qu).multiplyScalar(ra + (rb - ra) * u);
+      P.copy(L).add(d);
+      set(rig, u);
+    };
+  }
+  // Grua: la corda entre A i B s'arqueja cap amunt
+  const chord = pb.clone().sub(pa);
+  const n = UP.clone().addScaledVector(chord, -UP.dot(chord) / Math.max(chord.lengthSq(), 1e-6));
+  if (n.lengthSq() < 1e-6) n.set(1, 0, 0);
+  n.normalize().multiplyScalar(span * 0.14);
+  const c1 = pa.clone().addScaledVector(chord, 1 / 3).add(n);
+  const c2 = pa.clone().addScaledVector(chord, 2 / 3).add(n);
+  const bez = new THREE.CubicBezierCurve3(pa, c1, c2, pb);
+  return (u, rig) => {
+    L.lerpVectors(la, lb, u);
+    bez.getPoint(u, P);
+    set(rig, u);
+  };
+}
 
 export function createDirector({ engine, P, items, audio, moments, onBeatChange, reducedMotion, hooks = [] }) {
   const rig = engine.rig;
@@ -40,7 +85,13 @@ export function createDirector({ engine, P, items, audio, moments, onBeatChange,
       } else if (s.jump) {
         tl.to(rig, { ...camVals(s.cam), duration: dur * 0.3, ease: 'none' }, start);
       } else {
-        tl.to(rig, { ...camVals(s.cam), duration: dur, ease }, start);
+        const path = s.path === 'line' ? null : makePath(camVals(STORY[BEATS[i - 1].id].cam), camVals(s.cam));
+        if (path) {
+          const pr = { u: 0 };
+          tl.fromTo(pr, { u: 0 }, { u: 1, duration: dur, ease, immediateRender: false, onUpdate: () => path(pr.u, rig) }, start);
+        } else {
+          tl.to(rig, { ...camVals(s.cam), duration: dur, ease }, start);
+        }
       }
 
       // Paràmetres d'escena
