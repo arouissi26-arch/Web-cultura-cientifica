@@ -51,12 +51,12 @@ export const STORY = {
   'europa-tall': {
     dur: 3.8, audio: 'ocean',
     cam: { p: [10, 3.4, 15.5], l: [-2.6, 0.2, 0], fov: 40 },
-    params: { europaCut: 1, europaSpin: 0, dof: 2.2, focus: 18.5, bloom: 1.35 },
+    params: { europaCut: 1, europaSpin: 0, bloom: 1.35 },
   },
   encelad: {
     dur: 5.2, audio: 'ice', ease: 'expo.inOut', whoosh: true,
     cam: { via: at(W.EN, 40, 14, 120), p: at(W.EN, 6, 2.4, 10), l: at(W.EN, -1.6, -0.4, 0), fov: 38 },
-    params: { europaCut: 0, europaSpin: 1, dof: 0, bloom: 1.1 },
+    params: { europaCut: 0, europaSpin: 1, bloom: 1.1 },
   },
   gueisers: {
     dur: 3.4, audio: 'geyser', cue: 'geyser',

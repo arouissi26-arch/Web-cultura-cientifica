@@ -1,6 +1,46 @@
 import { Effect, EffectAttribute } from 'postprocessing';
-import { Uniform, Vector2, Vector3 } from 'three';
-import { NOISE } from '../scenes/glsl.js';
+import { Uniform, Vector2, Vector3, DataTexture, RGBAFormat, RepeatWrapping, LinearFilter } from 'three';
+
+// Soroll fBm periòdic (es repeteix sense costures) precalculat un sol cop: la boira el mostreja
+// en lloc de calcular 6 sorolls simplex per píxel cada frame.
+function tileNoise(size = 256) {
+  const data = new Uint8Array(size * size * 4);
+  const layer = (seed) => {
+    const out = new Float32Array(size * size);
+    let amp = 0.5;
+    for (const cells of [4, 8, 16, 32]) {
+      const g = new Float32Array(cells * cells);
+      for (let i = 0; i < g.length; i++) {
+        let h = Math.imul(i + 1, 374761393) ^ Math.imul(seed * 977 + cells, 668265263);
+        h = Math.imul(h ^ (h >>> 13), 1274126177);
+        g[i] = ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+      }
+      const at = (i, j) => g[((j % cells) * cells) + (i % cells)];
+      for (let y = 0; y < size; y++) {
+        const fy = (y / size) * cells, j = Math.floor(fy), ty = fy - j, sy = ty * ty * (3 - 2 * ty);
+        for (let xx = 0; xx < size; xx++) {
+          const fx = (xx / size) * cells, i = Math.floor(fx), tx = fx - i, sx = tx * tx * (3 - 2 * tx);
+          const a = at(i, j) + (at(i + 1, j) - at(i, j)) * sx;
+          const b = at(i, j + 1) + (at(i + 1, j + 1) - at(i, j + 1)) * sx;
+          out[y * size + xx] += (a + (b - a) * sy - 0.5) * 2 * amp;
+        }
+      }
+      amp *= 0.5;
+    }
+    return out;
+  };
+  const r = layer(1), gch = layer(2);
+  for (let k = 0; k < size * size; k++) {
+    data[k * 4] = Math.max(0, Math.min(255, (r[k] * 0.5 + 0.5) * 255));
+    data[k * 4 + 1] = Math.max(0, Math.min(255, (gch[k] * 0.5 + 0.5) * 255));
+    data[k * 4 + 3] = 255;
+  }
+  const t = new DataTexture(data, size, size, RGBAFormat);
+  t.wrapS = t.wrapT = RepeatWrapping;
+  t.magFilter = t.minFilter = LinearFilter;
+  t.needsUpdate = true;
+  return t;
+}
 
 // Un sol pas de pantalla completa que fa tota la "física de la imatge":
 //  · lent gravitacional (equació de la lent puntual: β = θ − θE²/θ) i ombra del forat negre
@@ -11,7 +51,7 @@ import { NOISE } from '../scenes/glsl.js';
 //  · aberració cromàtica
 //  · fosa a negre
 const fragmentShader = /* glsl */ `
-${NOISE}
+uniform sampler2D uNoise;
 uniform vec2 uLensCenter;
 uniform float uLensR;
 uniform float uShadowR;
@@ -90,8 +130,11 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor)
 
   // Boira de Tità: soroll que es mou lentament
   if (uHaze > 0.001) {
-    float n = fbm3(vec3(uv * vec2(aspect, 1.0) * 2.2, time * 0.05));
-    float n2 = fbm3(vec3(uv * vec2(aspect, 1.0) * 6.0 + 3.0, time * 0.09));
+    vec2 hp = uv * vec2(aspect, 1.0);
+    // dues capes que es desplacen en direccions diferents: la boira sembla evolucionar
+    float n = (texture2D(uNoise, hp * 0.55 + vec2(time * 0.006, time * 0.003)).r - 0.5) * 1.3
+            + (texture2D(uNoise, hp * 0.4 - vec2(time * 0.004, -time * 0.005)).g - 0.5) * 0.5;
+    float n2 = (texture2D(uNoise, hp * 1.5 + 3.0 + vec2(-time * 0.012, time * 0.008)).g - 0.5) * 1.3;
     float dens = clamp(0.55 + 0.35 * n + 0.15 * n2, 0.0, 1.0);
     vec3 haze = uHazeColor * (0.5 + 0.6 * dens);
     col = mix(col, haze, clamp(uHaze * dens * 1.15, 0.0, 1.0));
@@ -122,6 +165,7 @@ export class CinemaEffect extends Effect {
         ['uHaze', new Uniform(0)],
         ['uHazeColor', new Uniform(new Vector3(0.9, 0.55, 0.22))],
         ['uFade', new Uniform(0)],
+        ['uNoise', new Uniform(tileNoise())],
       ]),
     });
   }

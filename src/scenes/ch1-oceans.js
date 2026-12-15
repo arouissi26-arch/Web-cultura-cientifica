@@ -85,6 +85,45 @@ function gasGiant({ radius, colors, spot = false, contrast = 1, map = null }) {
   return new THREE.Mesh(new THREE.SphereGeometry(radius, 96, 64), mat);
 }
 
+
+// Precalcula un color procedural en un mapa equirectangular (un sol cop, a la GPU).
+// body: GLSL que rep vec3 o (direcció unitària) i ha d'assignar vec3 col (lineal).
+function bakeEquirect(renderer, body, w = 2048, h = 1024) {
+  const rt = new THREE.WebGLRenderTarget(w, h, { generateMipmaps: false, depthBuffer: false });
+  rt.texture.wrapS = THREE.RepeatWrapping;
+  const mat = new THREE.ShaderMaterial({
+    vertexShader: /* glsl */ `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
+    fragmentShader: /* glsl */ `
+      ${NOISE}
+      ${SRGB}
+      varying vec2 vUv;
+      void main(){
+        float lon = (vUv.x - 0.5) * 6.2831853;
+        float lat = (vUv.y - 0.5) * 3.14159265;
+        vec3 o = vec3(sin(lon) * cos(lat), sin(lat), cos(lon) * cos(lat));
+        vec3 col = vec3(0.0);
+        ${body}
+        gl_FragColor = vec4(sqrt(max(col, 0.0)), 1.0); // en arrel: més precisió als foscos
+      }
+    `,
+  });
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat);
+  const prev = renderer.getRenderTarget();
+  renderer.setRenderTarget(rt);
+  renderer.render(quad, new THREE.Camera());
+  renderer.setRenderTarget(prev);
+  mat.dispose();
+  quad.geometry.dispose();
+  return rt.texture;
+}
+// GLSL: llegeix un mapa de bakeEquirect a partir d'una direcció
+const EQUI = /* glsl */ `
+vec3 equi(sampler2D m, vec3 o){
+  vec2 uv = vec2(atan(o.x, o.z) / 6.2831853 + 0.5, asin(clamp(o.y, -1.0, 1.0)) / 3.14159265 + 0.5);
+  vec3 c = texture2D(m, uv).rgb;
+  return c * c;
+}`;
+
 export function createOceans(engine) {
   const group = new THREE.Group();
 
@@ -105,14 +144,49 @@ export function createOceans(engine) {
 
   const CUT_CENTER = 0.62;
   const cutU = { uCut: { value: 0 }, uCenter: { value: CUT_CENTER } };
+  // Superfície d'Europa: el soroll (7 simplex per píxel) es precalcula un sol cop en un mapa
+  // equirectangular; cada frame només se'n llegeix un texel. Mateix aspecte, molt més barat.
+  const EU_MAP = { w: 2048, h: 1024 };
+  const euRT = new THREE.WebGLRenderTarget(EU_MAP.w, EU_MAP.h, { generateMipmaps: false, depthBuffer: false });
+  euRT.texture.wrapS = THREE.RepeatWrapping;
+  {
+    const bakeMat = new THREE.ShaderMaterial({
+      vertexShader: /* glsl */ `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
+      fragmentShader: /* glsl */ `
+        ${NOISE}
+        ${SRGB}
+        varying vec2 vUv;
+        void main(){
+          float lon = (vUv.x - 0.5) * 6.2831853;
+          float lat = (vUv.y - 0.5) * 3.14159265;
+          vec3 o = vec3(sin(lon) * cos(lat), sin(lat), cos(lon) * cos(lat));
+          float base = fbm5(o * 3.0);
+          // Lineae: esquerdes vermelloses (soroll "ridged")
+          float r1 = 1.0 - abs(snoise(o * vec3(2.2, 5.0, 2.2) + 3.1));
+          float r2 = 1.0 - abs(snoise(o * vec3(5.0, 2.4, 4.0) - 1.7));
+          float lines = pow(max(r1, 0.0), 14.0) + pow(max(r2, 0.0), 22.0) * 0.8;
+          vec3 ice = mix(srgb(vec3(0.86, 0.84, 0.8)), srgb(vec3(0.72, 0.66, 0.58)), smoothstep(-0.4, 0.6, base));
+          vec3 col = mix(ice, srgb(vec3(0.55, 0.27, 0.16)), clamp(lines, 0.0, 1.0) * 0.85);
+          gl_FragColor = vec4(sqrt(col), 1.0); // es guarda en arrel per no perdre precisió als foscos
+        }
+      `,
+    });
+    const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), bakeMat);
+    const cam = new THREE.Camera();
+    const prev = engine.renderer.getRenderTarget();
+    engine.renderer.setRenderTarget(euRT);
+    engine.renderer.render(quad, cam);
+    engine.renderer.setRenderTarget(prev);
+    bakeMat.dispose();
+    quad.geometry.dispose();
+  }
   const europaMat = new THREE.ShaderMaterial({
-    uniforms: { uSun: { value: SUN }, uSpin: { value: 0 }, uTime: { value: 0 }, ...cutU },
+    uniforms: { uSun: { value: SUN }, uSpin: { value: 0 }, uTime: { value: 0 }, uMap: { value: euRT.texture }, ...cutU },
     vertexShader: PLANET_VS,
     fragmentShader: /* glsl */ `
-      ${NOISE}
       ${SRGB}
       ${lit()}
-      uniform float uSpin; uniform float uCut; uniform float uCenter;
+      uniform float uSpin; uniform float uCut; uniform float uCenter; uniform sampler2D uMap;
       varying vec3 vN; varying vec3 vObj; varying vec3 vWorld;
       void main(){
         // Tall en falca: es descarta la superfície dins l'angle obert
@@ -121,13 +195,9 @@ export function createOceans(engine) {
         if (d < uCut) discard;
         float c = cos(uSpin), s = sin(uSpin);
         vec3 o = vec3(c * vObj.x - s * vObj.z, vObj.y, s * vObj.x + c * vObj.z);
-        float base = fbm5(o * 3.0);
-        // Lineae: esquerdes vermelloses (soroll "ridged")
-        float r1 = 1.0 - abs(snoise(o * vec3(2.2, 5.0, 2.2) + 3.1));
-        float r2 = 1.0 - abs(snoise(o * vec3(5.0, 2.4, 4.0) - 1.7));
-        float lines = pow(max(r1, 0.0), 14.0) + pow(max(r2, 0.0), 22.0) * 0.8;
-        vec3 ice = mix(srgb(vec3(0.86, 0.84, 0.8)), srgb(vec3(0.72, 0.66, 0.58)), smoothstep(-0.4, 0.6, base));
-        vec3 col = mix(ice, srgb(vec3(0.55, 0.27, 0.16)), clamp(lines, 0.0, 1.0) * 0.85);
+        vec2 uv = vec2(atan(o.x, o.z) / 6.2831853 + 0.5, asin(clamp(o.y, -1.0, 1.0)) / 3.14159265 + 0.5);
+        vec3 col = texture2D(uMap, uv).rgb;
+        col *= col;
         col *= light(vN);
         col += srgb(vec3(0.6, 0.85, 1.0)) * rim(vN, vWorld) * 0.25 * smoothstep(-0.2, 0.5, dot(vN, uSun));
         gl_FragColor = vec4(col, 1.0);
@@ -337,17 +407,23 @@ export function createOceans(engine) {
   const titanSurf = new THREE.Mesh(
     new THREE.SphereGeometry(W.TI_R, 96, 64),
     new THREE.ShaderMaterial({
-      uniforms: { uSun: { value: SUN }, uTime: { value: 0 } },
+      // boira de Tità precalculada (abans: 5 octaves de soroll per píxel i per frame)
+      uniforms: {
+        uSun: { value: SUN },
+        uTime: { value: 0 },
+        uMap: { value: bakeEquirect(engine.renderer, `
+          float n = fbm5(o * 2.5);
+          col = mix(srgb(vec3(0.82, 0.52, 0.2)), srgb(vec3(0.55, 0.32, 0.13)), smoothstep(-0.3, 0.5, n));`, 1024, 512) },
+      },
       vertexShader: PLANET_VS,
       fragmentShader: /* glsl */ `
-        ${NOISE}
         ${SRGB}
         ${lit()}
-        uniform float uTime;
+        ${EQUI}
+        uniform float uTime; uniform sampler2D uMap;
         varying vec3 vN; varying vec3 vObj; varying vec3 vWorld;
         void main(){
-          float n = fbm5(vObj * 2.5 + vec3(0.0, 0.0, uTime * 0.005));
-          vec3 col = mix(srgb(vec3(0.82, 0.52, 0.2)), srgb(vec3(0.55, 0.32, 0.13)), smoothstep(-0.3, 0.5, n));
+          vec3 col = equi(uMap, vObj);
           col *= light(vN);
           gl_FragColor = vec4(col, 1.0);
         }

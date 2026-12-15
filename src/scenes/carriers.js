@@ -532,13 +532,30 @@ const BUILDERS = {
     const bay = new THREE.Mesh(new THREE.BoxGeometry(3.9, 2.6, 1.4), M.goldMLI);
     bay.position.set(0.1, -0.05, -0.74);
     const placard = new THREE.Mesh(roundedPlate(3.25, 1.85, 0.06, 0.025), M.alu);
-    const dish = new THREE.Mesh(dishGeometry(3.6, 2.2), M.offWhite);
-    dish.material = M.offWhite.clone();
-    dish.material.side = THREE.DoubleSide;
-    dish.rotation.x = Math.PI;
-    dish.position.set(1.2, 3.6, -2.4);
-    const feed = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.1, 8), M.darkAlu);
-    feed.position.set(1.2, 2.5, -2.4);
+    // Antena d'alt guany (4 m): sobre el cos, amb la boca cap amunt; se'n veu el dors amb les costelles
+    const HR = 2.7, HF = 2.0;
+    const dish = new THREE.Group();
+    const shell = new THREE.Mesh(dishGeometry(HR, HF, 72), M.offWhite.clone());
+    shell.material.side = THREE.DoubleSide;
+    dish.add(shell);
+    for (let k = 0; k < 16; k++) {
+      const a = (k / 16) * Math.PI * 2;
+      const pts = [];
+      for (let i = 1; i <= 12; i++) {
+        const r = (HR * i) / 12;
+        pts.push(new THREE.Vector3(Math.cos(a) * r, (r * r) / (4 * HF) - 0.03, Math.sin(a) * r));
+      }
+      const rib = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 12, 0.025, 4), M.darkAlu);
+      dish.add(rib);
+    }
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(HR, 0.04, 6, 72), M.darkAlu);
+    rim.rotation.x = Math.PI / 2;
+    rim.position.y = (HR * HR) / (4 * HF);
+    dish.add(rim);
+    dish.position.set(0.9, 1.75, -1.2);
+    dish.rotation.x = 0.12;
+    const feed = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.08, 1.4, 8), M.darkAlu);
+    feed.position.set(0.9, 2.5, -1.2);
     // Tres RTG: cilindres foscos amb aletes
     const rtgs = new THREE.Group();
     for (let k = 0; k < 2; k++) {
@@ -1006,7 +1023,7 @@ export function createCarriers(engine, BEATS) {
     if (hasText) {
       const look = { ...run.built.look };
       if (b.carrierLook) Object.assign(look, b.carrierLook);
-      const w = 2048;
+      const w = engine.lowQuality ? 1024 : 1536;
       const c = canvas(w, Math.round(w / run.built.aspect));
       drawText(c, b, look);
       const t = tex(c);

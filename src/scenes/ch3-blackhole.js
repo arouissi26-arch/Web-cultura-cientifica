@@ -118,11 +118,13 @@ export function createBlackHole(engine) {
   const useRay = !/[?&]nobh\b/.test(location.search);
   const cubeRT = new THREE.WebGLCubeRenderTarget(engine.lowQuality ? 384 : 768, { type: THREE.HalfFloatType, generateMipmaps: false });
   const cubeCam = new THREE.CubeCamera(1, 12000, cubeRT);
+  // La captura només veu la capa 1 (cel i estrelles): res més s'hi ha de renderitzar
+  cubeCam.children.forEach((c) => c.layers.set(1));
   const rayMat = new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
     side: THREE.BackSide,
-    defines: { STEPS: engine.lowQuality ? 150 : 240, DTK: engine.lowQuality ? '0.075' : '0.05' },
+    defines: { STEPS: engine.lowQuality ? 140 : 200, DTK: engine.lowQuality ? '0.07' : '0.055' },
     uniforms: {
       uCamL: { value: new THREE.Vector3() },
       uRot: { value: new THREE.Matrix3() },
@@ -187,53 +189,110 @@ export function createBlackHole(engine) {
           ro += rd * max(-bq - sqrt(h), 0.0);
         }
         float impact = length(cross(uCamL, rd));
+        // Lluny del forat la deflexió és mínima: es fon amb l'escena real (i no cal calcular res)
+        float a = (1.0 - smoothstep(RB * 0.45, RB * 0.92, impact)) * uAlpha;
+        if (a < 0.002) discard;
         vec3 pos = ro, vel = rd;
         vec3 hv = cross(pos, vel);
         float h2 = dot(hv, hv);
-        vec3 col = vec3(0.0);
-        float trans = 1.0;
+        // El bucle només integra la geodèsica i apunta on creua el disc (fins a 3 cops);
+        // l'emissió (soroll, Doppler) es calcula després: bucle lleuger i compilació ràpida
+        vec4 hit0 = vec4(0.0), hit1 = vec4(0.0), hit2 = vec4(0.0);
+        vec3 dir0 = vec3(0.0), dir1 = vec3(0.0), dir2 = vec3(0.0);
+        int hits = 0;
         float captured = 0.0;
-        float minR = 1e5;
+        float tEst = 1.0; // transparència estimada (perfil radial sense soroll): si el disc ja tapa, parem
         for (int i = 0; i < STEPS; i++) {
           float r2 = dot(pos, pos);
           float r = sqrt(r2);
-          minR = min(minR, r);
           if (r < 1.0) { captured = 1.0; break; }
           if (r > RB + 0.5 && dot(pos, vel) > 0.0) break;
-          if (trans < 0.02) break;
           float dt = clamp(DTK * r * (r - 0.6) / (r + 1.5), 0.012, 6.0);
           vec3 acc = -1.5 * h2 * pos / (r2 * r2 * r);
           vec3 v2 = vel + acc * dt;
           vec3 np = pos + v2 * dt;
           if (pos.y * np.y < 0.0) {
-            float f = pos.y / (pos.y - np.y);
-            vec3 hp = mix(pos, np, f);
+            vec3 hp = mix(pos, np, pos.y / (pos.y - np.y));
             float rr = length(hp.xz);
             if (rr > RIN && rr < ROUT) {
-              vec4 e = diskAt(hp, rr, normalize(v2));
-              e.a *= uDisk;
-              col += trans * e.rgb * uDisk;
-              trans *= 1.0 - e.a;
+              if (hits == 0) { hit0 = vec4(hp, rr); dir0 = v2; }
+              else if (hits == 1) { hit1 = vec4(hp, rr); dir1 = v2; }
+              else { hit2 = vec4(hp, rr); dir2 = v2; }
+              hits++;
+              float tq = (rr - RIN) / (ROUT - RIN);
+              tEst *= 1.0 - clamp(smoothstep(0.0, 0.03, tq) * (1.0 - smoothstep(0.45, 1.0, tq)) * 0.62 * 1.15 * uDisk, 0.0, 0.95);
+              if (hits == 3 || tEst < 0.06) break;
             }
           }
           pos = np;
           vel = v2;
         }
-        if (captured < 0.5) {
+        vec3 col = vec3(0.0);
+        float trans = 1.0;
+        if (uDisk > 0.001) {
+          if (hits > 0) { vec4 e = diskAt(hit0.xyz, hit0.w, normalize(dir0)); col += trans * e.rgb * uDisk; trans *= 1.0 - e.a * uDisk; }
+          if (hits > 1) { vec4 e = diskAt(hit1.xyz, hit1.w, normalize(dir1)); col += trans * e.rgb * uDisk; trans *= 1.0 - e.a * uDisk; }
+          if (hits > 2) { vec4 e = diskAt(hit2.xyz, hit2.w, normalize(dir2)); col += trans * e.rgb * uDisk; trans *= 1.0 - e.a * uDisk; }
+        }
+        if (captured < 0.5 && hits < 3 && tEst >= 0.06) {
           vec3 sky = textureCube(uSky, normalize(uRot * vel)).rgb;
           col += trans * sky;
         }
-        // Lluny del forat la deflexió és mínima: es fon amb l'escena real
-        float a = (1.0 - smoothstep(RB * 0.45, RB * 0.92, impact)) * uAlpha;
         gl_FragColor = vec4(col, a);
       }
     `,
   });
-  const rayMesh = new THREE.Mesh(new THREE.SphereGeometry(RB, 64, 32), rayMat);
+  // El traçat es fa a resolució reduïda en un render target apart (≈3 cops menys píxels)
+  // i un segon mesh l'aplica a l'escena: així les naus del davant el tapen correctament.
+  rayMat.blending = THREE.NoBlending;
+  const BH_SCALE = engine.lowQuality ? 0.45 : 0.55;
+  const bhRT = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false });
+  const bhScene = new THREE.Scene();
+  const rayCore = new THREE.Mesh(new THREE.SphereGeometry(RB, 64, 32), rayMat);
+  rayCore.frustumCulled = false;
+  rayCore.matrixAutoUpdate = false;
+  bhScene.add(rayCore);
+  const bufSize = new THREE.Vector2();
+  const compMat = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    side: THREE.BackSide,
+    uniforms: { uTex: { value: bhRT.texture }, uInv: { value: new THREE.Vector2(1, 1) } },
+    vertexShader: /* glsl */ `void main(){ gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: /* glsl */ `
+      uniform sampler2D uTex; uniform vec2 uInv;
+      void main(){
+        vec4 c = texture2D(uTex, gl_FragCoord.xy * uInv);
+        if (c.a < 0.002) discard;
+        gl_FragColor = c;
+      }
+    `,
+  });
+  const rayMesh = new THREE.Mesh(new THREE.SphereGeometry(RB, 64, 32), compMat);
   rayMesh.frustumCulled = false;
   rayMesh.renderOrder = 1;
   rayMesh.visible = false;
   diskGroup.add(rayMesh);
+  const prevClear = new THREE.Color();
+  function renderRay(camera) {
+    const r = engine.renderer;
+    r.getDrawingBufferSize(bufSize);
+    const w = Math.max(4, Math.round(bufSize.x * BH_SCALE));
+    const h = Math.max(4, Math.round(bufSize.y * BH_SCALE));
+    if (bhRT.width !== w || bhRT.height !== h) bhRT.setSize(w, h);
+    compMat.uniforms.uInv.value.set(1 / bufSize.x, 1 / bufSize.y);
+    rayCore.matrix.copy(diskGroup.matrixWorld);
+    rayCore.matrixWorld.copy(diskGroup.matrixWorld);
+    const prevRT = r.getRenderTarget();
+    const prevA = r.getClearAlpha();
+    r.getClearColor(prevClear);
+    r.setClearColor(0x000000, 0);
+    r.setRenderTarget(bhRT);
+    r.clear(true, false, false);
+    r.render(bhScene, camera);
+    r.setRenderTarget(prevRT);
+    r.setClearColor(prevClear, prevA);
+  }
   const invM = new THREE.Matrix4();
   const lastCap = new THREE.Vector3(1e9, 0, 0);
   let capAge = 99;
@@ -286,16 +345,11 @@ export function createBlackHole(engine) {
     if (!(moved > 1.5 && capAge > 6) && !(moved > 0.2 && capAge > 40)) return;
     capAge = 0;
     lastCap.copy(camera.position);
-    const was = hide.map((o) => o.visible);
-    hide.forEach((o) => (o.visible = false));
-    rayMesh.visible = false;
     const px = stars.material.uniforms.uPixel.value;
     stars.material.uniforms.uPixel.value = px * 0.3;
     cubeCam.position.copy(camera.position);
     cubeCam.update(renderer, scene);
     stars.material.uniforms.uPixel.value = px;
-    rayMesh.visible = true;
-    hide.forEach((o, k) => (o.visible = was[k]));
   }
 
   return {
@@ -303,6 +357,7 @@ export function createBlackHole(engine) {
     lens,
     ringAnchors,
     captureSky,
+    debug: { rayMesh, rayMat, cubeCam, bhRT },
     update(t, dt, P, camera) {
       clock += dt * (0.6 + P.fall * 2.4);
       diskMat.uniforms.uClock.value = clock;
@@ -312,8 +367,8 @@ export function createBlackHole(engine) {
       hazeMat.uniforms.uAlpha.value = dim;
       hazeMat.uniforms.uTime.value = clock;
       diskGroup.visible = P.disk > 0.001;
-      rayMesh.visible = useRay && diskGroup.visible;
-      disk.visible = haze.visible = !rayMesh.visible;
+      rayMesh.visible = useRay && diskGroup.visible && P.fade < 0.985;
+      disk.visible = haze.visible = !useRay && diskGroup.visible;
       if (rayMesh.visible) {
         diskGroup.updateMatrixWorld();
         invM.copy(diskGroup.matrixWorld).invert();
@@ -322,14 +377,15 @@ export function createBlackHole(engine) {
         rayMat.uniforms.uClock.value = clock;
         rayMat.uniforms.uDisk.value = dim;
         rayMat.uniforms.uAlpha.value = Math.min(1, P.disk * 1.2);
+        renderRay(camera);
       }
 
       // M87* sol al centre; a la comparació es desplaça i apareix Sgr A*
       const k = P.sgra;
-      m87.position.set(W.R.x + 6 * (1 - k) - 9 * k, W.R.y - 2.6 * k, W.R.z);
-      sgra.position.set(W.R.x + 9 * k, W.R.y - 2.6 * k, W.R.z);
-      m87.scale.setScalar(0.8 - 0.3 * k);
-      sgra.scale.setScalar(0.8 - 0.3 * k);
+      m87.position.set(W.R.x + 6 * (1 - k) - 9 * k, W.R.y - 1.3 * k, W.R.z);
+      sgra.position.set(W.R.x + 9 * k, W.R.y - 1.3 * k, W.R.z);
+      m87.scale.setScalar(0.8 - 0.34 * k);
+      sgra.scale.setScalar(0.8 - 0.34 * k);
       m87.material.uniforms.uAlpha.value = P.ring;
       sgra.material.uniforms.uAlpha.value = P.ring * k;
       m87.material.uniforms.uTime.value = t;
@@ -337,8 +393,8 @@ export function createBlackHole(engine) {
       m87.visible = P.ring > 0.001;
       sgra.visible = P.ring * k > 0.001;
       // Sota de cada anell: on van les dades de la comparació
-      ringAnchors[0].set(m87.position.x, m87.position.y - 9.6 * m87.scale.x, W.R.z);
-      ringAnchors[1].set(sgra.position.x, sgra.position.y - 9.6 * sgra.scale.x, W.R.z);
+      ringAnchors[0].set(m87.position.x, m87.position.y - 8.6 * m87.scale.x, W.R.z);
+      ringAnchors[1].set(sgra.position.x, sgra.position.y - 8.6 * sgra.scale.x, W.R.z);
 
       // Projecció del centre i del radi de l'ombra a la pantalla
       lens.on = 0;

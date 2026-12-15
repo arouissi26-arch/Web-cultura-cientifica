@@ -89,6 +89,8 @@ async function boot() {
   const sky = createSky();
   const stars = createStars(lowQuality ? 5000 : 9000);
   engine.scene.add(sky.mesh, stars.mesh);
+  sky.mesh.layers.enable(1); // capa 1: el que veu la captura del cel del forat negre
+  stars.mesh.layers.enable(1);
   const chirpCanvas = document.getElementById('chirp');
   const scenes = {
     ch1: createOceans(engine),
@@ -344,7 +346,7 @@ async function boot() {
   canvas.addEventListener('click', () => director.next());
 
   // Per a proves: window.__ULTIMA = { director, P }
-  if (query.has('debug')) window.__ULTIMA = { director, P, engine, audio, carriers };
+  if (query.has('debug')) window.__ULTIMA = { director, P, engine, audio, carriers, scenes };
 }
 
 boot().catch((err) => {

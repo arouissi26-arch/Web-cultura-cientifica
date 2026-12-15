@@ -840,8 +840,8 @@ body.is-idle #cursor { opacity: 0; }
   margin-top: 0.9em;
   font-size: clamp(0.72rem, 0.88vw, 1.05rem);
   line-height: 1.35;
-  color: rgba(234, 241, 245, 0.82);
-  text-shadow: 0 0 12px #000;
+  color: rgba(234, 241, 245, 0.88);
+  text-shadow: 0 0 12px #000, 0 1px 3px rgba(0, 0, 0, 0.9);
 }
 .photo__badge {
   justify-self: start;
@@ -855,7 +855,7 @@ body.is-idle #cursor { opacity: 0; }
   font-size: 0.82em;
 }
 .photo__meta { color: var(--phosphor); font-weight: 500; }
-.photo__credit { color: var(--dust); font-size: 0.86em; }
+.photo__credit { color: rgba(234, 241, 245, 0.62); font-size: 0.86em; }
 
 /* Zoom (R) */
 body::before {
