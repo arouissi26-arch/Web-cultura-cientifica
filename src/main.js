@@ -270,6 +270,7 @@ async function boot() {
     const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(c.quaternion).multiplyScalar(30).add(c.position);
     fwd.lerp(W.B, k);
     c.lookAt(fwd);
+    c.updateMatrixWorld();
   }
 
   // Crèdits: un sol full estàtic que s'ajusta a la pantalla (sempre llegible, sense desplaçament)

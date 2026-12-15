@@ -553,8 +553,10 @@ export function createBlackHole(engine, { reducedMotion = false } = {}) {
     rayCore.matrix.copy(diskGroup.matrixWorld);
     rayCore.matrixWorld.copy(diskGroup.matrixWorld);
     // Càmera amb desplaçament subpíxel
+    // Matrius de la càmera d'aquest mateix frame (l'òrbita amb la tecla O la mou després del rig)
+    camera.updateMatrixWorld();
     jcam.matrixWorld.copy(camera.matrixWorld);
-    jcam.matrixWorldInverse.copy(camera.matrixWorldInverse);
+    jcam.matrixWorldInverse.copy(camera.matrixWorld).invert();
     jcam.projectionMatrix.copy(camera.projectionMatrix);
     const jit = HALTON[frameN++ % HALTON.length];
     jcam.projectionMatrix.elements[8] += (jit[0] * 2) / w;
