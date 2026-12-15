@@ -1,15 +1,12 @@
 import gsap from 'gsap';
-import Lenis from 'lenis';
 import { BEATS } from '../content/ca.js';
 import { STORY, SCENE_RANGES } from './storyboard.js';
 import { addIn, addOut } from '../ui/overlay.js';
 
 // ─────────────────────────────────────────────────────────────
 //  Director: un sol timeline mestre (el pla seqüència).
-//  El desplaçament (Lenis) i les tecles mouen el seu capçal.
+//  Les tecles, la roda (un gest = un beat) i el tàctil mouen el seu capçal.
 // ─────────────────────────────────────────────────────────────
-const PPS = 150; // píxels de desplaçament per segon de timeline
-
 const camVals = (c) => ({ x: c.p[0], y: c.p[1], z: c.p[2], tx: c.l[0], ty: c.l[1], tz: c.l[2], fov: c.fov ?? 40 });
 
 export function createDirector({ engine, P, items, audio, moments, onBeatChange, reducedMotion }) {
@@ -58,10 +55,11 @@ export function createDirector({ engine, P, items, audio, moments, onBeatChange,
         tl.to(P, { haze: 0, duration: dur * 0.35, ease: 'power2.out' }, start + dur * 0.5);
       }
 
-      // Franges: es tanquen fins al negre i s'obren a la title card
+      // Title card: escombrada de llum + fosa breu a negre (substitueix les franges)
       if (s.card) {
-        tl.to(P, { bars: 2, duration: dur * 0.14, ease: 'power3.in' }, start + dur * 0.38);
-        tl.to(P, { bars: 1, duration: dur * 0.3, ease: 'expo.inOut' }, start + dur * 0.66);
+        tl.to(P, { cardDip: 1, duration: dur * 0.14, ease: 'power3.in' }, start + dur * 0.38);
+        tl.to(P, { cardDip: 0, duration: dur * 0.3, ease: 'expo.inOut' }, start + dur * 0.66);
+        tl.fromTo(P, { sweep: 0 }, { sweep: 1, duration: dur * 0.34, ease: 'power2.inOut', immediateRender: false }, start + dur * 0.36);
       }
 
       // Text
@@ -96,24 +94,16 @@ export function createDirector({ engine, P, items, audio, moments, onBeatChange,
   const ranges = Object.fromEntries(Object.entries(SCENE_RANGES).map(([k, [a, b]]) => [k, [idxOf(a), idxOf(b)]]));
   const momentList = moments.map((m) => ({ ...m, idx: idxOf(m.beat) }));
 
-  // ── Desplaçament ─────────────────────────────────────────
-  const track = document.getElementById('scroll-track');
-  const sizeTrack = () => (track.style.height = `${Math.ceil(tl.duration() * PPS + window.innerHeight)}px`);
-  sizeTrack();
   window.addEventListener('resize', () => {
-    sizeTrack();
     tl.invalidate();
     const now = tl.time();
     tl.progress(1).progress(0).time(now);
   });
-  window.scrollTo(0, 0);
 
-  const lenis = new Lenis({ lerp: 0.075, wheelMultiplier: 0.7, smoothWheel: true, syncTouch: false, autoRaf: false });
-  lenis.stop();
-  lenis.on('scroll', ({ scroll }) => {
-    tl.time(Math.min(scroll / PPS, tl.duration()));
-  });
-
+  // ── Navegació per passos (com diapositives) ──────────────
+  // No hi ha desplaçament lliure: el capçal només es mou cap a un beat.
+  const head = { t: 0 };
+  let tween = null;
   let enabled = false;
   let fast = false;
   let targetIdx = 0;
@@ -128,7 +118,24 @@ export function createDirector({ engine, P, items, audio, moments, onBeatChange,
     return i;
   }
 
-  const easeInOut = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+  function runTo(target, duration, ease, isFast) {
+    tween?.kill();
+    head.t = tl.time();
+    fast = isFast;
+    navigating = true;
+    tween = gsap.to(head, {
+      t: target,
+      duration: Math.max(duration, 0.001),
+      ease,
+      onUpdate: () => tl.time(Math.min(head.t, tl.duration())),
+      onComplete: () => {
+        tl.time(target);
+        navigating = false;
+        fast = false;
+        tween = null;
+      },
+    });
+  }
 
   function goTo(i, mode = 'step') {
     if (!enabled) return;
@@ -138,41 +145,38 @@ export function createDirector({ engine, P, items, audio, moments, onBeatChange,
     const dist = Math.abs(target - cur);
     if (dist < 0.001) return;
     const forward = target > cur;
-    let duration;
-    let easing;
-    if (mode === 'step' && forward && i === (navigating ? targetIdx : curIdx) + 1) {
-      // Endavant: el beat es reprodueix a la velocitat que s'ha dissenyat
-      duration = dist;
-      easing = (x) => x;
-      fast = false;
-    } else if (mode === 'step') {
-      duration = Math.min(dist, 1.2);
-      easing = easeInOut;
-      fast = true;
-    } else {
-      duration = Math.min(Math.max(dist * 0.08, 1.4), 3.0);
-      easing = easeInOut;
-      fast = true;
-    }
-    if (reducedMotion && fast) duration = Math.min(duration, 0.6);
+    const base = navigating ? targetIdx : curIdx;
     targetIdx = i;
-    navigating = true;
-    lenis.scrollTo(target * PPS, {
-      duration,
-      easing,
-      force: true,
-      lock: true,
-      onComplete: () => {
-        navigating = false;
-        fast = false;
-      },
-    });
+    if (mode === 'step' && forward && i === base + 1 && !navigating) {
+      // Endavant: el beat es reprodueix a la velocitat que s'ha dissenyat
+      runTo(target, dist, 'none', false);
+    } else if (mode === 'step') {
+      let d = Math.min(dist, 1.2);
+      if (reducedMotion) d = Math.min(d, 0.6);
+      runTo(target, d, 'power3.inOut', true);
+    } else {
+      let d = Math.min(Math.max(dist * 0.08, 1.4), 3.0);
+      if (reducedMotion) d = Math.min(d, 0.6);
+      runTo(target, d, 'power3.inOut', true);
+    }
   }
 
-  const next = () => goTo((navigating ? targetIdx : curIdx) + 1, 'step');
+  // «Següent» durant una transició: salta al final d'aquesta transició (no n'encua més)
+  const finishCurrent = () => {
+    const target = beats[targetIdx].time;
+    const left = Math.abs(target - tl.time());
+    runTo(target, Math.min(left, reducedMotion ? 0.3 : 0.45), 'power2.out', true);
+  };
+
+  const next = () => {
+    if (!enabled) return;
+    if (navigating && beats[targetIdx].time > tl.time()) return finishCurrent();
+    goTo(curIdx + 1, 'step');
+  };
   const prev = () => {
+    if (!enabled) return;
     const base = navigating ? targetIdx : curIdx;
-    // Si estem a mig camí d'una transició, tornar enrere vol dir tornar al beat d'on venim
+    // A mig camí d'una transició endavant, tornar enrere vol dir tornar al beat d'on venim
     const inTransit = tl.time() > beats[curIdx].time + 0.05;
     goTo(inTransit && !navigating ? curIdx : base - 1, 'step');
   };
@@ -180,6 +184,68 @@ export function createDirector({ engine, P, items, audio, moments, onBeatChange,
     const b = chapterStart[c];
     if (b) goTo(b.i, 'jump');
   };
+
+  // ── Roda i trackpad: un gest = un beat ───────────────────
+  // S'acumula delta fins a un llindar, es fa un pas i es bloqueja fins que acaba
+  // la transició i hi ha ~250 ms sense esdeveniments (absorbeix la inèrcia del trackpad).
+  const WHEEL_THRESHOLD = 60;
+  const WHEEL_QUIET = 250;
+  let acc = 0;
+  let lastWheel = 0;
+  let wheelLocked = false;
+  window.addEventListener(
+    'wheel',
+    (e) => {
+      e.preventDefault();
+      if (!enabled) return;
+      const now = performance.now();
+      const gap = now - lastWheel;
+      lastWheel = now;
+      if (gap > WHEEL_QUIET) acc = 0;
+      if (wheelLocked) {
+        if (!navigating && gap > WHEEL_QUIET) wheelLocked = false;
+        else return;
+      }
+      const scale = e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? window.innerHeight : 1;
+      const d = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+      acc += d * scale;
+      if (Math.abs(acc) >= WHEEL_THRESHOLD) {
+        const dir = Math.sign(acc);
+        acc = 0;
+        wheelLocked = true;
+        if (dir > 0) next();
+        else prev();
+      }
+    },
+    { passive: false },
+  );
+
+  // ── Tàctil: lliscament ───────────────────────────────────
+  let touch = null;
+  window.addEventListener(
+    'touchstart',
+    (e) => {
+      const p = e.touches[0];
+      touch = { x: p.clientX, y: p.clientY, t: performance.now() };
+    },
+    { passive: true },
+  );
+  window.addEventListener(
+    'touchend',
+    (e) => {
+      if (!touch || !enabled) return;
+      const p = e.changedTouches[0];
+      const dx = p.clientX - touch.x;
+      const dy = p.clientY - touch.y;
+      touch = null;
+      const d = Math.abs(dx) > Math.abs(dy) ? dx : dy;
+      if (Math.abs(d) < 50) return;
+      if (d < 0) next();
+      else prev();
+    },
+    { passive: true },
+  );
+  window.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
 
   // ── Cada frame ───────────────────────────────────────────
   function tick() {
@@ -250,7 +316,6 @@ export function createDirector({ engine, P, items, audio, moments, onBeatChange,
   return {
     tl,
     beats,
-    lenis,
     tick,
     next,
     prev,
@@ -261,12 +326,14 @@ export function createDirector({ engine, P, items, audio, moments, onBeatChange,
     get index() {
       return curIdx;
     },
+    get count() {
+      return beats.length;
+    },
     get currentChapter() {
       return beats[curIdx].chapter;
     },
     enable() {
       enabled = true;
-      lenis.start();
     },
   };
 }

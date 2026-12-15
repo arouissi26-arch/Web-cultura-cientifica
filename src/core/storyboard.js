@@ -4,12 +4,13 @@ import { W, at } from './world.js';
 //  Storyboard: càmera, paràmetres d'escena i so de cada beat.
 //  dur = durada (s) de la transició que porta fins al beat.
 //  cam.via = punt de pas (per a viatges llargs).
-//  bars: 1 = 2.39:1, 2 = tancat (negre). card = title card de capítol.
+//  card = title card de capítol (escombrada de llum + fosa breu a negre).
 // ─────────────────────────────────────────────────────────────
 
 // Valors inicials de tots els paràmetres que el timeline anima
 export const P0 = {
-  bars: 1,
+  cardDip: 0,
+  sweep: 0,
   pal: 0,
   skyI: 1,
   stars: 1,

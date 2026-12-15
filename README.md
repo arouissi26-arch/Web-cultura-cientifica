@@ -46,8 +46,13 @@ proyector la víspera, con el sonido del aula conectado.
 | `Inicio` / `Fin` | Principio / créditos finales |
 | `F` | Pantalla completa |
 | `M` | Silenciar / activar sonido |
-| Rueda / trackpad | Avanza o retrocede libremente por la línea de tiempo |
+| Rueda / trackpad / deslizar | Un gesto = un beat (la inercia del trackpad no salta beats) |
+| Flechas en pantalla | Anterior / siguiente (abajo a la derecha, con contador) |
 | Clic en la escena | Siguiente beat |
+
+Pulsar «siguiente» durante una transición la termina al momento (no encola beats).
+Al pulsar «Prem per començar» se pide pantalla completa. La interfaz y el cursor
+se ocultan tras 3 s sin mover el ratón.
 
 El audio (Web Audio, sintetizado, sin archivos) empieza con la primera pulsación
 en «Prem per començar».
@@ -61,6 +66,7 @@ Todo el texto está en `src/content/ca.js`. Cambia `[Nom 1]`…`[Nom 4]` en
 
 - `?low`: calidad reducida (menos partículas, pixel ratio 1). Úsalo si el
   portátil del aula va a tirones.
+- `?nofs`: no pide pantalla completa al empezar.
 - `?debug`: expone `window.__ULTIMA` en la consola (director, parámetros, motor, audio).
 
 La calidad también se adapta sola: si la media de frame supera ~19 ms, baja el
@@ -72,7 +78,7 @@ pixel ratio por pasos (mínimo 0,75).
 src/
   content/ca.js        todo el texto (catalán) y las fuentes científicas
   core/engine.js       renderer, cámara, postprocesado, calidad adaptativa
-  core/director.js     línea de tiempo maestra, scroll (Lenis), navegación por beats
+  core/director.js     línea de tiempo maestra, navegación por beats (teclas, rueda, táctil)
   core/storyboard.js   cámara y parámetros de cada beat
   core/world.js        posiciones de cada escena en el espacio
   scenes/              cosmos (cielo, estrellas) + un archivo por capítulo

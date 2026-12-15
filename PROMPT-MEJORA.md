@@ -12,6 +12,8 @@ Este documento tiene tres partes:
 
 He leído el código (`src/core/director.js`, `src/core/storyboard.js`, `src/main.js`, `src/styles/main.css`, `src/content/ca.js`):
 
+> **Estado:** la navegación por pasos y la pantalla completa sin franjas ya están implementadas (fase A). El resto está pendiente.
+
 | Problema | Por qué pasa | Solución |
 |---|---|---|
 | Si haces scroll, avanzas demasiado | Las flechas ya existen, pero la rueda mueve **libremente** la línea de tiempo con Lenis (`director.lenis`, `#scroll-track`). Con un trackpad, la inercia salta 3 o 4 beats de golpe. | Quitar el scroll libre. Cada gesto de rueda o de trackpad avanza **un solo beat** y se bloquea hasta que acaba la transición. |
@@ -152,6 +154,15 @@ src/core/storyboard.js, src/main.js, src/ui/overlay.js y src/styles/main.css.
 OBJETIVO: que sea espectacular, que el público flipe, pero sin inventar nada.
 Todo lo que parezca real debe ser real o estar etiquetado como recreación.
 
+YA HECHO (fase A, no lo rehagas, solo revísalo): navegación por pasos sin
+Lenis (un gesto de rueda = un beat, "siguiente" durante una transición la
+termina, swipe táctil, flechas y contador en pantalla), pantalla completa sin
+franjas (HUD superpuesto que se oculta a los 3 s, title cards con escombrada
+de luz y fundido breve en lugar de franjas, FOV que se adapta a 16:10 y 4:3)
+y petición de pantalla completa al pulsar "Prem per començar" (?nofs la
+desactiva). Código: src/core/director.js, src/core/engine.js (fitFov),
+src/main.js, index.html, src/styles/main.css.
+
 ═══ 1. NAVEGACIÓN TIPO DIAPOSITIVAS (prioridad máxima) ═══
 - Elimina el scroll libre por la línea de tiempo (Lenis y #scroll-track). La
   rueda ya no mueve el cabezal de forma continua.
@@ -252,7 +263,83 @@ la última fila. Máximo dos líneas por frase.
 - Lo que no exista como modelo (Huygens, Falcon Heavy, antenas, CHIME),
   modélalo con geometría procedural fiel a las fotos reales.
 
-═══ 6. QUE SEA UNA LOCURA (sin perder rigor) ═══
+═══ 6. MODELOS 3D: SUBIR EL NIVEL A "DOCUMENTAL DE NATIONAL GEOGRAPHIC" ═══
+Ahora los planetas parecen procedurales (las bandas de Júpiter son ruido,
+Europa tiene grietas dibujadas a mano). Hay que llevarlos a fotorrealismo
+con datos reales:
+- Texturas reales: Júpiter (mapa basado en Cassini/Juno, Solar System Scope
+  CC BY 4.0, 4K como máximo), Europa (mosaico global de Galileo/Voyager del
+  USGS), Saturno + anillos con canal alfa real (los huecos como la división
+  de Cassini se tienen que ver), Encèlad (mosaico global de Cassini), Tierra
+  para el globo del EHT (Blue Marble y Black Marble de NASA, de dominio
+  público). Verifica la fuente y la licencia de cada mapa y anótalas en
+  media.js.
+- Iluminación física: una sola luz dura del Sol, casi sin luz ambiente (en el
+  espacio las sombras son negras), tone mapping AgX o ACES, terminador
+  nítido, Fresnel en los bordes.
+- Atmósferas con shader de dispersión (borde Rayleigh): Júpiter suave, Titán
+  con una neblina naranja gruesa que tapa la superficie (es real: por eso la
+  Huygens tuvo que bajar a verla).
+- Sombras reales: los anillos proyectan sombra sobre Saturno y Saturno sobre
+  los anillos.
+- Relieve: normal maps derivados de altimetría o de las propias fotos, y
+  grietas de Europa con algo de profundidad, no pintadas.
+- Naves (GLB de NASA): material de mantas térmicas MLI doradas y plateadas
+  con arrugas (normal map + anisotropía), paneles solares con la rejilla de
+  células y un leve iridiscente, antenas con el blanco mate real. Cassini
+  lleva 3 RTG: brillo térmico sutil, nada de "llamas".
+- Agujero negro: sustituye la aproximación por un shader de ray marching con
+  métrica de Schwarzschild (o un raytracer de geodésicas precalculado en una
+  LUT): sombra, anillo de fotones, disco visto por arriba y por abajo por la
+  curvatura de la luz y beaming Doppler (un lado más brillante, como en la
+  imagen del EHT). Etiquétalo como "Simulació".
+- Fusión de LIGO: la malla de espacio-tiempo es un campo de alturas con las
+  dos masas, y las ondas salen a DOS VECES la frecuencia orbital (radiación
+  cuadrupolar, es física real). La frecuencia del chirp sonoro tiene que
+  salir de la misma variable que la órbita.
+- LIGO: la L con proporciones reales, los tubos de vacío y el terreno
+  desértico de Hanford.
+- LOD por distancia, instancing para las partículas y un presupuesto de
+  3 MB por modelo y 4K por textura.
+
+═══ 7. CINEMÁTICAS DE VERDAD ═══
+Ahora la cámara va casi siempre en línea recta con una curva de aceleración.
+Tiene que parecer rodado por un director de fotografía:
+- Cada transición es un PLANO diseñado: encuadre inicial, encuadre final,
+  movimiento (dolly, grúa, órbita, push-in, travelling lateral, barrido
+  rápido), duración y sincronía con el audio. Escríbelo primero como tabla
+  en CONCEPT.md y después impleméntalo.
+- Trayectorias con splines (CatmullRomCurve3) y velocidad con ease propio
+  (CustomEase): anticipación al arrancar y un pequeño asentamiento al llegar.
+  El objetivo (lookAt) va por su propia curva, ligeramente retrasado.
+- Lenguaje de óptica: distancias focales equivalentes (24/35/85 mm),
+  enfoques que pasan del texto grabado al planeta del fondo (rack focus),
+  profundidad de campo solo en los planos cortos.
+- Vibración con ruido (Perlin o simplex), no Math.random: fuerte en el
+  despegue y en la fusión, nula en el espacio profundo.
+- Desenfoque de movimiento por velocidad, destello anamórfico del Sol, rayos
+  volumétricos a través de la niebla de Titán y polvo de lente muy sutil.
+- Cinemática de apertura (unos 12 s, se puede saltar con →): la cuenta atrás
+  del preloader enlaza con la ignición del Falcon Heavy. Después, separación
+  de los dos propulsores laterales, separación de la cofia y la sonda
+  desplegando los paneles solares. Antes de poner cifras (motores, tamaño de
+  los paneles), verifícalas en fuentes de NASA o SpaceX.
+- Transiciones entre capítulos con motivo físico: Saturno eclipsando al Sol
+  (encuadre de "The Day the Earth Smiled") → bajada de la Huygens por la
+  niebla → la niebla se vuelve la malla violeta del espacio-tiempo → el
+  destello de la fusión → viaje hasta M87 → la sombra que se traga la
+  pantalla → el campo profundo del JWST → el alejamiento final hasta la
+  Voyager.
+- Cortes coincidentes entre 3D y foto real: el último fotograma 3D tiene la
+  misma composición que la foto que se revela.
+- Ritmo: los momentos estrella duran el doble y el resto es ágil. Ninguna
+  transición normal dura más de 6 s.
+- Accesibilidad y mareo: horizonte estable, roll como mucho de 3°, y con
+  prefers-reduced-motion todo se convierte en fundidos.
+- Todo sigue siendo saltable y reversible con las flechas, y volver atrás
+  nunca reproduce sonidos de golpe.
+
+═══ 8. QUE SEA UNA LOCURA (sin perder rigor) ═══
 - Un único momento estrella por capítulo. Lo demás, sobrio.
 - Escala real: en el viaje a Saturno, muestra un contador de distancia y de
   tiempo de luz ("La llum triga 1 h 20 min a arribar aquí").
@@ -269,13 +356,13 @@ la última fila. Máximo dos líneas por frase.
   de 2031; Dragonfly se lanzará en julio de 2028 y llegará a Titán en 2034.
   Redáctalos en catalán y añade sus fuentes a SOURCES.
 
-═══ 7. VISTA DEL PRESENTADOR ═══
+═══ 9. VISTA DEL PRESENTADOR ═══
 - Tecla P: abre una segunda ventana (window.open + BroadcastChannel) con el
   beat actual, el siguiente, notas del orador (nuevo campo "notes" en cada
   beat de ca.js) y un cronómetro. Así se proyecta una pantalla y la otra
   queda en el portátil.
 
-═══ 8. RENDIMIENTO Y DÍA DE LA PRESENTACIÓN ═══
+═══ 10. RENDIMIENTO Y DÍA DE LA PRESENTACIÓN ═══
 - Mantén ?low y la calidad adaptativa. Debe ir a 60 fps en un portátil con
   gráfica integrada en 1080p.
 - Carga diferida de modelos e imágenes por capítulo y libera la memoria de
@@ -287,14 +374,16 @@ la última fila. Máximo dos líneas por frase.
   `npx serve dist`. Presupuesto total: menos de 60 MB.
 - prefers-reduced-motion: sin parallax ni sacudidas, con fundidos simples.
 
-═══ 9. PROCESO ═══
+═══ 11. PROCESO ═══
 1. Primero dame un plan corto: los archivos que vas a tocar y las
    dependencias nuevas (troika-three-text, @gltf-transform/cli).
 2. Implementa por fases y verifica cada una con Playwright: haz capturas de
    cada beat a 1920×1080 y 1280×800 y revisa la consola sin errores.
-   Fase A: navegación + pantalla completa. Fase B: texto diegético.
-   Fase C: imágenes reales y créditos. Fase D: modelos 3D y efectos.
-   Fase E: vista del presentador y build offline.
+   Fase A: navegación + pantalla completa (YA HECHA, solo revísala).
+   Fase B: texto diegético. Fase C: imágenes reales y créditos.
+   Fase D: modelos 3D fotorrealistas. Fase E: cinemáticas (primero la
+   tabla de planos y después el código). Fase F: vista del presentador y
+   build offline.
 3. Sé honesto: si algo no se puede hacer o una imagen no se puede
    descargar, dilo. No pongas datos, fechas ni imágenes que no estén en las
    fuentes.

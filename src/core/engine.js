@@ -86,14 +86,24 @@ export function createEngine(canvas, { reducedMotion = false, lowQuality = false
     look.set(rig.tx, rig.ty, rig.tz);
     camera.lookAt(look);
     if (rig.roll) camera.rotateZ(rig.roll);
-    if (Math.abs(camera.fov - rig.fov) > 0.001) {
-      camera.fov = rig.fov;
+    // Pantalla completa a qualsevol proporció: per sota de 16:9 (16:10, 4:3 de projector)
+    // s'obre el FOV vertical perquè l'enquadrament horitzontal sigui el mateix que a 16:9.
+    const fov = fitFov(rig.fov, camera.aspect);
+    if (Math.abs(camera.fov - fov) > 0.001) {
+      camera.fov = fov;
       camera.updateProjectionMatrix();
     }
     // Velocitat suavitzada: alimenta el desenfocament radial
     const v = dt > 0 ? camera.position.distanceTo(prev) / dt : 0;
     speed += (v - speed) * Math.min(1, dt * 4);
     prev.copy(camera.position);
+  }
+
+  function fitFov(fov, aspect) {
+    const REF = 16 / 9;
+    if (aspect >= REF) return fov;
+    const half = THREE.MathUtils.degToRad(fov / 2);
+    return THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(half) * (REF / aspect)));
   }
 
   // ── Mida i qualitat adaptativa ───────────────────────────

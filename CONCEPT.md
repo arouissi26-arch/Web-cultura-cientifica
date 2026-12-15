@@ -40,17 +40,17 @@ No hay monoespaciada: la telemetría usa Archivo condensada.
 ## Layout
 
 ```
-┌──────────────────────────────────────────────┐  ← franja (HUD: presentador, nº de beat)
+┌──────────────────────────────────────────────┐  ← HUD superpuesto (marca, presentador)
 │                                              │
 │   [ escena 3D a pantalla completa ]          │
 │                                              │
 │  Frase de tráiler,                           │  ← narración: abajo a la izquierda,
 │  dos líneas máx.          dato ── 62         │     alineada a la izquierda
 │  nota pequeña             dato ── 3          │  ← cifras: columna derecha
-└──────────────────────────────────────────────┘  ← franja (capítulo, progreso, sonido)
+└──────────────────────────────────────────────┘  ← HUD superpuesto (capítulo, progreso, ← 07/29 →, sonido)
 ```
 
-- El texto vive dentro del encuadre 2.39:1; la interfaz vive en las franjas negras.
+- Pantalla completa a cualquier proporción (sin franjas). La interfaz va superpuesta con un degradado suave y se oculta a los 3 s sin mover el ratón. Por debajo de 16:9, el FOV se abre para conservar el encuadre horizontal.
 - La narración se alinea a la izquierda en el tercio inferior (como un subtítulo de cine, pero enorme). Las title cards rompen la regla: número gigante a la izquierda y título expandido a la derecha.
 
 ## Principios
@@ -68,7 +68,7 @@ No hay monoespaciada: la telemetría usa Archivo condensada.
 
 ## Storyboard de beats
 
-`→`/espacio = siguiente beat · `←` = anterior · `1–4` = capítulo · `F` = pantalla completa · rueda/trackpad = desplazar la cámara libremente.
+`→`/espacio = siguiente beat · `←` = anterior · `1–4` = capítulo · `F` = pantalla completa · rueda/trackpad/deslizar = un gesto, un beat.
 
 | # | Beat | Imagen | Texto (catalán) | Sonido |
 |---|---|---|---|---|
@@ -77,7 +77,7 @@ No hay monoespaciada: la telemetría usa Archivo condensada.
 | — | Transmisión | Cuenta atrás 3-2-1, la línea de señal se dispara, el título se descifra | | Estática, pitidos, sub-bass |
 | 0 | Títol | Campo de estrellas, resplandor lejano de Júpiter | ÚLTIMA HORA · Descobriments del cosmos | Drone |
 | 1 | Crèdits | Dolly lento hacia delante | Nombres con tracking | |
-| 2 | Cap. 1 | Las franjas se cierran y se abren. Júpiter llena el fondo | 01 Llunes amb oceans, presentat per [Nom 1] | Whoosh |
+| 2 | Cap. 1 | Escombrada de luz y fundido breve a negro. Júpiter llena el fondo | 01 Llunes amb oceans, presentat per [Nom 1] | Whoosh |
 | 3 | Europa | Europa de cerca, con sus grietas rojizas | Europa, una lluna de Júpiter coberta de gel | Drone de hielo |
 | 4 | ★ Europa en sección | La luna se abre en cuña: hielo, océano luminoso, manto, núcleo. Profundidad de campo | Sota el gel hi ha un oceà | Grave |
 | 5 | Encèlad | Viaje hasta Saturno y sus anillos; Encèlad diminuta | Encèlad: uns 500 km | Whoosh |

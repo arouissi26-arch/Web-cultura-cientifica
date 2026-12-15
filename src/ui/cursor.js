@@ -9,7 +9,7 @@ export function initCursor({ reducedMotion }) {
     body.classList.remove('is-idle');
     clearTimeout(idleTimer);
     // En una projecció el cursor molesta: s'amaga si no es mou
-    idleTimer = setTimeout(() => body.classList.add('is-idle'), 2600);
+    idleTimer = setTimeout(() => body.classList.add('is-idle'), 3000);
   };
   window.addEventListener('pointermove', wake, { passive: true });
   wake();

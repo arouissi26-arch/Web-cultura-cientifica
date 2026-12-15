@@ -113,17 +113,11 @@ async function boot() {
   });
   const hud = buildHud((c) => director.chapter(c));
 
-  // ── Mida de les franges ───────────────────────────────────
   const root = document.documentElement;
-  let frameBar = 0;
-  let lastBarH = -1;
-  const sizeBars = () => {
-    frameBar = Math.max(0, (window.innerHeight - window.innerWidth / 2.39) / 2);
-    root.style.setProperty('--bar', `${frameBar.toFixed(1)}px`);
-    lastBarH = -1;
-  };
-  sizeBars();
-  window.addEventListener('resize', sizeBars);
+  const sweepEl = document.getElementById('sweep');
+  const countEl = document.getElementById('hud-count');
+  const total = String(director.count).padStart(2, '0');
+  let lastCount = -1;
 
   // ── Bucle de frame ────────────────────────────────────────
   const hazeA = new THREE.Vector3(0.9, 0.52, 0.2);
@@ -139,7 +133,6 @@ async function boot() {
 
   function onFrame(time, deltaMs) {
     const dt = Math.min(deltaMs / 1000, 0.05);
-    director.lenis.raf(time * 1000);
     const st = director.tick();
     engine.updateCamera(time, dt);
     const cam = engine.camera;
@@ -163,7 +156,7 @@ async function boot() {
     cin.u('uLensR').value = lens.rS * 1.34;
     cin.u('uHaze').value = P.haze;
     cin.u('uHazeColor').value.lerpVectors(hazeA, hazeB, P.hazeHue);
-    cin.u('uFade').value = P.fade;
+    cin.u('uFade').value = 1 - (1 - P.fade) * (1 - P.cardDip);
     cin.u('uShockRadius').value = FX.shockR;
     cin.u('uShockAmp').value = FX.shockAmp;
     cin.u('uSqueeze').value = FX.squeeze;
@@ -171,11 +164,12 @@ async function boot() {
     engine.dof.bokehScale = reducedMotion ? 0 : P.dof;
     engine.dof.cocMaterial.focusDistance = P.focus;
 
-    // Franges de cinema
-    const barH = P.bars <= 1 ? frameBar * P.bars : frameBar + (window.innerHeight / 2 + 2 - frameBar) * (P.bars - 1);
-    if (Math.abs(barH - lastBarH) > 0.3) {
-      root.style.setProperty('--bar-h', `${barH.toFixed(1)}px`);
-      lastBarH = barH;
+    // Escombrada de llum de les title cards
+    if (P.sweep > 0.001 && P.sweep < 0.999) {
+      sweepEl.style.opacity = (Math.sin(P.sweep * Math.PI) * 0.85).toFixed(3);
+      sweepEl.style.transform = `translateX(${(-50 + P.sweep * 200).toFixed(2)}vw) skewX(-8deg)`;
+    } else if (sweepEl.style.opacity !== '0') {
+      sweepEl.style.opacity = '0';
     }
 
     // Accent que muta per capítol
@@ -206,11 +200,18 @@ async function boot() {
       scenes.ch3.ringAnchors.forEach((a, i) => {
         v.copy(a).project(cam);
         compareCols[i].style.left = `${((v.x + 1) / 2) * window.innerWidth}px`;
-        compareCols[i].style.top = `${((1 - v.y) / 2) * window.innerHeight - frameBar}px`;
+        compareCols[i].style.top = `${((1 - v.y) / 2) * window.innerHeight}px`;
       });
     }
 
-    if (frame++ % 3 === 0) hud.update(director.currentChapter, director.chapterProgress());
+    if (frame++ % 3 === 0) {
+      hud.update(director.currentChapter, director.chapterProgress());
+      const idx = director.index;
+      if (idx !== lastCount) {
+        lastCount = idx;
+        countEl.innerHTML = `<b>${String(idx + 1).padStart(2, '0')}</b> / ${total}`;
+      }
+    }
     engine.render(dt);
   }
   gsap.ticker.add(onFrame);
@@ -221,7 +222,7 @@ async function boot() {
   const title = items.get('titol').parts;
   gsap.set(title.split.chars, { autoAlpha: 0 });
   gsap.set(title.small, { autoAlpha: 0 });
-  P.bars = 2;
+  P.cardDip = 1;
 
   // ── Botons ───────────────────────────────────────────────
   const btnSound = document.getElementById('btn-sound');
@@ -245,10 +246,22 @@ async function boot() {
     toggleFs();
   });
   btnFs.setAttribute('title', META.fullscreen);
+  document.getElementById('btn-next').addEventListener('click', (e) => {
+    e.stopPropagation();
+    director.next();
+  });
+  document.getElementById('btn-prev').addEventListener('click', (e) => {
+    e.stopPropagation();
+    director.prev();
+  });
   initCursor({ reducedMotion });
 
   // ── Inici ────────────────────────────────────────────────
   await pre.waitForStart();
+  // Pantalla completa dins del mateix gest de l'usuari (si el navegador ho permet)
+  if (!document.fullscreenElement && !query.has('nofs')) {
+    document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => {});
+  }
   await audio.init();
   audio.setScene('title', 6);
   await pre.countdown(audio);
@@ -256,7 +269,7 @@ async function boot() {
   // Títol: les lletres es descodifiquen i el tracking es tanca
   const intro = gsap.timeline();
   intro.call(() => audio.impact({ intensity: 1.1 }));
-  intro.to(P, { bars: 1, duration: 2.4, ease: 'expo.inOut' }, 0);
+  intro.to(P, { cardDip: 0, duration: 2.4, ease: 'expo.inOut' }, 0);
   intro.fromTo(title.big, { letterSpacing: '0.7em' }, { letterSpacing: '0.06em', duration: 3.2, ease: 'expo.out' }, 0);
   intro.to(title.split.chars, { autoAlpha: 1, duration: 0.08, stagger: { each: 0.07, from: 'random' }, ease: 'none' }, 0.1);
   intro.fromTo(title.small, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 1.2, ease: 'power3.out' }, 1.6);
