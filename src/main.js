@@ -5,7 +5,7 @@ import archivoUrl from '@fontsource-variable/archivo/files/archivo-latin-wdth-no
 import newsUrl from '@fontsource-variable/newsreader/files/newsreader-latin-opsz-normal.woff2?url';
 import newsItalicUrl from '@fontsource-variable/newsreader/files/newsreader-latin-opsz-italic.woff2?url';
 
-import { META } from './content/ca.js';
+import { META, BEATS } from './content/ca.js';
 import { createEngine } from './core/engine.js';
 import { createDirector } from './core/director.js';
 import { P0 } from './core/storyboard.js';
@@ -15,6 +15,9 @@ import { createOceans } from './scenes/ch1-oceans.js';
 import { createWaves } from './scenes/ch2-waves.js';
 import { createBlackHole } from './scenes/ch3-blackhole.js';
 import { createMysteries } from './scenes/ch4-mysteries.js';
+import { createCarriers } from './scenes/carriers.js';
+import { createPhotos } from './ui/photos.js';
+import { createPresenter } from './ui/presenter.js';
 import { buildOverlay, splitAll, buildHud } from './ui/overlay.js';
 import { createPreloader } from './ui/preloader.js';
 import { initCursor } from './ui/cursor.js';
@@ -93,6 +96,9 @@ async function boot() {
     ch4: createMysteries(engine, { audio, fx, reducedMotion }),
   };
   for (const s of Object.values(scenes)) engine.scene.add(s.group);
+  // Naus i maquinari que porten el text, i fotos reals
+  const carriers = createCarriers(engine, BEATS);
+  const photos = createPhotos(BEATS);
   pre.setProgress(0.45);
 
   // Compila tots els shaders ara, i no a mig espectacle
@@ -110,9 +116,11 @@ async function boot() {
     audio,
     reducedMotion,
     moments: [{ beat: 'fusio', ctrl: scenes.ch2.moment }],
+    hooks: [carriers.schedule, photos.schedule],
   });
   const hud = buildHud((c) => director.chapter(c));
 
+  const presenter = createPresenter({ onKey: (e) => handleKey(e) });
   const root = document.documentElement;
   const sweepEl = document.getElementById('sweep');
   const countEl = document.getElementById('hud-count');
@@ -136,6 +144,7 @@ async function boot() {
     const st = director.tick();
     engine.updateCamera(time, dt);
     const cam = engine.camera;
+    carriers.update(time, dt, cam);
 
     sky.update(time, P, cam);
     stars.update(time, P, engine.ratio);
@@ -177,6 +186,7 @@ async function boot() {
     if (hex !== lastAccent) {
       root.style.setProperty('--accent', hex);
       lastAccent = hex;
+      carriers.setLight(accent);
     }
 
     chirpCanvas.style.opacity = P.chirp.toFixed(3);
@@ -209,6 +219,8 @@ async function boot() {
       const idx = director.index;
       if (idx !== lastCount) {
         lastCount = idx;
+        photos.onBeat();
+        presenter.update(idx);
         countEl.innerHTML = `<b>${String(idx + 1).padStart(2, '0')}</b> / ${total}`;
       }
     }
@@ -223,6 +235,8 @@ async function boot() {
   gsap.set(title.split.chars, { autoAlpha: 0 });
   gsap.set(title.small, { autoAlpha: 0 });
   P.cardDip = 1;
+  const titleDecal = carriers.byBeat.get('titol')?.decal;
+  if (titleDecal) titleDecal.state.reveal = 0;
 
   // ── Botons ───────────────────────────────────────────────
   const btnSound = document.getElementById('btn-sound');
@@ -270,6 +284,7 @@ async function boot() {
   const intro = gsap.timeline();
   intro.call(() => audio.impact({ intensity: 1.1 }));
   intro.to(P, { cardDip: 0, duration: 2.4, ease: 'expo.inOut' }, 0);
+  if (titleDecal) intro.fromTo(titleDecal.state, { reveal: 0 }, { reveal: 1, duration: 2.8, ease: 'power1.inOut' }, 0.5);
   intro.fromTo(title.big, { letterSpacing: '0.7em' }, { letterSpacing: '0.06em', duration: 3.2, ease: 'expo.out' }, 0);
   intro.to(title.split.chars, { autoAlpha: 1, duration: 0.08, stagger: { each: 0.07, from: 'random' }, ease: 'none' }, 0.1);
   intro.fromTo(title.small, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 1.2, ease: 'power3.out' }, 1.6);
@@ -279,7 +294,7 @@ async function boot() {
   director.enable();
 
   // ── Teclat, clic i comandament de presentació ────────────
-  window.addEventListener('keydown', (e) => {
+  function handleKey(e) {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key;
     if (k === 'ArrowRight' || k === ' ' || k === 'PageDown' || k === 'ArrowDown' || k === 'Enter') {
@@ -300,8 +315,15 @@ async function boot() {
       toggleFs();
     } else if (k === 'm' || k === 'M') {
       toggleSound();
+    } else if (k === 'r' || k === 'R') {
+      photos.toggleZoom(director.beats[director.index].id);
+    } else if (k === 'p' || k === 'P') {
+      presenter.open(director.index);
+    } else if (k === 'Escape') {
+      photos.onBeat();
     }
-  });
+  }
+  window.addEventListener('keydown', handleKey);
   canvas.addEventListener('click', () => director.next());
 
   // Per a proves: window.__ULTIMA = { director, P }

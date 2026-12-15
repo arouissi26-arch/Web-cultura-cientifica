@@ -66,7 +66,12 @@ export const STORY = {
   tita: {
     dur: 4.6, audio: 'titan', whoosh: true,
     cam: { p: at(W.TI, 13, 3, 30), l: at(W.TI, -6, 0, 0), fov: 36 },
-    params: { geyser: 0, haze: 0.5, pal: 1, skyI: 0.9 },
+    params: { geyser: 0, haze: 0.36, pal: 1, skyI: 0.9 },
+  },
+  clipper: {
+    dur: 4.2, ease: 'power2.inOut',
+    cam: { p: at(W.TI, 34, 14, 80), l: at(W.SAT, 24, 14, 0), fov: 40 },
+    params: { haze: 0.12, skyI: 1 },
   },
 
   c2: {
@@ -84,6 +89,7 @@ export const STORY = {
   },
   dades: { dur: 3.0, cam: { p: at(W.G, -24, 20, 52), l: at(W.G, 16, -6, 0), fov: 44 }, params: { chirp: 0 } },
   nobel: { dur: 3.4, cam: { p: at(W.G, 0, 82, 26), l: at(W.G, 0, -12, -4), fov: 44 } },
+  gw250114: { dur: 3.6, cam: { p: at(W.G, 32, 24, 52), l: at(W.G, 0, -6, 0), fov: 44 } },
 
   c3: {
     dur: 6.2, card: true, audio: 'blackhole',

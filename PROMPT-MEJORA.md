@@ -12,7 +12,9 @@ Este documento tiene tres partes:
 
 He leído el código (`src/core/director.js`, `src/core/storyboard.js`, `src/main.js`, `src/styles/main.css`, `src/content/ca.js`):
 
-> **Estado:** la navegación por pasos y la pantalla completa sin franjas ya están implementadas (fase A). El resto está pendiente.
+> **Estado (actualizado):**
+> - **Hecho:** navegación por pasos; pantalla completa sin franjas; texto sobre naves procedurales (cofia, placa, Cassini, paracaídas de Huygens, tubo de LIGO, antena EHT, CHIME con revelado «dispersado», parasol del JWST, Disco de Oro); 16 fotos reales con crédito e ID, zoom con R; texturas reales de Júpiter y Saturno y del anillo; anillos de M87* y Sgr A* con las imágenes del EHT; beats nuevos (Europa Clipper, GW250114); vista de presentador (P) con notas; build offline de un archivo (~4 MB).
+> - **Pendiente:** modelos GLB oficiales de NASA (las naves son procedurales); agujero negro de Schwarzschild por ray-marching; cámaras por splines y la secuencia de lanzamiento completa de la sección 7; LOD.
 
 | Problema | Por qué pasa | Solución |
 |---|---|---|
@@ -154,7 +156,7 @@ src/core/storyboard.js, src/main.js, src/ui/overlay.js y src/styles/main.css.
 OBJETIVO: que sea espectacular, que el público flipe, pero sin inventar nada.
 Todo lo que parezca real debe ser real o estar etiquetado como recreación.
 
-YA HECHO (fase A, no lo rehagas, solo revísalo): navegación por pasos sin
+YA HECHO (no lo rehagas, solo revísalo; ver también «Estado» arriba: naves, fotos, presentador): navegación por pasos sin
 Lenis (un gesto de rueda = un beat, "siguiente" durante una transición la
 termina, swipe táctil, flechas y contador en pantalla), pantalla completa sin
 franjas (HUD superpuesto que se oculta a los 3 s, title cards con escombrada

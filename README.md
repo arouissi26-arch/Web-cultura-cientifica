@@ -23,8 +23,8 @@ Abre la URL que muestra Vite (normalmente http://localhost:5173).
 npm run build
 ```
 
-Genera **un único archivo** `dist/index.html` (~1,3 MB) con todo dentro:
-JavaScript, CSS y tipografías. No necesita internet ni servidor:
+Genera **un único archivo** `dist/index.html` (~4 MB) con todo dentro:
+JavaScript, CSS, tipografías, texturas y las 16 fotografías reales. No necesita internet ni servidor:
 
 - **Opción A:** doble clic en `dist/index.html` (probado en Chrome/Chromium con `file://`).
 - **Opción B:** servirlo en local:
@@ -46,6 +46,8 @@ proyector la víspera, con el sonido del aula conectado.
 | `Inicio` / `Fin` | Principio / créditos finales |
 | `F` | Pantalla completa |
 | `M` | Silenciar / activar sonido |
+| `R` | Ampliar / cerrar la foto real del beat (`Esc` también cierra) |
+| `P` | Abrir la vista de presentador (otra ventana: beat actual, siguiente, notas y cronómetro; `0` lo reinicia) |
 | Rueda / trackpad / deslizar | Un gesto = un beat (la inercia del trackpad no salta beats) |
 | Flechas en pantalla | Anterior / siguiente (abajo a la derecha, con contador) |
 | Clic en la escena | Siguiente beat |
@@ -84,13 +86,31 @@ src/
   scenes/              cosmos (cielo, estrellas) + un archivo por capítulo
   fx/CinemaEffect.js   lente gravitacional, ondas de choque, neblina, aberración
   audio/engine.js      drones, whooshes, impactos y chirp de LIGO sintetizados
+  content/media.js     fotografías reales: misión, fecha, crédito, identificador y URL de origen
+  scenes/carriers.js   naves y objetos que llevan el texto (cofia, placa, Cassini, paracaídas, tubo de LIGO, antena, CHIME, JWST, Disco de Oro)
+  ui/photos.js         paneles «Imatge real» con las fotos de cada beat
+  ui/presenter.js      vista de presentador (tecla P)
   ui/                  overlay de textos, HUD, cursor magnético, preloader
+  assets/media/        fotos reales (JPG, máx. 1600 px)
+  assets/tex/          texturas de Júpiter y Saturno (Solar System Scope, CC BY 4.0)
 ```
+
+## Texto sobre las naves
+
+Cada beat con texto lo lleva pintado, grabado o iluminado sobre un objeto 3D
+(`carrier` en `src/content/ca.js`). El objeto se escala solo para que su cartel
+ocupe ~44 % del ancho de pantalla; `pos` (`bl`, `tl`, `c`, `br`) elige la esquina.
+El HTML sigue existiendo, oculto visualmente, para lectores de pantalla.
+
+Las naves son **modelos procedurales** inspirados en el hardware real, no los
+modelos 3D oficiales de NASA.
 
 ## Honestidad científica
 
-- Los anillos de M87* y Sgr A* son **recreaciones** inspiradas en las imágenes del
-  EHT, no las fotografías reales.
+- Los anillos de M87* y Sgr A* usan como textura las **imágenes reales** del EHT.
+- Las fotos con la etiqueta «Imatge real» son de las misiones citadas (créditos e
+  identificadores en `src/content/media.js` y en los créditos finales).
+- Las naves y escenas 3D son recreaciones (así lo dicen los créditos finales).
 - El corte de Europa no está a escala.
 - El chirp de LIGO suena **ralentizado**: la señal real subió de 35 a 250 Hz en 0,2 s
   (el propio texto lo indica).

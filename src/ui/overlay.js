@@ -1,6 +1,7 @@
 import gsap from 'gsap';
 import { SplitText } from 'gsap/SplitText';
 import { BEATS, CHAPTERS, CREDITS_ROLL, SOURCES, ROLL_END, META } from '../content/ca.js';
+import { MEDIA, TEXTURE_CREDITS } from '../content/media.js';
 
 gsap.registerPlugin(SplitText);
 
@@ -18,6 +19,8 @@ export function buildOverlay(stage, calloutLayer) {
 
   for (const b of BEATS) {
     const el = h('section', `beat beat--${b.layout}`);
+    // El text d'aquest beat va pintat/gravat sobre una nau 3D: l'HTML queda per als lectors de pantalla
+    if (b.carrier && (b.big || b.kicker || b.small)) el.classList.add('beat--diegetic');
     el.dataset.id = b.id;
     const parts = {};
 
@@ -96,6 +99,10 @@ export function buildOverlay(stage, calloutLayer) {
       }
       html += `<span class="roll__heading">Fonts</span>`;
       for (const s of SOURCES) html += `<p class="roll__source"><b>${esc(s.org)}</b><span>${esc(s.what)}</span></p>`;
+      // Crèdit de cada imatge real (una sola vegada per crèdit)
+      const credits = [...new Set(Object.values(MEDIA).map((m) => `${m.credit} (${m.id})`))];
+      html += `<p class="roll__source"><b>Imatges</b><span>${esc(credits.join(' · '))}</span></p>`;
+      for (const t of TEXTURE_CREDITS) html += `<p class="roll__source"><b>Textures</b><span>${esc(t)}</span></p>`;
       html += `<span class="roll__end">${esc(ROLL_END)}</span>`;
       inner.innerHTML = html;
       wrap.append(inner);

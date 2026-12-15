@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import m87Url from '../assets/media/eht-m87-square.jpg';
+import sgraUrl from '../assets/media/eht-sgra-square.jpg';
 import { NOISE, AFMHOT } from './glsl.js';
 import { W } from '../core/world.js';
 
@@ -107,33 +109,27 @@ export function createBlackHole(engine) {
   diskGroup.add(haze, disk);
   group.add(diskGroup);
 
-  // ── Anells tipus EHT (recreació, no és la foto) ─────────
+  // ── Fotos REALS de l'EHT (M87* 2019, Sgr A* 2022), no recreacions ─────
+  const loader = new THREE.TextureLoader();
   function ringMat(kind) {
+    const map = loader.load(kind === 'm87' ? m87Url : sgraUrl);
+    map.colorSpace = THREE.NoColorSpace; // es linealitza al shader
     return new THREE.ShaderMaterial({
       transparent: true,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
-      uniforms: { uAlpha: { value: 0 }, uTime: { value: 0 } },
+      uniforms: { uAlpha: { value: 0 }, uTime: { value: 0 }, uMap: { value: map } },
       vertexShader: /* glsl */ `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
       fragmentShader: /* glsl */ `
-        ${NOISE}
-        ${AFMHOT}
-        uniform float uAlpha; uniform float uTime;
+        uniform float uAlpha; uniform float uTime; uniform sampler2D uMap;
         varying vec2 vUv;
-        float knot(float a, float c, float w){ float d = abs(mod(a - c + 3.14159, 6.28318) - 3.14159); return exp(-d * d / w); }
         void main(){
           vec2 p = vUv * 2.0 - 1.0;
           float r = length(p);
-          float a = atan(p.y, p.x);
-          float ring = exp(-pow((r - 0.5) / 0.14, 2.0));
-          ${kind === 'm87'
-            ? 'float bright = 0.42 + 0.58 * pow(0.5 + 0.5 * cos(a + 1.75), 1.5);'
-            : 'float bright = 0.4 + 0.75 * (knot(a, 0.55, 0.22) + knot(a, 2.75, 0.18) + knot(a, -1.9, 0.25));'}
-          float n = snoise(vec3(p * 5.0, uTime * 0.04)) * 0.14 + snoise(vec3(p * 13.0, 3.0)) * 0.06;
-          float v = ring * bright * (1.0 + n) + 0.05 * exp(-r * r / 0.12);
-          v *= smoothstep(1.0, 0.82, r);
-          vec3 col = afmhot(v * 0.95) * 1.05;
-          gl_FragColor = vec4(col * uAlpha, 1.0);
+          vec3 c = texture2D(uMap, vUv).rgb;
+          c = pow(c, vec3(2.2)) * 1.25; // sRGB → lineal
+          c *= smoothstep(1.0, 0.8, r);
+          gl_FragColor = vec4(c * uAlpha, 1.0);
         }
       `,
     });

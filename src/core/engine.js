@@ -78,9 +78,12 @@ export function createEngine(canvas, { reducedMotion = false, lowQuality = false
     const dist = Math.hypot(rig.x - rig.tx, rig.y - rig.ty, rig.z - rig.tz);
     const amp = Math.min(dist * 0.012, 1.2) * b;
     const sh = reducedMotion ? 0 : rig.shake;
+    // Vibració amb soroll suau (suma de sinus incommensurables), no salts aleatoris
+    const nx = Math.sin(t * 37.1) * 0.5 + Math.sin(t * 23.3 + 1.7) * 0.32 + Math.sin(t * 61.7 + 0.3) * 0.18;
+    const ny = Math.sin(t * 31.7 + 2.1) * 0.5 + Math.sin(t * 19.9 + 0.4) * 0.32 + Math.sin(t * 53.3 + 1.1) * 0.18;
     camera.position.set(
-      rig.x + Math.sin(t * 0.21) * amp + pointer.sx * amp * 0.9 + (Math.random() - 0.5) * sh,
-      rig.y + Math.sin(t * 0.17 + 1.3) * amp * 0.6 - pointer.sy * amp * 0.5 + (Math.random() - 0.5) * sh,
+      rig.x + Math.sin(t * 0.21) * amp + pointer.sx * amp * 0.9 + nx * sh * 0.5,
+      rig.y + Math.sin(t * 0.17 + 1.3) * amp * 0.6 - pointer.sy * amp * 0.5 + ny * sh * 0.5,
       rig.z + Math.cos(t * 0.13) * amp * 0.5,
     );
     look.set(rig.tx, rig.ty, rig.tz);
@@ -94,7 +97,12 @@ export function createEngine(canvas, { reducedMotion = false, lowQuality = false
       camera.updateProjectionMatrix();
     }
     // Velocitat suavitzada: alimenta el desenfocament radial
-    const v = dt > 0 ? camera.position.distanceTo(prev) / dt : 0;
+    let v = dt > 0 ? camera.position.distanceTo(prev) / dt : 0;
+    if (v > 4000) {
+      // Salt instantani (no és un moviment): no ha de disparar el desenfocament de velocitat
+      v = 0;
+      speed = 0;
+    }
     speed += (v - speed) * Math.min(1, dt * 4);
     prev.copy(camera.position);
   }

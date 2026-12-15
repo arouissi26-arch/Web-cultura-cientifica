@@ -9,7 +9,7 @@ import { addIn, addOut } from '../ui/overlay.js';
 // ─────────────────────────────────────────────────────────────
 const camVals = (c) => ({ x: c.p[0], y: c.p[1], z: c.p[2], tx: c.l[0], ty: c.l[1], tz: c.l[2], fov: c.fov ?? 40 });
 
-export function createDirector({ engine, P, items, audio, moments, onBeatChange, reducedMotion }) {
+export function createDirector({ engine, P, items, audio, moments, onBeatChange, reducedMotion, hooks = [] }) {
   const rig = engine.rig;
   const tl = gsap.timeline({ paused: true });
   const beats = [];
@@ -78,6 +78,16 @@ export function createDirector({ engine, P, items, audio, moments, onBeatChange,
         else at = Math.max(start + dur * 0.25, end - 1.7);
         addIn(tl, item, at, s.card ? 2.2 : 1.6);
       }
+    }
+    // Portadors 3D del text, fotos reals…: cada sistema programa el seu beat
+    {
+      let textAt = start;
+      if (i > 0) {
+        if (s.card) textAt = start + dur * 0.5;
+        else if (s.jump) textAt = start + dur * 0.62;
+        else textAt = Math.max(start + dur * 0.25, end - 1.7);
+      }
+      for (const h of hooks) h(tl, { i, b, s, start, end, dur, textAt });
     }
 
     beats.push({ id: b.id, i, start, time: end, chapter: b.chapter, story: s, audio: lastAudio });

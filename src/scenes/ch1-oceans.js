@@ -1,6 +1,18 @@
 import * as THREE from 'three';
 import { NOISE } from './glsl.js';
 import { W } from '../core/world.js';
+import jupiterUrl from '../assets/tex/jupiter.jpg';
+import saturnUrl from '../assets/tex/saturn.jpg';
+import ringUrl from '../assets/tex/saturn_ring_alpha.png';
+
+// Textures reals (Solar System Scope, CC BY 4.0, a partir de dades de NASA)
+const TL = new THREE.TextureLoader();
+function realTex(url) {
+  const t = TL.load(url);
+  t.colorSpace = THREE.NoColorSpace; // es linealitza al shader
+  t.anisotropy = 8;
+  return t;
+}
 
 // Capítol 1: Llunes amb oceans (Júpiter + Europa, Saturn + Encèlad + Tità)
 const SUN = new THREE.Vector3(1, 0.28, 0.55).normalize();
@@ -8,10 +20,12 @@ const SUN = new THREE.Vector3(1, 0.28, 0.55).normalize();
 const SRGB = /* glsl */ `vec3 srgb(vec3 c){ return pow(c, vec3(2.2)); }`;
 
 const PLANET_VS = /* glsl */ `
+  varying vec2 vUv;
   varying vec3 vN;
   varying vec3 vObj;
   varying vec3 vWorld;
   void main(){
+    vUv = uv;
     vObj = normalize(position);
     vN = normalize(mat3(modelMatrix) * normal);
     vec4 w = modelMatrix * vec4(position, 1.0);
@@ -28,15 +42,17 @@ function lit(extra = '') {
   ${extra}`;
 }
 
-function gasGiant({ radius, colors, spot = false, contrast = 1 }) {
+function gasGiant({ radius, colors, spot = false, contrast = 1, map = null }) {
   const mat = new THREE.ShaderMaterial({
-    uniforms: { uSun: { value: SUN }, uTime: { value: 0 } },
+    uniforms: { uSun: { value: SUN }, uTime: { value: 0 }, uMap: { value: map } },
     vertexShader: PLANET_VS,
     fragmentShader: /* glsl */ `
       ${NOISE}
       ${SRGB}
       ${lit()}
       uniform float uTime;
+      uniform sampler2D uMap;
+      varying vec2 vUv;
       varying vec3 vN; varying vec3 vObj; varying vec3 vWorld;
       void main(){
         vec3 o = vObj;
@@ -54,6 +70,11 @@ function gasGiant({ radius, colors, spot = false, contrast = 1 }) {
         vec2 sp = vec2(atan(o.z, o.x) - 0.9, (lat + 0.37) * 3.2);
         float s = smoothstep(0.32, 0.12, length(sp * vec2(1.0, 1.6)));
         col = mix(col, srgb(vec3(0.72, 0.36, 0.24)), s * 0.85);` : ''}
+        ${map ? `
+        // Mapa real del planeta, amb una deriva lleugera de les bandes
+        vec2 tuv = vec2(vUv.x + uTime * 0.0015, vUv.y);
+        tuv.x += fbm3(vec3(o.x * 6.0, o.y * 40.0, o.z * 6.0 + uTime * 0.02)) * 0.0025;
+        col = srgb(texture2D(uMap, tuv).rgb);` : ''}
         float l = light(vN);
         col *= l;
         col += srgb(vec3(0.9, 0.8, 0.65)) * rim(vN, vWorld) * 0.12 * smoothstep(-0.3, 0.4, dot(vN, uSun));
@@ -71,7 +92,7 @@ export function createOceans(engine) {
   const jupiter = gasGiant({
     radius: W.JUP_R,
     colors: ['vec3(0.91, 0.86, 0.77)', 'vec3(0.74, 0.58, 0.42)', 'vec3(0.52, 0.35, 0.25)'],
-    spot: true,
+    map: realTex(jupiterUrl),
   });
   jupiter.position.copy(W.JUP);
   jupiter.rotation.z = 0.05;
@@ -185,13 +206,14 @@ export function createOceans(engine) {
     radius: W.SAT_R,
     colors: ['vec3(0.9, 0.82, 0.62)', 'vec3(0.78, 0.66, 0.45)', 'vec3(0.62, 0.52, 0.38)'],
     contrast: 0.6,
+    map: realTex(saturnUrl),
   });
   saturnSys.add(saturn);
   const ringMat = new THREE.ShaderMaterial({
     side: THREE.DoubleSide,
     transparent: true,
     depthWrite: false,
-    uniforms: { uSun: { value: SUN }, uInner: { value: W.SAT_R * 1.24 }, uOuter: { value: W.SAT_R * 2.27 }, uPlanetR: { value: W.SAT_R } },
+    uniforms: { uSun: { value: SUN }, uInner: { value: W.SAT_R * 1.24 }, uOuter: { value: W.SAT_R * 2.27 }, uPlanetR: { value: W.SAT_R }, uRing: { value: realTex(ringUrl) } },
     vertexShader: /* glsl */ `
       varying vec3 vLocal; varying vec3 vWorld;
       void main(){ vLocal = position; vec4 w = modelMatrix * vec4(position,1.0); vWorld = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }
@@ -200,6 +222,7 @@ export function createOceans(engine) {
       ${NOISE}
       ${SRGB}
       uniform float uInner; uniform float uOuter; uniform vec3 uSun; uniform float uPlanetR;
+      uniform sampler2D uRing;
       varying vec3 vLocal; varying vec3 vWorld;
       void main(){
         float r = length(vLocal.xy);
@@ -210,8 +233,11 @@ export function createOceans(engine) {
         dens *= 1.0 - smoothstep(0.52, 0.545, x) * (1.0 - smoothstep(0.565, 0.59, x)) * 0.92; // divisió de Cassini
         dens *= mix(0.45, 1.0, smoothstep(0.1, 0.3, x));
         dens *= bands;
-        vec3 col = mix(srgb(vec3(0.62, 0.55, 0.45)), srgb(vec3(0.93, 0.88, 0.78)), smoothstep(0.2, 0.75, x));
-        gl_FragColor = vec4(col * dens * 0.95, dens * 0.85);
+        // Perfil real dels anells (inclosa la divisió de Cassini), de la textura
+        vec4 rt = texture2D(uRing, vec2(x, 0.5));
+        dens = rt.a;
+        vec3 col = srgb(rt.rgb);
+        gl_FragColor = vec4(col * dens * 1.1, dens * 0.92);
       }
     `,
   });
