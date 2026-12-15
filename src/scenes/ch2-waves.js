@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { W } from '../core/world.js';
+import { createGwPlot } from '../ui/gwplot.js';
 
 // Capítol 2: Ones gravitacionals. Malla de l'espai-temps, dos forats negres i la fusió.
 //
@@ -61,8 +62,8 @@ export function createWaves(engine, { audio, fx, chirpCanvas, reducedMotion }) {
       uRingT: { value: -1 },
       uRingAmp: { value: 0 },
       uAlpha: { value: 0 },
-      uColor: { value: new THREE.Color('#9b7bff') },
-      uHot: { value: new THREE.Color('#e9e2ff') },
+      uColor: { value: new THREE.Color('#6d7590') },
+      uHot: { value: new THREE.Color('#c9cbe0') },
     },
     vertexShader: /* glsl */ `
       uniform vec3 uBH1; uniform vec3 uBH2;
@@ -104,7 +105,7 @@ export function createWaves(engine, { audio, fx, chirpCanvas, reducedMotion }) {
         float depth = clamp(-vH / 5.0, 0.0, 1.0);
         vec3 col = mix(uColor, uHot, depth * 0.6 + clamp(abs(vH) * 0.05, 0.0, 0.25));
         float fade = 1.0 - smoothstep(60.0, 138.0, vR);
-        float a = (line * 0.5 + major * 0.45) * fade * uAlpha * (0.45 + depth * 0.9);
+        float a = (line * 0.22 + major * 0.3) * fade * uAlpha * (0.4 + depth * 0.7);
         gl_FragColor = vec4(col * a, 1.0);
       }
     `,
@@ -114,32 +115,11 @@ export function createWaves(engine, { audio, fx, chirpCanvas, reducedMotion }) {
   group.add(grid);
 
   // ── Forats negres ─────────────────────────────────────────
-  const glowMat = (color) =>
-    new THREE.ShaderMaterial({
-      transparent: true,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-      uniforms: { uColor: { value: new THREE.Color(color) }, uI: { value: 1 } },
-      vertexShader: /* glsl */ `
-        varying vec3 vN; varying vec3 vW;
-        void main(){ vN = normalize(mat3(modelMatrix) * normal); vec4 w = modelMatrix * vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }
-      `,
-      fragmentShader: /* glsl */ `
-        uniform vec3 uColor; uniform float uI;
-        varying vec3 vN; varying vec3 vW;
-        void main(){
-          vec3 v = normalize(cameraPosition - vW);
-          float f = pow(1.0 - abs(dot(v, vN)), 4.0);
-          gl_FragColor = vec4(uColor * f * 3.2 * uI, 1.0);
-        }
-      `,
-    });
   function makeBH(r) {
     const g = new THREE.Group();
     const core = new THREE.Mesh(new THREE.SphereGeometry(r, 48, 32), new THREE.MeshBasicMaterial({ color: 0x000000 }));
-    const halo = new THREE.Mesh(new THREE.SphereGeometry(r * 1.5, 48, 32), glowMat('#c9b8ff'));
-    g.add(core, halo);
-    g.userData.halo = halo;
+    g.add(core);
+    g.userData.r = r;
     return g;
   }
   const bh1 = makeBH(1.5);
@@ -202,7 +182,7 @@ export function createWaves(engine, { audio, fx, chirpCanvas, reducedMotion }) {
     gridMat.uniforms.uBH1.value.set(0, 0, (M1 + M2 - 3) * 0.4);
     gridMat.uniforms.uBH2.value.set(0, 0, 0);
     bhF.position.set(0, -((M1 + M2 - 3) * 0.4 * 0.55) / 3 + 1.4, 0);
-    drawChirp(INSPIRAL + 1);
+    drawChirp(INSPIRAL + 3);
   }
   function reset() {
     M.state = 'idle';
@@ -213,75 +193,167 @@ export function createWaves(engine, { audio, fx, chirpCanvas, reducedMotion }) {
     drawChirp(0);
   }
 
-  // ── Dibuix del xirp ──────────────────────────────────────
-  const cctx = chirpCanvas.getContext('2d');
-  function sizeCanvas() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    chirpCanvas.width = Math.round(chirpCanvas.clientWidth * dpr);
-    chirpCanvas.height = Math.round(chirpCanvas.clientHeight * dpr);
-  }
-  sizeCanvas();
-  window.addEventListener('resize', () => {
-    sizeCanvas();
-    drawChirp(M.state === 'idle' ? 0 : M.state === 'inspiral' ? M.t : INSPIRAL + 1);
-  });
-  const TOTAL = INSPIRAL + 0.9;
-  function strain(t) {
-    if (t <= INSPIRAL) {
-      const s = lookup(TABLE.sep, t);
-      return Math.pow(S_MIN / s, 0.9) * Math.cos(2 * lookup(TABLE.phase, t));
-    }
-    const k = t - INSPIRAL;
-    const end = 1;
-    return end * Math.exp(-k / 0.09) * Math.cos(2 * TABLE.phase[STEPS] + k * 70);
-  }
-  function drawChirp(upTo) {
-    const w = chirpCanvas.width;
-    const h = chirpCanvas.height;
-    cctx.clearRect(0, 0, w, h);
-    const mid = h * 0.5;
-    cctx.lineWidth = Math.max(1, h * 0.004);
-    cctx.strokeStyle = 'rgba(125,135,146,0.35)';
-    cctx.beginPath();
-    cctx.moveTo(0, mid);
-    cctx.lineTo(w, mid);
-    cctx.stroke();
-    if (upTo <= 0) return;
-    const end = Math.min(upTo, TOTAL);
-    const N = Math.floor((end / TOTAL) * w);
-    cctx.lineWidth = Math.max(2, h * 0.014);
-    cctx.lineJoin = 'round';
-    cctx.strokeStyle = '#eae2ff';
-    cctx.shadowColor = '#9b7bff';
-    cctx.shadowBlur = h * 0.08;
-    cctx.beginPath();
-    for (let x = 0; x <= N; x++) {
-      const t = (x / w) * TOTAL;
-      const y = mid - strain(t) * h * 0.44;
-      if (x === 0) cctx.moveTo(x, y);
-      else cctx.lineTo(x, y);
-    }
-    cctx.stroke();
-    cctx.shadowBlur = 0;
-    // Capçal de lectura
-    if (end < TOTAL) {
-      cctx.fillStyle = '#ffffff';
-      const y = mid - strain(end) * h * 0.44;
-      cctx.beginPath();
-      cctx.arc(N, y, h * 0.022, 0, Math.PI * 2);
-      cctx.fill();
-    }
+  // ── El senyal, gran i centrat (simulació → dades reals de GWOSC) ──
+  const plot = createGwPlot(chirpCanvas);
+  function drawChirp(tt) {
+    if (tt <= 0) plot.draw({ mode: 'fusio', u: 0, real: 0 });
+    else if (tt < INSPIRAL) plot.draw({ mode: 'fusio', u: tt / INSPIRAL, real: 0 });
+    else plot.draw({ mode: 'fusio', u: 1, real: Math.min(1, Math.max(0, (tt - INSPIRAL - 0.6) / 1.4)) });
   }
   drawChirp(0);
 
+  // ── Interferòmetre de LIGO, vist des de dalt (esquema animat, moviment exagerat) ──
+  const IFO_W = 1920;
+  const IFO_H = 1080;
+  const ifoCanvas = document.createElement('canvas');
+  ifoCanvas.width = IFO_W;
+  ifoCanvas.height = IFO_H;
+  const ictx = ifoCanvas.getContext('2d');
+  // Dibuix 2D nítid a sobre de l'escena (esquema, no fotografia): s'hi veu la malla al darrere
+  ifoCanvas.id = 'ifo';
+  ifoCanvas.setAttribute('aria-hidden', 'true');
+  document.body.append(ifoCanvas);
+  const ifo = { visible: false };
+  let ifoClock = 0;
+
+  function drawIfo(time) {
+    const c = ictx;
+    c.clearRect(0, 0, IFO_W, IFO_H);
+    // Cicle de 9 s: 3 s en calma (les llums s'anul·len) i 6 s amb una ona passant
+    const cyc = time % 9;
+    const on = cyc > 3 ? Math.sin(Math.min(1, (cyc - 3) / 0.8) * Math.PI * 0.5) * Math.min(1, (9 - cyc) / 0.8) : 0;
+    const h = on * Math.sin((cyc - 3) * Math.PI * 2 * 0.9) * 0.1; // ±10 % (exageradíssim)
+    const BS = { x: 760, y: 760 }; // divisor de feix
+    const LX = 900 * (1 + h); // braç X (cap a la dreta)
+    const LY = 560 * (1 - h); // braç Y (cap amunt)
+    const mx = BS.x + LX;
+    const my = BS.y - LY;
+    // Tubs dels braços
+    c.lineCap = 'round';
+    c.strokeStyle = 'rgba(220,228,236,0.85)';
+    c.lineWidth = 34;
+    c.beginPath();
+    c.moveTo(BS.x, BS.y);
+    c.lineTo(mx + 20, BS.y);
+    c.moveTo(BS.x, BS.y);
+    c.lineTo(BS.x, my - 20);
+    c.stroke();
+    c.strokeStyle = 'rgba(18,22,28,1)';
+    c.lineWidth = 26;
+    c.stroke();
+    // Feixos làser (vermell per veure'l: el de LIGO és infraroig, 1064 nm)
+    c.strokeStyle = '#ff3b3b';
+    c.shadowColor = '#ff3b3b';
+    c.shadowBlur = 18;
+    c.lineWidth = 5;
+    c.beginPath();
+    c.moveTo(BS.x - 330, BS.y);
+    c.lineTo(mx, BS.y);
+    c.moveTo(BS.x, BS.y);
+    c.lineTo(BS.x, my);
+    c.moveTo(BS.x, BS.y);
+    c.lineTo(BS.x, BS.y + 150);
+    c.stroke();
+    c.shadowBlur = 0;
+    // Làser
+    c.fillStyle = '#d9dee3';
+    c.fillRect(BS.x - 420, BS.y - 26, 90, 52);
+    // Divisor de feix
+    c.save();
+    c.translate(BS.x, BS.y);
+    c.rotate(-Math.PI / 4);
+    c.fillStyle = '#8fd3ff';
+    c.fillRect(-36, -6, 72, 12);
+    c.restore();
+    // Miralls (40 kg)
+    c.fillStyle = '#ffffff';
+    c.fillRect(mx, BS.y - 30, 16, 60);
+    c.fillRect(BS.x - 30, my - 16, 60, 16);
+    // Detector: fosc si les llums s'anul·len; s'encén quan els braços canvien
+    const bright = Math.pow(Math.sin(h * 40), 2);
+    const D = { x: BS.x, y: BS.y + 170 };
+    c.fillStyle = `rgb(${Math.round(40 + 215 * bright)}, ${Math.round(40 + 200 * bright)}, ${Math.round(46 + 120 * bright)})`;
+    c.shadowColor = '#fff6b0';
+    c.shadowBlur = 60 * bright;
+    c.beginPath();
+    c.arc(D.x, D.y, 34, 0, Math.PI * 2);
+    c.fill();
+    c.shadowBlur = 0;
+    // Etiquetes
+    c.fillStyle = '#ffffff';
+    c.font = '600 34px Archivo, sans-serif';
+    c.textBaseline = 'middle';
+    c.textAlign = 'right';
+    c.fillText('Làser', BS.x - 440, BS.y);
+    c.textAlign = 'left';
+    c.fillText('Divisor de feix', BS.x + 40, BS.y + 56);
+    c.fillText(`Detector: ${bright > 0.25 ? 'S\'ENCÉN' : 'fosc'}`, D.x + 56, D.y);
+    c.textAlign = 'center';
+    c.fillText('Mirall (40 kg)', mx, BS.y - 70);
+    c.fillText('Mirall (40 kg)', BS.x, my - 52);
+    c.font = '500 30px Archivo, sans-serif';
+    c.fillStyle = '#c9d2d8';
+    c.fillText('Braç de 4 km', BS.x + LX / 2, BS.y + 52);
+    c.save();
+    c.translate(BS.x - 52, BS.y - LY / 2);
+    c.rotate(-Math.PI / 2);
+    c.fillText('Braç de 4 km', 0, 0);
+    c.restore();
+    // Avís d'exageració, sempre visible
+    c.textAlign = 'left';
+    c.font = '700 30px Archivo, sans-serif';
+    c.fillStyle = on > 0.05 ? '#ffc23d' : '#c9d2d8';
+    c.fillText(on > 0.05 ? `Passa una ona: un braç s'allarga i l'altre s'escurça (EXAGERAT)` : 'Sense ona: les dues llums s\'anul·len', 60, 60);
+    c.font = '500 28px Archivo, sans-serif';
+    c.fillStyle = '#c9d2d8';
+    c.fillText('El canvi real és d\'uns 0,000000000000000004 m:', 60, 104);
+    c.fillText('centenars de vegades menys que l\'amplada d\'un protó.', 60, 140);
+  }
+
+  // ── Lent gravitacional dels forats negres (ombres, no boles brillants) ──
+  const lens = { on: 0, a: { cx: 0.5, cy: 0.5, rS: 0.02 }, b: { cx: 0.5, cy: 0.5, rS: 0.02, on: 0 } };
+  const lp = new THREE.Vector3();
+  const lu = new THREE.Vector3();
+  function project(obj, out, camera) {
+    obj.getWorldPosition(lp);
+    const r = obj.userData.r * obj.scale.x;
+    lu.set(0, 1, 0).applyQuaternion(camera.quaternion).multiplyScalar(r).add(lp);
+    lp.project(camera);
+    lu.project(camera);
+    out.cx = (lp.x + 1) / 2;
+    out.cy = (lp.y + 1) / 2;
+    out.rS = (Math.abs(lu.y - lp.y) / 2) * 1.15;
+    return lp.z < 1;
+  }
+
   return {
     group,
-    moment: { play, finish, reset, get state() { return M.state; } },
-    update(t, dt, P) {
+    moment: { play, finish, reset, get state() { return M.state; }, get seq() { return M.state === 'ring' || M.state === 'done' ? 1 : 0; } },
+    plot,
+    lens,
+    get seq() {
+      return M.state === 'ring' || M.state === 'done' ? 1 : 0;
+    },
+    update(t, dt, P, camera) {
       gridMat.uniforms.uAlpha.value = P.grid;
-      const halos = 0.6 + 0.4 * Math.sin(t * 3);
-      bh1.userData.halo.material.uniforms.uI.value = halos;
-      bh2.userData.halo.material.uniforms.uI.value = halos;
+      ifo.visible = P.ifo > 0.01;
+      ifoCanvas.style.opacity = P.ifo.toFixed(3);
+      ifoCanvas.style.visibility = ifo.visible ? 'visible' : 'hidden';
+      if (ifo.visible) {
+        ifoClock += dt;
+        drawIfo(ifoClock);
+      } else ifoClock = 0;
+      // Lents: un forat (després de la fusió) o dos (abans)
+      lens.on = 0;
+      lens.b.on = 0;
+      if (P.grid > 0.05 && camera) {
+        if (bhF.visible) {
+          if (project(bhF, lens.a, camera)) lens.on = Math.min(1, P.grid);
+        } else {
+          if (project(bh1, lens.a, camera)) lens.on = Math.min(1, P.grid);
+          if (project(bh2, lens.b, camera)) lens.b.on = Math.min(1, P.grid);
+        }
+      }
 
       if (M.state === 'idle') {
         M.phase += OMEGA0 * dt;
@@ -310,7 +382,7 @@ export function createWaves(engine, { audio, fx, chirpCanvas, reducedMotion }) {
       } else {
         M.ringT += dt;
         gridMat.uniforms.uWaveAmp.value = 0;
-        if (M.state === 'ring' && M.ringT < 1.2) drawChirp(INSPIRAL + M.ringT);
+        if (M.state === 'ring' && M.ringT < 2.4) drawChirp(INSPIRAL + M.ringT);
       }
       gridMat.uniforms.uRingT.value = M.ringT;
       gridMat.uniforms.uRingAmp.value = M.ringT >= 0 ? Math.exp(-M.ringT * 0.12) : 0;

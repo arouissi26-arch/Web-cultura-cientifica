@@ -18,8 +18,12 @@
   <div id="callouts" aria-hidden="true"></div>
   <canvas id="chirp" aria-hidden="true"></canvas>
 
-  <!-- Fotos reals de cada beat (src/content/media.js) -->
+  <!-- Barrids recreació ↔ imatge real, i fotos reals de cada beat (src/content/media.js) -->
+  <div id="wipes"></div>
   <div id="photos"></div>
+
+  <!-- Etiqueta del tipus d'imatge que es veu (sempre visible) -->
+  <div id="kindtag" aria-live="polite"></div>
 
   <!-- Flaix blanc i cortina de negre -->
   <div id="flash" aria-hidden="true"></div>
@@ -42,7 +46,7 @@
           <button class="nav__btn magnetic" id="btn-prev" type="button" aria-label="Anterior">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7" /></svg>
           </button>
-          <span class="nav__count" id="hud-count" aria-live="off"><b>01</b> / 29</span>
+          <span class="nav__count" id="hud-count" aria-live="off"><b>01</b> / 41</span>
           <button class="nav__btn magnetic" id="btn-next" type="button" aria-label="Següent">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
           </button>

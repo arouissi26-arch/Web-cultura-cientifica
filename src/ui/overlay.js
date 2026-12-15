@@ -1,7 +1,8 @@
 import gsap from 'gsap';
 import { SplitText } from 'gsap/SplitText';
-import { BEATS, CHAPTERS, CREDITS_ROLL, SOURCES, ROLL_END, META } from '../content/ca.js';
+import { BEATS, CHAPTERS, CREDITS_ROLL, SOURCES, ROLL_END, META, LEVELS, IMAGE_KINDS } from '../content/ca.js';
 import { MEDIA, TEXTURE_CREDITS } from '../content/media.js';
+import { sealHTML, kindHTML, claimsHTML } from './marks.js';
 
 gsap.registerPlugin(SplitText);
 
@@ -11,16 +12,15 @@ const h = (tag, cls, html) => {
   if (html != null) el.innerHTML = html;
   return el;
 };
-const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-// Construeix el DOM de tots els beats a partir de src/content/ca.js
+// Construeix el DOM de tots els beats a partir de src/content/ca.js.
+// Tot el text és HTML real (nítid i llegible al projector), amb un vel fosc darrere.
 export function buildOverlay(stage, calloutLayer) {
   const map = new Map();
 
   for (const b of BEATS) {
-    const el = h('section', `beat beat--${b.layout}`);
-    // El text d'aquest beat va pintat/gravat sobre una nau 3D: l'HTML queda per als lectors de pantalla
-    if (b.carrier && (b.big || b.kicker || b.small)) el.classList.add('beat--diegetic');
+    const el = h('section', `beat beat--${b.layout}${b.pos ? ` beat--pos-${b.pos}` : ''}${b.media?.length ? ' has-media' : ''}`);
     el.dataset.id = b.id;
     const parts = {};
 
@@ -36,6 +36,20 @@ export function buildOverlay(stage, calloutLayer) {
       parts.names = h('ul', 'credits__names', b.names.map((n) => `<li>${esc(n)}</li>`).join(''));
       wrap.append(parts.kicker, parts.names);
       el.append(wrap);
+    } else if (b.layout === 'legend') {
+      const wrap = h('div', 'legend');
+      parts.big = h('h2', 'legend__title', esc(b.big));
+      const seals = h('ul', 'legend__col legend__col--seals');
+      seals.innerHTML =
+        `<li class="legend__head">Què afirmem</li>` +
+        Object.entries(LEVELS).map(([k, v]) => `<li>${sealHTML(k)}<span>${esc(v.desc)}</span></li>`).join('');
+      const kinds = h('ul', 'legend__col legend__col--kinds');
+      kinds.innerHTML =
+        `<li class="legend__head">Què veieu</li>` +
+        Object.entries(IMAGE_KINDS).map(([k, v]) => `<li>${kindHTML(k)}<span>${esc(v.desc)}</span></li>`).join('');
+      parts.cols = [seals, kinds];
+      wrap.append(parts.big, seals, kinds);
+      el.append(wrap);
     } else if (b.layout === 'card') {
       const c = CHAPTERS[b.chapter];
       const wrap = h('div', 'card');
@@ -46,12 +60,20 @@ export function buildOverlay(stage, calloutLayer) {
       body.append(parts.big, parts.by);
       wrap.append(parts.num, body);
       el.append(wrap);
-    } else if (b.layout === 'line' || b.layout === 'callouts' || b.layout === 'facts' || b.layout === 'compare') {
-      const block = h('div', `block pos-${b.pos || (b.layout === 'facts' || b.layout === 'compare' ? 'tl' : 'bl')}`);
+    } else if (b.layout === 'myth') {
+      const wrap = h('div', 'myth');
+      parts.kicker = h('p', 'myth__kicker', esc(b.kicker));
+      parts.big = h('blockquote', 'myth__quote', esc(b.big));
+      parts.claims = h('ul', 'claims claims--myth', claimsHTML(b.claims));
+      parts.src = h('p', 't-src', b.src ? `Font: ${esc(b.src)}` : '');
+      wrap.append(parts.kicker, parts.big, parts.claims, parts.src);
+      el.append(wrap);
+    } else if (['line', 'callouts', 'compare'].includes(b.layout)) {
+      const block = h('div', `block pos-${b.pos || (b.layout === 'compare' ? 'tl' : 'bl')}`);
       if (b.kicker) block.append((parts.kicker = h('p', 't-kicker', esc(b.kicker))));
       if (b.big) block.append((parts.big = h('h2', 't-line', esc(b.big))));
-      if (b.small) block.append((parts.small = h('p', 't-small', esc(b.small))));
-      if (b.note) block.append((parts.note = h('p', 't-note', esc(b.note))));
+      if (b.claims?.length) block.append((parts.claims = h('ul', 'claims', claimsHTML(b.claims))));
+      if (b.src) block.append((parts.src = h('p', 't-src', `Font: ${esc(b.src)}`)));
       parts.block = block;
       if (b.layout === 'compare') {
         const wrap = h('div', 'compare');
@@ -67,15 +89,6 @@ export function buildOverlay(stage, calloutLayer) {
         el.append(wrap);
       } else {
         el.append(block);
-      }
-      if (b.layout === 'facts') {
-        const list = h('ul', 'facts');
-        parts.facts = b.facts.map((f) => {
-          const li = h('li', 'fact', `<span class="fact__value">${esc(f.value)}</span><span class="fact__label">${esc(f.label)}</span>`);
-          list.append(li);
-          return li;
-        });
-        el.append(list);
       }
       if (b.layout === 'callouts') {
         parts.callouts = b.labels.map((label) => {
@@ -97,13 +110,13 @@ export function buildOverlay(stage, calloutLayer) {
       for (const g of CREDITS_ROLL) {
         html += `<div class="roll__group"><span class="roll__role">${esc(g.role)}</span>${g.names.map((n) => `<span class="roll__name">${esc(n)}</span>`).join('')}</div>`;
       }
-      html += `<span class="roll__heading">Fonts</span>`;
+      html += `<div class="roll__sources"><span class="roll__heading">Fonts</span>`;
       for (const s of SOURCES) html += `<p class="roll__source"><b>${esc(s.org)}</b><span>${esc(s.what)}</span></p>`;
       // Crèdit de cada imatge real (una sola vegada per crèdit)
       const credits = [...new Set(Object.values(MEDIA).map((m) => `${m.credit} (${m.id})`))];
       html += `<p class="roll__source"><b>Imatges</b><span>${esc(credits.join(' · '))}</span></p>`;
       for (const t of TEXTURE_CREDITS) html += `<p class="roll__source"><b>Textures</b><span>${esc(t)}</span></p>`;
-      html += `<span class="roll__end">${esc(ROLL_END)}</span>`;
+      html += `<span class="roll__end">${esc(ROLL_END)}</span></div>`;
       inner.innerHTML = html;
       wrap.append(inner);
       el.append(wrap);
@@ -123,16 +136,17 @@ export function splitAll(map) {
     if (beat.layout === 'title') {
       parts.split = SplitText.create(parts.big, { type: 'chars', charsClass: 'char' });
     } else {
-      if (parts.kicker) parts.kickerSplit = SplitText.create(parts.kicker, { type: 'chars' });
-      if (parts.big) parts.bigSplit = SplitText.create(parts.big, { type: 'words', mask: 'words' });
+      if (parts.kicker && beat.layout !== 'myth') parts.kickerSplit = SplitText.create(parts.kicker, { type: 'chars' });
+      if (parts.big && beat.layout !== 'myth' && beat.layout !== 'legend') parts.bigSplit = SplitText.create(parts.big, { type: 'words', mask: 'words' });
     }
     if (beat.layout === 'outro') parts.qSplit = SplitText.create(parts.q, { type: 'chars' });
     if (beat.layout === 'credits') parts.nameEls = [...parts.names.children];
+    if (parts.claims) parts.claimEls = [...parts.claims.children];
   }
 }
 
 // ── Entrades i sortides per al timeline mestre ─────────────
-// Totes són fromTo: es poden rebobinar amb el desplaçament.
+// Totes són fromTo: es poden rebobinar.
 export function addIn(tl, item, at, dur = 1.6) {
   const { beat, el, parts } = item;
   tl.fromTo(el, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.25, ease: 'none' }, at);
@@ -141,51 +155,59 @@ export function addIn(tl, item, at, dur = 1.6) {
   switch (beat.layout) {
     case 'credits':
       tl.fromTo(parts.kicker, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.8 * k, ease: 'power2.out' }, at);
-      tl.fromTo(parts.nameEls, { autoAlpha: 0, letterSpacing: '1.1em' }, { autoAlpha: 1, letterSpacing: '0.32em', duration: 1.4 * k, stagger: 0.18 * k, ease: 'expo.out' }, at + 0.2 * k);
+      tl.fromTo(parts.nameEls, { autoAlpha: 0, letterSpacing: '0.9em' }, { autoAlpha: 1, letterSpacing: '0.2em', duration: 1.4 * k, stagger: 0.16 * k, ease: 'expo.out' }, at + 0.2 * k);
+      break;
+    case 'legend':
+      tl.fromTo(parts.big, { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.8 * k, ease: 'power3.out' }, at);
+      parts.cols.forEach((c, ci) => {
+        tl.fromTo(c.children, { autoAlpha: 0, x: -16 }, { autoAlpha: 1, x: 0, duration: 0.6 * k, stagger: 0.12 * k, ease: 'power3.out' }, at + (0.35 + ci * 0.25) * k);
+      });
       break;
     case 'card':
       tl.fromTo(parts.num, { clipPath: 'inset(100% 0% 0% 0%)', yPercent: 12 }, { clipPath: 'inset(0% 0% 0% 0%)', yPercent: 0, duration: 1.2 * k, ease: 'expo.out' }, at);
       tl.fromTo(parts.bigSplit.words, { yPercent: 110 }, { yPercent: 0, duration: 1.0 * k, stagger: 0.07 * k, ease: 'expo.out' }, at + 0.25 * k);
       tl.fromTo(parts.by, { autoAlpha: 0, letterSpacing: '0.3em' }, { autoAlpha: 1, letterSpacing: '0em', duration: 1.1 * k, ease: 'power3.out' }, at + 0.6 * k);
       break;
+    case 'myth': {
+      tl.fromTo(parts.kicker, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.5 * k, ease: 'power2.out' }, at);
+      tl.fromTo(parts.big, { autoAlpha: 0, scale: 0.97 }, { autoAlpha: 1, scale: 1, duration: 0.8 * k, ease: 'power3.out' }, at + 0.15 * k);
+      const isFalse = beat.claims?.[0]?.l === 'fals';
+      if (isFalse) tl.fromTo(parts.big, { '--strike': '0%' }, { '--strike': '100%', duration: 0.5, ease: 'power3.in' }, at + 0.9 * k);
+      tl.fromTo(parts.claimEls, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.5 * k, stagger: 0.2 * k, ease: 'back.out(1.6)' }, at + 1.05 * k);
+      tl.fromTo(parts.src, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5 }, at + 1.3 * k);
+      break;
+    }
     case 'outro':
       tl.fromTo(parts.bigSplit.words, { yPercent: 110 }, { yPercent: 0, duration: 1.1 * k, stagger: 0.08 * k, ease: 'expo.out' }, at);
-      tl.fromTo(parts.qSplit.chars, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5 * k, stagger: { each: 0.06 * k, from: 'center' }, ease: 'power2.out' }, at + 1.1 * k);
-      tl.fromTo(parts.q, { letterSpacing: '0.6em', scale: 0.92 }, { letterSpacing: '0.02em', scale: 1, duration: 1.8 * k, ease: 'expo.out' }, at + 1.1 * k);
+      tl.fromTo(parts.qSplit.chars, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5 * k, stagger: { each: 0.06 * k, from: 'center' }, ease: 'power2.out' }, at + 0.8 * k);
+      tl.fromTo(parts.q, { letterSpacing: '0.5em', scale: 0.92 }, { letterSpacing: '0.02em', scale: 1, duration: 1.6 * k, ease: 'expo.out' }, at + 0.8 * k);
       break;
     case 'roll':
-      break;
     case 'void':
+    case 'title':
       break;
     default: {
       if (parts.kickerSplit) {
-        tl.fromTo(parts.kickerSplit.chars, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.05, stagger: { each: 0.018 * k, from: 'random' }, ease: 'none' }, at);
+        tl.fromTo(parts.kickerSplit.chars, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.05, stagger: { each: 0.016 * k, from: 'random' }, ease: 'none' }, at);
       }
       if (parts.bigSplit) {
-        tl.fromTo(parts.bigSplit.words, { yPercent: 115 }, { yPercent: 0, duration: 0.95 * k, stagger: 0.055 * k, ease: 'expo.out' }, at + 0.12 * k);
+        tl.fromTo(parts.bigSplit.words, { yPercent: 115 }, { yPercent: 0, duration: 0.95 * k, stagger: 0.05 * k, ease: 'expo.out' }, at + 0.1 * k);
       }
-      if (parts.small) tl.fromTo(parts.small, { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.9 * k, ease: 'power3.out' }, at + 0.55 * k);
-      if (parts.note) tl.fromTo(parts.note, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6 * k }, at + 0.9 * k);
-      if (parts.facts) {
-        parts.facts.forEach((f, i) => {
-          const v = f.children[0];
-          const l = f.children[1];
-          tl.fromTo(v, { autoAlpha: 0, yPercent: 40 }, { autoAlpha: 1, yPercent: 0, duration: 0.9 * k, ease: 'expo.out' }, at + (0.35 + i * 0.22) * k);
-          tl.fromTo(l, { autoAlpha: 0, x: -10 }, { autoAlpha: 1, x: 0, duration: 0.7 * k, ease: 'power2.out' }, at + (0.55 + i * 0.22) * k);
-        });
+      if (parts.claimEls) {
+        tl.fromTo(parts.claimEls, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.7 * k, stagger: 0.16 * k, ease: 'power3.out' }, at + 0.45 * k);
       }
+      if (parts.src) tl.fromTo(parts.src, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6 * k }, at + 0.8 * k);
       if (parts.callouts) {
         parts.callouts.forEach((c, i) => {
-          const at2 = at + (0.5 + i * 0.2) * k;
+          const at2 = at + (0.4 + i * 0.18) * k;
           tl.fromTo(c, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 }, at2);
-          tl.fromTo(c.querySelector('.callout__line'), { scaleX: 0 }, { scaleX: 1, duration: 0.7 * k, ease: 'expo.out' }, at2);
-          tl.fromTo(c.querySelector('.callout__text'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5 * k }, at2 + 0.3 * k);
+          tl.fromTo(c.querySelector('.callout__line'), { scaleX: 0 }, { scaleX: 1, duration: 0.6 * k, ease: 'expo.out' }, at2);
+          tl.fromTo(c.querySelector('.callout__text'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5 * k }, at2 + 0.25 * k);
         });
       }
       if (parts.cols) {
         parts.cols.forEach((c, i) => {
-          tl.fromTo(c, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.8 * k, ease: 'power2.out' }, at + (0.6 + i * 0.25) * k);
-          tl.fromTo(c.children, { y: 16 }, { y: 0, duration: 0.9 * k, stagger: 0.05, ease: 'power3.out' }, at + (0.6 + i * 0.25) * k);
+          tl.fromTo(c, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.8 * k, ease: 'power2.out' }, at + (0.5 + i * 0.22) * k);
         });
       }
     }
@@ -195,13 +217,33 @@ export function addIn(tl, item, at, dur = 1.6) {
 export function addOut(tl, item, at, dur = 0.7) {
   const { el, parts } = item;
   tl.fromTo(el, { autoAlpha: 1 }, { autoAlpha: 0, duration: dur, ease: 'power2.in', immediateRender: false }, at);
-  const inner = parts.block ? parts.block.children : null;
-  if (inner && inner.length) {
-    tl.fromTo(inner, { y: 0 }, { y: -14, duration: dur, ease: 'power2.in', immediateRender: false }, at);
-  }
   if (parts.callouts) {
     tl.fromTo(parts.callouts, { autoAlpha: 1 }, { autoAlpha: 0, duration: dur * 0.7, immediateRender: false }, at);
   }
+}
+
+// ── Etiqueta del tipus d'imatge (dalt a l'esquerra, sempre visible) ──
+export function createKindTag() {
+  const el = document.getElementById('kindtag');
+  let last = '';
+  return {
+    set(kind, detail) {
+      const key = `${kind}|${detail}`;
+      if (key === last) return;
+      last = key;
+      if (!kind || !IMAGE_KINDS[kind]) {
+        gsap.to(el, { autoAlpha: 0, duration: 0.3, overwrite: true });
+        return;
+      }
+      gsap.killTweensOf(el);
+      gsap.fromTo(el, { autoAlpha: 0, x: -8 }, { autoAlpha: 1, x: 0, duration: 0.45, ease: 'power2.out', overwrite: true });
+      el.innerHTML = kindHTML(kind, detail);
+    },
+    hide() {
+      last = '';
+      gsap.to(el, { autoAlpha: 0, duration: 0.3, overwrite: true });
+    },
+  };
 }
 
 // ── HUD ───────────────────────────────────────────────────

@@ -69,7 +69,8 @@ export function createPreloader({ reducedMotion }) {
       });
     },
     // Espera el gest que activa l'àudio
-    waitForStart() {
+    // La tecla P obre la vista del presentador sense començar (i activa el mode presentació)
+    waitForStart({ onPresenter } = {}) {
       return new Promise((resolve) => {
         btn.disabled = false;
         gsap.to(S, { noise: 0.55, duration: 1 });
@@ -78,6 +79,12 @@ export function createPreloader({ reducedMotion }) {
         btn.focus({ preventScroll: true });
         const go = (e) => {
           if (e.type === 'keydown' && ['Shift', 'Control', 'Alt', 'Meta', 'Tab'].includes(e.key)) return;
+          if (e.type === 'keydown' && (e.key === 'p' || e.key === 'P') && onPresenter) {
+            e.preventDefault();
+            onPresenter();
+            document.getElementById('pre-start-hint').textContent = META.presentMode;
+            return;
+          }
           e.preventDefault();
           window.removeEventListener('keydown', go, true);
           root.removeEventListener('pointerdown', go);

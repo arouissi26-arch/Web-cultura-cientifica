@@ -132,6 +132,7 @@ export function createBlackHole(engine) {
       uClock: { value: 0 },
       uDisk: { value: 0 },
       uAlpha: { value: 0 },
+      uFace: { value: 0 },
     },
     vertexShader: /* glsl */ `
       varying vec3 vPosL;
@@ -140,7 +141,7 @@ export function createBlackHole(engine) {
     fragmentShader: /* glsl */ `
       ${NOISE}
       uniform vec3 uCamL; uniform mat3 uRot; uniform samplerCube uSky;
-      uniform float uClock; uniform float uDisk; uniform float uAlpha;
+      uniform float uClock; uniform float uDisk; uniform float uAlpha; uniform float uFace;
       varying vec3 vPosL;
       const float RIN = ${R_IN.toFixed(1)};
       const float ROUT = ${R_OUT.toFixed(1)};
@@ -167,6 +168,8 @@ export function createBlackHole(engine) {
         float dens = smoothstep(0.0, 0.03, t) * (1.0 - smoothstep(0.45, 1.0, t));
         float fil = snoise(vec3(q * rr * 3.2, rr * 5.0));
         dens *= clamp(0.58 + 0.26 * n1 + 0.16 * n2 + 0.1 * n3 + 0.12 * fil, 0.0, 1.3);
+        // Vist de cara (com M87*): l'emissió es concentra a prop de l'anell interior
+        dens *= mix(1.0, exp(-(rr - RIN) * 0.32), uFace);
         // Relativitat: velocitat orbital β = √(rs / 2(r − rs)), Doppler i corriment gravitacional
         vec3 vdir = normalize(vec3(-hp.z, 0.0, hp.x));
         float beta = sqrt(0.5 / (rr - 1.0));
@@ -257,12 +260,33 @@ export function createBlackHole(engine) {
     transparent: true,
     depthWrite: false,
     side: THREE.BackSide,
-    uniforms: { uTex: { value: bhRT.texture }, uInv: { value: new THREE.Vector2(1, 1) } },
+    uniforms: {
+      uTex: { value: bhRT.texture },
+      uInv: { value: new THREE.Vector2(1, 1) },
+      uBlurR: { value: 0 },
+      uKeep: { value: 1 },
+    },
     vertexShader: /* glsl */ `void main(){ gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
     fragmentShader: /* glsl */ `
-      uniform sampler2D uTex; uniform vec2 uInv;
+      uniform sampler2D uTex; uniform vec2 uInv; uniform float uBlurR; uniform float uKeep;
       void main(){
-        vec4 c = texture2D(uTex, gl_FragCoord.xy * uInv);
+        vec2 uv = gl_FragCoord.xy * uInv;
+        vec4 c = texture2D(uTex, uv);
+        // Resolució de l'EHT: desenfocament gaussià (espiral daurada de 24 mostres)
+        if (uBlurR > 0.5) {
+          vec4 acc = c; float wsum = 1.0;
+          for (int i = 1; i <= 24; i++) {
+            float fi = float(i);
+            float r = sqrt(fi / 24.0) * uBlurR * 2.2;
+            float a = fi * 2.39996;
+            float w = exp(-0.5 * (r * r) / (uBlurR * uBlurR));
+            acc += texture2D(uTex, uv + vec2(cos(a), sin(a)) * r * uInv) * w;
+            wsum += w;
+          }
+          c = acc / wsum;
+          c.a = 1.0;
+        }
+        c.rgb *= uKeep;
         if (c.a < 0.002) discard;
         gl_FragColor = c;
       }
@@ -277,8 +301,10 @@ export function createBlackHole(engine) {
   function renderRay(camera) {
     const r = engine.renderer;
     r.getDrawingBufferSize(bufSize);
-    const w = Math.max(4, Math.round(bufSize.x * BH_SCALE));
-    const h = Math.max(4, Math.round(bufSize.y * BH_SCALE));
+    // Quan s'emborrona, no cal tanta resolució: el traçat surt més barat
+    const sc = BH_SCALE * (1 - 0.6 * mstate.blur);
+    const w = Math.max(4, Math.round(bufSize.x * sc));
+    const h = Math.max(4, Math.round(bufSize.y * sc));
     if (bhRT.width !== w || bhRT.height !== h) bhRT.setSize(w, h);
     compMat.uniforms.uInv.value.set(1 / bufSize.x, 1 / bufSize.y);
     rayCore.matrix.copy(diskGroup.matrixWorld);
@@ -330,6 +356,9 @@ export function createBlackHole(engine) {
 
   // ── Estat de la lent per al shader de postprocessat ──────
   const lens = { on: 0, cx: 0.5, cy: 0.5, rS: 0.05 };
+  // Estat del moment «resolució de l'EHT» (el controla src/ui/moments.js) i posició a la pantalla
+  const mstate = { blur: 0, real: 0 };
+  const screen = { x: 0, y: 0, r: 0, on: false };
   const c0 = new THREE.Vector3();
   const c1 = new THREE.Vector3();
   const up = new THREE.Vector3();
@@ -355,6 +384,8 @@ export function createBlackHole(engine) {
   return {
     group,
     lens,
+    mstate,
+    screen,
     ringAnchors,
     captureSky,
     debug: { rayMesh, rayMat, cubeCam, bhRT },
@@ -377,6 +408,7 @@ export function createBlackHole(engine) {
         rayMat.uniforms.uClock.value = clock;
         rayMat.uniforms.uDisk.value = dim;
         rayMat.uniforms.uAlpha.value = Math.min(1, P.disk * 1.2);
+        rayMat.uniforms.uFace.value = P.face;
         renderRay(camera);
       }
 
@@ -397,6 +429,19 @@ export function createBlackHole(engine) {
       ringAnchors[1].set(sgra.position.x, sgra.position.y - 8.6 * sgra.scale.x, W.R.z);
 
       // Projecció del centre i del radi de l'ombra a la pantalla
+      screen.on = false;
+      if (diskGroup.visible) {
+        c0.copy(W.B).project(camera);
+        up.set(0, 1, 0).applyQuaternion(camera.quaternion).multiplyScalar(BH_SHADOW);
+        c1.copy(W.B).add(up).project(camera);
+        screen.x = ((c0.x + 1) / 2) * window.innerWidth;
+        screen.y = ((1 - c0.y) / 2) * window.innerHeight;
+        screen.r = (Math.abs(c1.y - c0.y) / 2) * window.innerHeight;
+        screen.on = c0.z < 1;
+        const bufH = engine.renderer.getDrawingBufferSize(bufSize).y;
+        compMat.uniforms.uBlurR.value = mstate.blur * screen.r * 0.55 * (bufH / window.innerHeight);
+        compMat.uniforms.uKeep.value = 1 - mstate.real;
+      }
       lens.on = 0;
       if (P.lens > 0.001 && !rayMesh.visible) {
         c0.copy(W.B).project(camera);

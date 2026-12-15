@@ -1,4 +1,5 @@
 import { MEDIA } from '../content/media.js';
+import { kindHTML } from './marks.js';
 
 // ─────────────────────────────────────────────────────────────
 //  Fotos REALS de cada beat. Arriben línia a línia, com una descàrrega de
@@ -23,7 +24,7 @@ export function createPhotos(BEATS) {
       f.innerHTML =
         `<div class="photo__frame"><img src="${m.src}" alt="${esc(m.caption)}" decoding="async" draggable="false" />` +
         `<span class="photo__scan" aria-hidden="true"></span></div>` +
-        `<figcaption><span class="photo__badge">Imatge real</span>` +
+        `<figcaption><span class="photo__kind">${kindHTML(m.kind || 'real', m.color || '')}</span>` +
         `<span class="photo__meta">${esc(m.mission)} · ${esc(m.year)}</span>` +
         `<span class="photo__cap">${esc(m.caption)}</span>` +
         `<span class="photo__credit">${esc(m.credit)} · ${esc(m.id)}</span></figcaption>`;

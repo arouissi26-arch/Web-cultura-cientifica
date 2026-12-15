@@ -4,6 +4,7 @@ import { W } from '../core/world.js';
 import jupiterUrl from '../assets/tex/jupiter.jpg';
 import saturnUrl from '../assets/tex/saturn.jpg';
 import ringUrl from '../assets/tex/saturn_ring_alpha.png';
+import europaMosaicUrl from '../assets/tex/europa-mosaic.jpg';
 
 // Textures reals (Solar System Scope, CC BY 4.0, a partir de dades de NASA)
 const TL = new THREE.TextureLoader();
@@ -142,8 +143,13 @@ export function createOceans(engine) {
   europa.position.copy(W.EU);
   group.add(europa);
 
-  const CUT_CENTER = 0.62;
-  const cutU = { uCut: { value: 0 }, uCenter: { value: CUT_CENTER } };
+  // Tall pla (com tallar una taronja): la cara del tall mostra les capes com a cercles concèntrics
+  const CUT_N = new THREE.Vector3(0.62, 0.16, 0.77).normalize();
+  const cutU = { uPlane: { value: 1.01 }, uCutN: { value: CUT_N } };
+  const mosaic = TL.load(europaMosaicUrl);
+  mosaic.colorSpace = THREE.NoColorSpace;
+  mosaic.anisotropy = 8;
+  mosaic.wrapS = THREE.RepeatWrapping;
   // Superfície d'Europa: el soroll (7 simplex per píxel) es precalcula un sol cop en un mapa
   // equirectangular; cada frame només se'n llegeix un texel. Mateix aspecte, molt més barat.
   const EU_MAP = { w: 2048, h: 1024 };
@@ -181,23 +187,26 @@ export function createOceans(engine) {
     quad.geometry.dispose();
   }
   const europaMat = new THREE.ShaderMaterial({
-    uniforms: { uSun: { value: SUN }, uSpin: { value: 0 }, uTime: { value: 0 }, uMap: { value: euRT.texture }, ...cutU },
+    uniforms: { uSun: { value: SUN }, uSpin: { value: 0 }, uTime: { value: 0 }, uMap: { value: euRT.texture }, uMosaic: { value: mosaic }, ...cutU },
     vertexShader: PLANET_VS,
     fragmentShader: /* glsl */ `
       ${SRGB}
       ${lit()}
-      uniform float uSpin; uniform float uCut; uniform float uCenter; uniform sampler2D uMap;
+      uniform float uSpin; uniform float uPlane; uniform vec3 uCutN; uniform sampler2D uMap; uniform sampler2D uMosaic;
       varying vec3 vN; varying vec3 vObj; varying vec3 vWorld;
       void main(){
-        // Tall en falca: es descarta la superfície dins l'angle obert
-        float a = atan(vObj.x, vObj.z);
-        float d = abs(mod(a - uCenter + 3.14159265, 6.2831853) - 3.14159265);
-        if (d < uCut) discard;
+        // Tall pla: es descarta la part de davant del pla
+        if (dot(vObj, uCutN) > uPlane) discard;
         float c = cos(uSpin), s = sin(uSpin);
         vec3 o = vec3(c * vObj.x - s * vObj.z, vObj.y, s * vObj.x + c * vObj.z);
         vec2 uv = vec2(atan(o.x, o.z) / 6.2831853 + 0.5, asin(clamp(o.y, -1.0, 1.0)) / 3.14159265 + 0.5);
         vec3 col = texture2D(uMap, uv).rgb;
         col *= col;
+        // Mapa real (mosaic de Voyager i Galileo, USGS): en gris; es tenyeix amb els colors d'Europa.
+        // On el mosaic no té dades (franja negra), queda el mapa procedural.
+        float lum = texture2D(uMosaic, uv).r;
+        vec3 real = mix(srgb(vec3(0.5, 0.3, 0.2)), srgb(vec3(0.93, 0.9, 0.85)), smoothstep(0.12, 0.8, lum));
+        col = mix(col, real, smoothstep(0.02, 0.06, lum));
         col *= light(vN);
         col += srgb(vec3(0.6, 0.85, 1.0)) * rim(vN, vWorld) * 0.25 * smoothstep(-0.2, 0.5, dot(vN, uSun));
         gl_FragColor = vec4(col, 1.0);
@@ -210,18 +219,24 @@ export function createOceans(engine) {
   // Cares del tall: dos semidiscos amb les capes (gel, oceà, mantell, nucli)
   const capMat = new THREE.ShaderMaterial({
     side: THREE.DoubleSide,
-    uniforms: { uTime: { value: 0 }, uOpen: { value: 0 } },
+    uniforms: { uTime: { value: 0 }, uOpen: { value: 0 }, uCenterW: { value: new THREE.Vector3() } },
     vertexShader: /* glsl */ `
-      varying vec2 vP;
-      void main(){ vP = position.xy / ${W.EU_R.toFixed(2)}; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
+      uniform vec3 uCenterW;
+      varying vec2 vP; varying float vR;
+      void main(){
+        vP = position.xy / ${W.EU_R.toFixed(2)};
+        vec4 w = modelMatrix * vec4(position, 1.0);
+        vR = length(w.xyz - uCenterW) / ${W.EU_R.toFixed(2)};
+        gl_Position = projectionMatrix * viewMatrix * w;
+      }
     `,
     fragmentShader: /* glsl */ `
       ${NOISE}
       ${SRGB}
       uniform float uTime; uniform float uOpen;
-      varying vec2 vP;
+      varying vec2 vP; varying float vR;
       void main(){
-        float r = length(vP);
+        float r = vR;
         if (r > 1.0) discard;
         vec3 col;
         float n = snoise(vec3(vP * 9.0, uTime * 0.05));
@@ -253,17 +268,20 @@ export function createOceans(engine) {
       }
     `,
   });
-  const capGeo = new THREE.CircleGeometry(W.EU_R, 96, -Math.PI / 2, Math.PI);
-  const capA = new THREE.Mesh(capGeo, capMat);
-  const capB = new THREE.Mesh(capGeo, capMat);
-  europa.add(capA, capB);
+  const capGeo = new THREE.CircleGeometry(W.EU_R, 160);
+  const cap = new THREE.Mesh(capGeo, capMat);
+  cap.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), CUT_N);
+  europa.add(cap);
+  // Base del pla del tall (per col·locar les etiquetes)
+  const cutU1 = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), CUT_N).normalize();
+  const cutV1 = new THREE.Vector3().crossVectors(CUT_N, cutU1).normalize();
 
-  // Ancoratges de les etiquetes (en el pla de la cara A)
+  // Ancoratges de les etiquetes (radi relatiu i angle dins la cara del tall)
   const LAYERS = [
-    { f: 0.95, phi: 0.78 },
-    { f: 0.82, phi: 0.4 },
-    { f: 0.55, phi: -0.72 },
-    { f: 0.18, phi: -0.1 },
+    { f: 0.95, phi: 0.95 },
+    { f: 0.82, phi: 0.35 },
+    { f: 0.55, phi: -0.6 },
+    { f: 0.15, phi: -0.2 },
   ];
   const anchors = LAYERS.map(() => new THREE.Vector3());
 
@@ -469,19 +487,21 @@ export function createOceans(engine) {
       geysers.visible = P.geyser > 0.001;
 
       europaMat.uniforms.uSpin.value += dt * 0.03 * P.europaSpin;
-      const hw = P.europaCut * 0.64;
-      europaMat.uniforms.uCut.value = hw;
+      // El pla avança des de fora (d = 1) fins al centre (d = 0)
+      const d = 1.01 - P.europaCut * 1.01;
+      europaMat.uniforms.uPlane.value = d;
       capMat.uniforms.uOpen.value = P.europaCut;
-      const show = hw > 0.002;
-      capA.visible = capB.visible = show;
-      // Semidisc a l'angle a: el +X local apunta a (sin a, 0, cos a)
-      capA.rotation.y = CUT_CENTER - hw - Math.PI / 2;
-      capB.rotation.y = CUT_CENTER + hw - Math.PI / 2;
-
-      const a = CUT_CENTER + hw;
+      capMat.uniforms.uCenterW.value.copy(europa.position);
+      cap.visible = P.europaCut > 0.002;
+      cap.position.copy(CUT_N).multiplyScalar(d * W.EU_R);
+      cap.scale.setScalar(Math.sqrt(Math.max(1 - d * d, 1e-4)));
       LAYERS.forEach((L, i) => {
-        const rr = L.f * W.EU_R * Math.cos(L.phi);
-        anchors[i].set(Math.sin(a) * rr, L.f * W.EU_R * Math.sin(L.phi), Math.cos(a) * rr).add(europa.position);
+        anchors[i]
+          .copy(CUT_N)
+          .multiplyScalar(d * W.EU_R)
+          .addScaledVector(cutU1, Math.cos(L.phi) * L.f * W.EU_R)
+          .addScaledVector(cutV1, Math.sin(L.phi) * L.f * W.EU_R)
+          .add(europa.position);
       });
 
       camera.getWorldDirection(camDir);

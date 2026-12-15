@@ -313,6 +313,35 @@ export class AudioEngine {
     return t;
   }
 
+  // Dispersió d'un FRB, en temps real: cada freqüència de ràdio (800 → 400 MHz) arriba quan li toca
+  // (Δt ∝ ν⁻²) i es fa sonar com un to audible ×2 (1600 → 800 Hz). Com més avall, més tard.
+  dispersion({ duration = 6.5 } = {}) {
+    if (!this.ready) return;
+    const ctx = this.ctx;
+    const t = this.now + 0.02;
+    const N = 256;
+    const freq = new Float32Array(N);
+    const k = 1 / (0.4 * 0.4) - 1 / (0.8 * 0.8);
+    for (let i = 0; i < N; i++) {
+      const u = i / (N - 1); // fracció del temps total
+      const nu = 1 / Math.sqrt(1 / (0.8 * 0.8) + u * k); // GHz
+      freq[i] = nu * 2000;
+    }
+    const o = ctx.createOscillator();
+    o.type = 'triangle';
+    o.frequency.value = freq[0];
+    o.frequency.setValueCurveAtTime(freq, t, duration);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.16, t + 0.05);
+    g.gain.setValueAtTime(0.16, t + duration - 0.4);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+    o.connect(g).connect(this.master);
+    g.connect(this.reverb);
+    o.start(t);
+    o.stop(t + duration + 0.05);
+  }
+
   // Esclat ràpid de ràdio: un escombratge descendent (com la dispersió d'un FRB real:
   // les freqüències altes arriben abans que les baixes).
   ping({ pan = 0, intensity = 1 } = {}) {

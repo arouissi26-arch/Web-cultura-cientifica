@@ -57,6 +57,11 @@ uniform float uLensR;
 uniform float uShadowR;
 uniform float uLens;
 uniform vec3 uRingColor;
+uniform float uRingK;
+uniform vec2 uLens2Center;
+uniform float uLens2R;
+uniform float uShadow2R;
+uniform float uLens2;
 
 uniform vec2 uShockCenter;
 uniform float uShockRadius;
@@ -84,7 +89,7 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor)
   float shadow = 0.0;
   float ring = 0.0;
 
-  // Lent gravitacional
+  // Lent gravitacional (un o dos forats negres: el segon, per a la parella del capítol 2)
   if (uLens > 0.001) {
     vec2 d = (uv - uLensCenter) * asp;
     float r = max(length(d), 1e-4);
@@ -95,7 +100,14 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor)
     shadow = (1.0 - smoothstep(uShadowR * 0.97, uShadowR * 1.03, r)) * uLens;
     float w = max(uShadowR * 0.035, 0.0015);
     float x = (r - uShadowR * 1.04) / w;
-    ring = exp(-x * x) * uLens;
+    ring = exp(-x * x) * uLens * uRingK;
+  }
+  if (uLens2 > 0.001) {
+    vec2 d = (uv - uLens2Center) * asp;
+    float r = max(length(d), 1e-4);
+    vec2 n = d / r;
+    st -= n * (uLens2R * uLens2R / r) * uLens2 / asp;
+    shadow = max(shadow, (1.0 - smoothstep(uShadow2R * 0.97, uShadow2R * 1.03, r)) * uLens2);
   }
 
   // Ona de xoc
@@ -155,6 +167,11 @@ export class CinemaEffect extends Effect {
         ['uShadowR', new Uniform(0.08)],
         ['uLens', new Uniform(0)],
         ['uRingColor', new Uniform(new Vector3(1.0, 0.62, 0.3))],
+        ['uRingK', new Uniform(1)],
+        ['uLens2Center', new Uniform(new Vector2(0.5, 0.5))],
+        ['uLens2R', new Uniform(0.05)],
+        ['uShadow2R', new Uniform(0.04)],
+        ['uLens2', new Uniform(0)],
         ['uShockCenter', new Uniform(new Vector2(0.5, 0.5))],
         ['uShockRadius', new Uniform(0)],
         ['uShockAmp', new Uniform(0)],

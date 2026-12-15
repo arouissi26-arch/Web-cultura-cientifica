@@ -15,10 +15,10 @@ import { createOceans } from './scenes/ch1-oceans.js';
 import { createWaves } from './scenes/ch2-waves.js';
 import { createBlackHole } from './scenes/ch3-blackhole.js';
 import { createMysteries } from './scenes/ch4-mysteries.js';
-import { createCarriers } from './scenes/carriers.js';
 import { createPhotos } from './ui/photos.js';
 import { createPresenter } from './ui/presenter.js';
-import { buildOverlay, splitAll, buildHud } from './ui/overlay.js';
+import { buildOverlay, splitAll, buildHud, createKindTag } from './ui/overlay.js';
+import { createMoments } from './ui/moments.js';
 import { createPreloader } from './ui/preloader.js';
 import { initCursor } from './ui/cursor.js';
 
@@ -99,9 +99,11 @@ async function boot() {
     ch4: createMysteries(engine, { audio, fx, reducedMotion }),
   };
   for (const s of Object.values(scenes)) engine.scene.add(s.group);
-  // Naus i maquinari que porten el text, i fotos reals
-  const carriers = createCarriers(engine, BEATS);
+  // Fotos reals i moments en temps real (barrids, zoom del Webb, EHT, FRB, Pale Blue Dot)
   const photos = createPhotos(BEATS);
+  const moments = createMoments({ BEATS, audio, bh: scenes.ch3.mstate, gwPlot: scenes.ch2.plot, reducedMotion });
+  moments.extra.fusio = () => scenes.ch2.moment.seq;
+  const kindTag = createKindTag();
   pre.setProgress(0.45);
 
   // Compila tots els shaders ara, i no a mig espectacle
@@ -120,7 +122,7 @@ async function boot() {
     audio,
     reducedMotion,
     moments: [{ beat: 'fusio', ctrl: scenes.ch2.moment }],
-    hooks: [carriers.schedule, photos.schedule],
+    hooks: [photos.schedule],
   });
   const hud = buildHud((c) => director.chapter(c));
 
@@ -139,6 +141,8 @@ async function boot() {
   const v = new THREE.Vector3();
   const euC = new THREE.Vector3();
   const callouts = items.get('europa-tall').parts.callouts;
+  const anchors = { europa: null, bh: null };
+  let introOn = true;
   const compareCols = items.get('sgra').parts.cols;
   const cin = engine.cinema;
   let frame = 0;
@@ -148,7 +152,6 @@ async function boot() {
     const st = director.tick();
     engine.updateCamera(time, dt);
     const cam = engine.camera;
-    carriers.update(time, dt, cam);
 
     sky.update(time, P, cam);
     stars.update(time, P, engine.ratio);
@@ -158,20 +161,39 @@ async function boot() {
       if (vis) s.update(time, dt, P, cam);
     }
 
-    if (scenes.ch3.group.visible) scenes.ch3.captureSky(engine.renderer, engine.scene, cam, [carriers.root], stars);
+    if (scenes.ch3.group.visible) scenes.ch3.captureSky(engine.renderer, engine.scene, cam, [], stars);
 
     // Postprocessat
     const warp = Math.min(Math.max(engine.speed / 170 - 0.12, 0), 1) * (reducedMotion ? 0.25 : 1);
     cin.u('uWarp').value = warp;
     cin.u('uChroma').value = P.chroma + FX.chroma + warp * 0.9;
+    // Lent gravitacional: el forat negre del capítol 3, o la parella del capítol 2 (sense anell)
     const lens = scenes.ch3.lens;
-    cin.u('uLens').value = scenes.ch3.group.visible ? lens.on : 0;
-    cin.u('uLensCenter').value.set(lens.cx, lens.cy);
-    cin.u('uShadowR').value = lens.rS;
-    cin.u('uLensR').value = lens.rS * 1.34;
+    const l2 = scenes.ch2.lens;
+    if (scenes.ch3.group.visible && lens.on > 0) {
+      cin.u('uLens').value = lens.on;
+      cin.u('uLensCenter').value.set(lens.cx, lens.cy);
+      cin.u('uShadowR').value = lens.rS;
+      cin.u('uLensR').value = lens.rS * 1.34;
+      cin.u('uRingK').value = 1;
+      cin.u('uLens2').value = 0;
+    } else if (scenes.ch2.group.visible && l2.on > 0) {
+      cin.u('uLens').value = l2.on;
+      cin.u('uLensCenter').value.set(l2.a.cx, l2.a.cy);
+      cin.u('uShadowR').value = l2.a.rS;
+      cin.u('uLensR').value = l2.a.rS * 1.5;
+      cin.u('uRingK').value = 0;
+      cin.u('uLens2').value = l2.b.on;
+      cin.u('uLens2Center').value.set(l2.b.cx, l2.b.cy);
+      cin.u('uShadow2R').value = l2.b.rS;
+      cin.u('uLens2R').value = l2.b.rS * 1.5;
+    } else {
+      cin.u('uLens').value = 0;
+      cin.u('uLens2').value = 0;
+    }
     cin.u('uHaze').value = P.haze;
     cin.u('uHazeColor').value.lerpVectors(hazeA, hazeB, P.hazeHue);
-    cin.u('uFade').value = 1 - (1 - P.fade) * (1 - P.cardDip);
+    cin.u('uFade').value = 1 - (1 - P.fade) * (1 - P.cardDip) * (1 - P.dim);
     cin.u('uShockRadius').value = FX.shockR;
     cin.u('uShockAmp').value = FX.shockAmp;
     cin.u('uSqueeze').value = FX.squeeze;
@@ -192,7 +214,6 @@ async function boot() {
     if (hex !== lastAccent) {
       root.style.setProperty('--accent', hex);
       lastAccent = hex;
-      carriers.setLight(accent);
     }
 
     chirpCanvas.style.opacity = P.chirp.toFixed(3);
@@ -220,16 +241,39 @@ async function boot() {
       });
     }
 
-    if (frame++ % 3 === 0) {
-      hud.update(director.currentChapter, director.chapterProgress());
-      const idx = director.index;
-      if (idx !== lastCount) {
-        lastCount = idx;
-        photos.onBeat();
-        presenter.update(idx);
-        countEl.innerHTML = `<b>${String(idx + 1).padStart(2, '0')}</b> / ${total}`;
-      }
+    // Imatges reals alineades amb l'objecte 3D (Europa, forat negre)
+    if (scenes.ch1.group.visible) {
+      euC.set(0, 0, 0).project(cam);
+      v.set(0, 1, 0).applyQuaternion(cam.quaternion).multiplyScalar(6).project(cam);
+      anchors.europa = {
+        x: ((euC.x + 1) / 2) * window.innerWidth,
+        y: ((1 - euC.y) / 2) * window.innerHeight,
+        r: (Math.abs(v.y - euC.y) / 2) * window.innerHeight,
+      };
     }
+    anchors.bh = scenes.ch3.screen.on ? scenes.ch3.screen : null;
+    moments.frame(anchors);
+
+    const idx = director.index;
+    if (idx !== lastCount) {
+      lastCount = idx;
+      photos.onBeat();
+      presenter.update(idx);
+      moments.update(idx, director.fast);
+      countEl.innerHTML = `<b>${String(idx + 1).padStart(2, '0')}</b> / ${total}`;
+    }
+    // Etiqueta del tipus d'imatge: la del beat que ja mostra el seu text
+    {
+      const bs = director.beats;
+      let k = st.segment;
+      if (k > 0 && st.time < bs[k].textAt) k = st.index;
+      const b = bs[k].beat;
+      const seq = b.imgSeq ? b.imgSeq[Math.min(moments.seqFor(b.id), b.imgSeq.length - 1)] : b.img;
+      if (introOn) kindTag.hide();
+      else if (seq && seq.t !== '') kindTag.set(seq.k, seq.t);
+      else kindTag.hide();
+    }
+    if (frame++ % 3 === 0) hud.update(director.currentChapter, director.chapterProgress());
     engine.render(dt);
   }
   gsap.ticker.add(onFrame);
@@ -241,8 +285,6 @@ async function boot() {
   gsap.set(title.split.chars, { autoAlpha: 0 });
   gsap.set(title.small, { autoAlpha: 0 });
   P.cardDip = 1;
-  const titleDecal = carriers.byBeat.get('titol')?.decal;
-  if (titleDecal) titleDecal.state.reveal = 0;
 
   // ── Botons ───────────────────────────────────────────────
   const btnSound = document.getElementById('btn-sound');
@@ -276,46 +318,26 @@ async function boot() {
   });
   initCursor({ reducedMotion });
 
-  // ── Inici ────────────────────────────────────────────────
-  await pre.waitForStart();
-  // Pantalla completa dins del mateix gest de l'usuari (si el navegador ho permet)
-  if (!document.fullscreenElement && !query.has('nofs')) {
-    document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => {});
-  }
-  await audio.init();
-  audio.setScene('title', 6);
-  await pre.countdown(audio);
-
-  // Títol: les lletres es descodifiquen i el tracking es tanca
-  if (query.has('debug')) window.__ULTIMA = { director, P, engine, audio, carriers, intro: true };
-  const intro = gsap.timeline();
-  intro.call(() => audio.impact({ intensity: 1.1 }));
-  intro.to(P, { cardDip: 0, duration: 2.0, ease: 'expo.inOut' }, 0);
-  // Llançament: el coet entra amb el motor encès, la càmera tremola, apagada del motor i es grava el títol
-  const launch = carriers.byBeat.get('titol')?.run;
-  if (launch) {
-    launch.state.show = 0;
-    launch.state.burn = 1;
-    launch.state.zoom = 0.22;
-    intro.to(launch.state, { show: 1, duration: 2.6, ease: 'power3.out' }, 0);
-    // Pla general del coet sencer amb la flama → la càmera s'hi acosta fins a la cofia
-    intro.to(launch.state, { zoom: 1, duration: 3.4, ease: 'power2.inOut' }, 0.6);
-    intro.to(launch.state, { burn: 0, duration: 0.5, ease: 'power2.in' }, 3.2);
-    if (!reducedMotion) intro.fromTo(engine.rig, { shake: 0.55 }, { shake: 0, duration: 3.4, ease: 'power2.in' }, 0);
-  }
-  if (titleDecal) intro.fromTo(titleDecal.state, { reveal: 0 }, { reveal: 1, duration: 2.4, ease: 'power1.inOut' }, launch ? 3.4 : 0.5);
-  intro.fromTo(title.big, { letterSpacing: '0.7em' }, { letterSpacing: '0.06em', duration: 3.2, ease: 'expo.out' }, 0);
-  intro.to(title.split.chars, { autoAlpha: 1, duration: 0.08, stagger: { each: 0.07, from: 'random' }, ease: 'none' }, 0.1);
-  intro.fromTo(title.small, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 1.2, ease: 'power3.out' }, 1.6);
-  intro.to(title.small, { duration: 1.4, scrambleText: { text: title.small.textContent, chars: 'lowerCase', speed: 0.6 } }, 1.6);
-  await intro;
-
-  director.enable();
-
-  // ── Teclat, clic i comandament de presentació ────────────
+  // ── Teclat, clic i comandament de presentació (actius des del principi) ──
+  let introTl = null;
+  let presentMode = query.has('presentacio');
   function handleKey(e) {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key;
+    if (k === 'p' || k === 'P') {
+      presenter.open(director.index);
+      return;
+    }
+    if (k === 'f' || k === 'F') return toggleFs();
+    if (k === 'm' || k === 'M') return toggleSound();
+    // Durant la introducció: qualsevol tecla la salta (excepte en mode presentació)
+    if (introOn) {
+      if (introTl && !presentMode && !['Shift', 'Tab'].includes(k)) {
+        e.preventDefault();
+        introTl.progress(1);
+      }
+      return;
+    }
     if (k === 'ArrowRight' || k === ' ' || k === 'PageDown' || k === 'ArrowDown' || k === 'Enter') {
       e.preventDefault();
       director.next();
@@ -330,23 +352,44 @@ async function boot() {
     } else if (k === 'End') {
       e.preventDefault();
       director.goTo(director.beats.length - 1, 'jump');
-    } else if (k === 'f' || k === 'F') {
-      toggleFs();
-    } else if (k === 'm' || k === 'M') {
-      toggleSound();
     } else if (k === 'r' || k === 'R') {
       photos.toggleZoom(director.beats[director.index].id);
-    } else if (k === 'p' || k === 'P') {
-      presenter.open(director.index);
     } else if (k === 'Escape') {
       photos.onBeat();
     }
   }
+
+  // ── Inici ────────────────────────────────────────────────
+  await pre.waitForStart({
+    onPresenter: () => {
+      presentMode = true;
+      presenter.open(0);
+    },
+  });
   window.addEventListener('keydown', handleKey);
-  canvas.addEventListener('click', () => director.next());
+  canvas.addEventListener('click', () => !introOn && director.next());
+  // Pantalla completa dins del mateix gest de l'usuari (si el navegador ho permet)
+  if (!document.fullscreenElement && !query.has('nofs')) {
+    document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => {});
+  }
+  await audio.init();
+  audio.setScene('title', 6);
+  if (query.has('debug')) window.__ULTIMA = { director, P, engine, audio, moments, intro: true };
+  await pre.countdown(audio);
+
+  // Títol: les lletres es descodifiquen i el tracking es tanca
+  introTl = gsap.timeline();
+  introTl.call(() => audio.impact({ intensity: 1.1 }));
+  introTl.to(P, { cardDip: 0, duration: 2.0, ease: 'expo.inOut' }, 0);
+  introTl.fromTo(title.big, { letterSpacing: '0.7em' }, { letterSpacing: '0.06em', duration: 3.2, ease: 'expo.out' }, 0);
+  introTl.to(title.split.chars, { autoAlpha: 1, duration: 0.08, stagger: { each: 0.07, from: 'random' }, ease: 'none' }, 0.1);
+  introTl.fromTo(title.small, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 1.2, ease: 'power3.out' }, 1.6);
+  await introTl;
+  introOn = false;
+  director.enable();
 
   // Per a proves: window.__ULTIMA = { director, P }
-  if (query.has('debug')) window.__ULTIMA = { director, P, engine, audio, carriers, scenes };
+  if (query.has('debug')) window.__ULTIMA = { director, P, engine, audio, scenes, moments };
 }
 
 boot().catch((err) => {

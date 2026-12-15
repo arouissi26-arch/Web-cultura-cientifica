@@ -84,55 +84,55 @@ button { font: inherit; color: inherit; }
 .t-kicker {
   display: block;
   font-family: var(--f-sans);
-  font-weight: 500;
+  font-weight: 600;
   font-stretch: 100%;
-  font-size: clamp(0.95rem, 1.35vw, 1.7rem);
-  letter-spacing: 0.02em;
+  font-size: clamp(1.05rem, 1.32vw, 1.7rem);
+  letter-spacing: 0.03em;
   color: var(--accent);
-  margin: 0 0 0.9em;
+  margin: 0 0 0.7em;
 }
 
 .t-line {
   font-family: var(--f-serif);
   font-optical-sizing: auto;
-  font-weight: 430;
-  font-size: clamp(2.2rem, 4.5vw, 6.4rem);
-  line-height: 1.02;
-  letter-spacing: -0.012em;
+  font-weight: 460;
+  font-size: clamp(2.2rem, 3.6vw, 5.2rem);
+  line-height: 1.04;
+  letter-spacing: -0.01em;
   margin: 0;
-  max-width: 17ch;
+  max-width: 19ch;
   text-wrap: pretty;
-  text-shadow: 0 0 40px rgba(0, 0, 0, 0.55), 0 0 2px rgba(0, 0, 0, 0.4);
+  color: #fff;
 }
 
-.t-small {
+.t-src {
   font-family: var(--f-sans);
-  font-weight: 400;
-  font-stretch: 100%;
-  font-size: clamp(1rem, 1.55vw, 2rem);
-  line-height: 1.38;
-  color: rgba(234, 241, 245, 0.82);
-  max-width: 44ch;
+  font-size: clamp(0.9rem, 1.1vw, 1.4rem);
+  color: #b9c4cc;
   margin: 1.1em 0 0;
-  text-shadow: 0 0 24px rgba(0, 0, 0, 0.7);
-}
-
-.t-note {
-  font-family: var(--f-sans);
-  font-size: clamp(0.75rem, 0.9vw, 1.1rem);
-  color: var(--dust);
-  margin: 1.4em 0 0;
+  letter-spacing: 0.01em;
 }
 
 /* La màscara evita que els descendents es tallin */
 .split-mask { padding-bottom: 0.08em; margin-bottom: -0.08em; }
 
+/* Bloc de text amb vel fosc darrere: contrast alt sobre qualsevol fons */
 .block {
   position: absolute;
-  max-width: 64vw;
+  max-width: min(46vw, 62rem);
+  padding: 1.6rem 2rem 1.5rem;
+  isolation: isolate;
 }
-.pos-bl { left: var(--pad); bottom: 15%; }
-.pos-tl { left: var(--pad); top: 14%; }
+.block::before {
+  content: '';
+  position: absolute;
+  inset: -2.5rem -4rem;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.82), rgba(0, 0, 0, 0.62) 60%, transparent);
+  pointer-events: none;
+}
+.pos-bl { left: calc(var(--pad) - 2rem); bottom: 11%; }
+.pos-tl { left: calc(var(--pad) - 2rem); top: 10%; }
 .pos-br { right: var(--pad); bottom: 15%; text-align: right; }
 .pos-c {
   left: 50%;
@@ -253,41 +253,6 @@ button { font: inherit; color: inherit; }
   margin-left: 0.35em;
 }
 
-/* ── Xifres ────────────────────────────────────────────────── */
-.facts {
-  position: absolute;
-  right: var(--pad);
-  top: 50%;
-  transform: translateY(-50%);
-  display: grid;
-  gap: 2.2vh;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.fact {
-  display: grid;
-  grid-template-columns: 22vw 1fr;
-  align-items: baseline;
-  gap: 1.6vw;
-}
-.fact__value {
-  font-stretch: 62%;
-  font-weight: 250;
-  font-size: clamp(3rem, 7.4vw, 10rem);
-  line-height: 0.9;
-  text-align: right;
-  color: var(--accent);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.fact__label {
-  font-size: clamp(0.95rem, 1.4vw, 1.8rem);
-  color: rgba(234, 241, 245, 0.85);
-  max-width: 16ch;
-  line-height: 1.25;
-}
-
 /* ── Comparació M87* / Sgr A* ──────────────────────────────── */
 .compare__col {
   position: absolute;
@@ -318,7 +283,6 @@ button { font: inherit; color: inherit; }
   line-height: 1.4;
 }
 .compare .block { top: 13%; left: var(--pad); }
-.compare .t-small { max-width: 34ch; }
 
 /* ── Outro ─────────────────────────────────────────────────── */
 .outro {
@@ -452,11 +416,10 @@ button { font: inherit; color: inherit; }
 /* ── Xirp de LIGO ──────────────────────────────────────────── */
 #chirp {
   position: fixed;
-  left: var(--pad);
-  right: var(--pad);
-  width: calc(100vw - 2 * var(--pad));
-  bottom: 11vh;
-  height: 18vh;
+  right: 3vw;
+  width: 48vw;
+  bottom: 9vh;
+  height: 38vh;
   z-index: 9;
   pointer-events: none;
   opacity: 0;
@@ -763,18 +726,6 @@ body.is-idle #cursor { opacity: 0; }
   .card__body { width: 70vw; }
 }
 
-/* ── Text diegètic: el text va sobre la nau 3D; l'HTML queda per als lectors de pantalla ── */
-.beat--diegetic .block,
-.beat--diegetic .title-wrap,
-.beat--diegetic .outro {
-  position: absolute !important;
-  width: 1px !important;
-  height: 1px !important;
-  overflow: hidden !important;
-  clip-path: inset(50%) !important;
-  white-space: nowrap;
-}
-
 /* ── Fotos reals ───────────────────────────────────────────── */
 #photos {
   position: fixed;
@@ -882,4 +833,364 @@ body.photo-zoom::before { opacity: 1; }
 
 @media (max-aspect-ratio: 4/3) {
   .photos { width: 38vw; top: 12vh; }
+}
+
+/* ══ Segells de certesa (forma + color + paraula) ══════════════ */
+:root {
+  --c-fet: #4fdc8b;
+  --c-hip: #ffc23d;
+  --c-esp: #b8a6ff;
+  --c-fals: #ff5468;
+}
+.seal {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42em;
+  flex: none;
+  padding: 0.22em 0.62em 0.22em 0.45em;
+  border-radius: 0.3em;
+  font-family: var(--f-sans);
+  font-stretch: 112%;
+  font-weight: 700;
+  font-size: 0.7em;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  line-height: 1.1;
+  white-space: nowrap;
+  color: var(--c);
+  background: color-mix(in srgb, var(--c) 16%, rgba(0, 0, 0, 0.75));
+  border: 1.5px solid var(--c);
+}
+.seal svg { width: 1.15em; height: 1.15em; flex: none; }
+.seal b { font-weight: 700; }
+.seal--fet { --c: var(--c-fet); }
+.seal--hip { --c: var(--c-hip); border-style: solid; }
+.seal--esp { --c: var(--c-esp); border-style: dashed; }
+.seal--fals { --c: var(--c-fals); background: var(--c-fals); color: #14060a; }
+.seal--none { display: none; }
+
+.claims {
+  list-style: none;
+  margin: 1.1em 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75em;
+  font-size: clamp(1.375rem, 1.65vw, 2.2rem);
+  max-width: 36ch;
+}
+.claim {
+  line-height: 1.32;
+  color: #f2f6f8;
+}
+.claim .seal { margin-right: 0.6em; position: relative; top: -0.14em; }
+.claim--none { color: #d5dde2; font-style: italic; font-family: var(--f-serif); }
+.claim__t { text-wrap: pretty; }
+
+/* ══ Etiqueta del tipus d'imatge (rectangle monocrom, mai es confon amb un segell) ══ */
+.kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.3em 0.7em 0.3em 0.55em;
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  background: rgba(0, 0, 0, 0.7);
+  color: #fff;
+  font-family: var(--f-sans);
+  font-stretch: 112%;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 0.82em;
+  white-space: nowrap;
+}
+.kind svg { width: 1.2em; height: 1.2em; flex: none; }
+.kind--real { background: #fff; color: #000; }
+.kind--fant { border-style: dotted; }
+.kind__t {
+  display: inline-block;
+  margin-left: 0.8em;
+  color: #e7edf1;
+  font-size: 0.95em;
+  text-shadow: 0 0 8px #000, 0 1px 2px #000;
+}
+#kindtag {
+  position: fixed;
+  left: var(--pad);
+  top: clamp(52px, 8.5vh, 96px);
+  z-index: 25;
+  max-width: 80vw;
+  font-size: clamp(0.95rem, 1.12vw, 1.45rem);
+  line-height: 1.6;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+}
+body.photo-zoom #kindtag { opacity: 0 !important; }
+
+/* ══ Llegenda ════════════════════════════════════════════════ */
+.legend {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  grid-template-rows: auto auto;
+  align-content: center;
+  gap: 5vh 4vw;
+  padding: 0 var(--pad);
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.86), rgba(0, 0, 0, 0.6));
+}
+.legend__title {
+  grid-column: 1 / 3;
+  font-family: var(--f-serif);
+  font-weight: 460;
+  font-size: clamp(2rem, 3.4vw, 4.6rem);
+  margin: 0;
+}
+.legend__col {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 2.2vh 1.2em;
+  align-content: start;
+  align-items: center;
+  font-size: clamp(1.05rem, 1.35vw, 1.8rem);
+  color: #e9eff2;
+  line-height: 1.3;
+}
+.legend__col li { display: contents; }
+.legend__col .seal { font-size: 0.95em; justify-self: start; }
+.legend__col .kind { font-size: 0.78em; justify-self: start; }
+.legend__col li.legend__head > * { grid-column: 1 / 3; }
+.legend__col li.legend__head {
+  display: block;
+  grid-column: 1 / 3;
+  font-weight: 600;
+  color: var(--accent);
+  font-size: clamp(1rem, 1.2vw, 1.6rem);
+  letter-spacing: 0.04em;
+}
+
+/* ══ Fet o mite? ═════════════════════════════════════════════ */
+.myth {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(78vw, 72rem);
+  text-align: center;
+  padding: 3rem 3.5rem;
+  isolation: isolate;
+}
+.myth::before {
+  content: '';
+  position: absolute;
+  inset: -3rem -6rem;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.7) 65%, transparent);
+}
+.myth__kicker {
+  display: table;
+  margin: 0 auto 1em;
+  padding: 0.25em 0.9em;
+  border: 1.5px solid var(--accent);
+  color: var(--accent);
+  font-stretch: 125%;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-size: clamp(1rem, 1.3vw, 1.7rem);
+}
+.myth__quote {
+  --strike: 0%;
+  position: relative;
+  display: inline;
+  margin: 0;
+  background: linear-gradient(var(--c-fals), var(--c-fals)) 0 60% / var(--strike) 0.09em no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  font-family: var(--f-serif);
+  font-style: italic;
+  font-weight: 440;
+  font-size: clamp(2rem, 3.3vw, 4.6rem);
+  line-height: 1.18;
+  color: #fff;
+}
+.claims--myth { margin: 1.6em auto 0; max-width: 40ch; text-align: left; }
+.myth .t-src { text-align: center; }
+
+/* ══ Barrid recreació ↔ imatge real ══════════════════════════ */
+#wipes { position: fixed; inset: 0; z-index: 9; pointer-events: none; }
+.wipe {
+  --x: 100%;
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  opacity: 0;
+}
+.wipe__real {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  clip-path: inset(0 0 0 var(--x));
+}
+.wipe__real img {
+  position: absolute;
+  object-fit: contain;
+  left: 50%;
+  top: 50%;
+  width: 100%;
+  height: 100%;
+  transform: translate(-50%, -50%);
+}
+.wipe__line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--x);
+  width: 2px;
+  margin-left: -1px;
+  background: #fff;
+  box-shadow: 0 0 16px rgba(255, 255, 255, 0.7);
+}
+.wipe__lab {
+  position: absolute;
+  top: 18vh;
+  font-size: clamp(0.85rem, 1.05vw, 1.35rem);
+  white-space: nowrap;
+}
+.wipe__lab--a { right: calc(100% - var(--x) + 1.2vw); }
+.wipe__lab--b { left: calc(var(--x) + 1.2vw); }
+.wipe__cred {
+  position: absolute;
+  right: var(--pad);
+  bottom: 4vh;
+  font-size: clamp(0.72rem, 0.85vw, 1.05rem);
+  color: #c9d2d8;
+  text-shadow: 0 0 8px #000;
+}
+
+/* ══ Fotos: etiqueta segons el tipus ═════════════════════════ */
+.photo__badge.kind { border-color: #fff; letter-spacing: 0.12em; }
+.photo figcaption { font-size: clamp(0.85rem, 1vw, 1.25rem); }
+
+/* Comparació M87* / Sgr A* */
+.compare .block { top: 9%; }
+.compare .claims { max-width: 40ch; }
+
+/* Crèdits finals: la pàgina de fonts queda fixa al final */
+.roll__inner { top: 0; }
+
+/* ══ Moments en temps real ═══════════════════════════════════ */
+.moment { position: absolute; inset: 0; visibility: hidden; opacity: 0; }
+.wipe__real img { transform-origin: 50% 50%; }
+.moment--wipe-lrd .wipe__real img { object-fit: cover; will-change: transform, opacity; }
+.wipe__mark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  visibility: hidden;
+  opacity: 0;
+}
+.wipe__ring {
+  position: absolute;
+  width: 11vh;
+  height: 11vh;
+  margin: -5.5vh 0 0 -5.5vh;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.6), 0 0 20px rgba(255, 255, 255, 0.4);
+}
+.wipe__marklab {
+  position: absolute;
+  left: 7vh;
+  top: -1.2em;
+  white-space: nowrap;
+  font-weight: 700;
+  font-size: clamp(1.1rem, 1.5vw, 2rem);
+  text-shadow: 0 0 10px #000, 0 1px 3px #000;
+}
+.pale {
+  position: absolute;
+  margin: 0;
+  right: 7vw;
+  top: 50%;
+  height: 80vh;
+  aspect-ratio: 1;
+  translate: 0 -50%;
+  visibility: hidden;
+  opacity: 0;
+}
+.pale img { width: 100%; height: 100%; display: block; }
+.pale__ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 7vh;
+  height: 7vh;
+  margin: -3.5vh 0 0 -3.5vh;
+  border: 2.5px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.5);
+}
+.pale__lab {
+  position: absolute;
+  left: calc(50% + 4.6vh);
+  top: calc(50% - 0.7em);
+  font-weight: 700;
+  font-size: clamp(1.2rem, 1.7vw, 2.2rem);
+  text-shadow: 0 0 10px #000, 0 1px 3px #000;
+}
+.pale figcaption {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 1vh);
+  font-size: clamp(0.8rem, 0.95vw, 1.2rem);
+  white-space: nowrap;
+}
+.pale__cred { margin-left: 1em; color: #c9d2d8; }
+.m87real {
+  position: absolute;
+  -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent 98%);
+  mask-image: radial-gradient(closest-side, #000 55%, transparent 98%);
+  visibility: hidden;
+  opacity: 0;
+  mix-blend-mode: screen;
+}
+.frbplot {
+  position: absolute;
+  margin: 0;
+  right: 5vw;
+  top: 12vh;
+  width: min(46vw, 900px);
+  height: 52vh;
+  visibility: hidden;
+  opacity: 0;
+}
+.frbplot canvas { width: 100%; height: 100%; display: block; border: 1px solid rgba(255, 255, 255, 0.25); }
+.frbplot figcaption { margin-top: 0.8vh; font-size: clamp(0.8rem, 0.95vw, 1.2rem); }
+
+/* Mite amb foto al costat: el bloc va a l'esquerra */
+.beat--myth.has-media .myth { left: calc(var(--pad) - 2rem); transform: translateY(-50%); width: min(52vw, 56rem); text-align: left; }
+.beat--myth.has-media .myth__kicker { margin-left: 0; }
+.beat--myth.has-media .myth .t-src { text-align: left; }
+.beat--myth.has-media .claims--myth { margin-left: 0; }
+
+.moment.is-after .wipe__mark,
+.moment.is-after .wipe__lab { opacity: 0; }
+
+/* Esquema de l'interferòmetre (LIGO) */
+#ifo {
+  position: fixed;
+  right: 2vw;
+  top: 50%;
+  width: 56vw;
+  height: 31.5vw;
+  translate: 0 -46%;
+  z-index: 9;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.55), transparent);
 }

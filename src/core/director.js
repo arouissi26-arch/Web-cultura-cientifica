@@ -83,7 +83,8 @@ export function createDirector({ engine, P, items, audio, moments, onBeatChange,
         tl.to(rig, { ...v, duration: dur * 0.55, ease: 'power3.in' }, start);
         tl.to(rig, { ...camVals(s.cam), duration: dur * 0.45, ease: 'power3.out' }, start + dur * 0.55);
       } else if (s.jump) {
-        tl.to(rig, { ...camVals(s.cam), duration: dur * 0.3, ease: 'none' }, start);
+        // Tall sec mentre la pantalla és negra
+        tl.to(rig, { ...camVals(s.cam), duration: 0.02, ease: 'none' }, start + dur * 0.37);
       } else {
         const path = s.path === 'line' ? null : makePath(camVals(STORY[BEATS[i - 1].id].cam), camVals(s.cam));
         if (path) {
@@ -95,9 +96,15 @@ export function createDirector({ engine, P, items, audio, moments, onBeatChange,
       }
 
       // Paràmetres d'escena
-      if (s.params) tl.to(P, { ...s.params, duration: dur, ease: s.card ? 'power2.inOut' : ease }, start);
+      if (s.params) {
+        if (s.jump) tl.to(P, { ...s.params, duration: 0.02, ease: 'none' }, start + dur * 0.37);
+        else tl.to(P, { ...s.params, duration: dur, ease: s.card ? 'power2.inOut' : ease }, start);
+      }
       if (s.after) tl.to(P, { ...s.after, duration: 0.05, ease: 'none' }, end - 0.05);
-      if (s.fadeIn) tl.fromTo(P, { fade: 1 }, { fade: 0, duration: dur * 0.5, ease: 'power2.inOut', immediateRender: false }, start + dur * 0.4);
+      if (s.fadeIn) {
+        tl.to(P, { fade: 1, duration: dur * 0.34, ease: 'power2.in' }, start);
+        tl.fromTo(P, { fade: 1 }, { fade: 0, duration: dur * 0.5, ease: 'power2.inOut', immediateRender: false }, start + dur * 0.4);
+      }
 
       // Boira de Tità → violeta → s'esvaeix
       if (s.hazeOut) {
@@ -116,10 +123,11 @@ export function createDirector({ engine, P, items, audio, moments, onBeatChange,
       // Text
       if (b.layout === 'roll') {
         tl.fromTo(item.el, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6 }, start);
+        // Puja des de sota i s'atura amb l'última pàgina (fonts) a la pantalla
         tl.fromTo(
           item.parts.inner,
-          { y: 0 },
-          { y: () => -(item.parts.inner.offsetHeight + item.parts.roll.offsetHeight), duration: dur, ease: 'none' },
+          { y: () => item.parts.roll.offsetHeight },
+          { y: () => Math.min(0, item.parts.roll.offsetHeight * 0.92 - item.parts.inner.offsetHeight), duration: dur, ease: 'none' },
           start,
         );
       } else if (b.layout !== 'void') {
@@ -141,7 +149,13 @@ export function createDirector({ engine, P, items, audio, moments, onBeatChange,
       for (const h of hooks) h(tl, { i, b, s, start, end, dur, textAt });
     }
 
-    beats.push({ id: b.id, i, start, time: end, chapter: b.chapter, story: s, audio: lastAudio });
+    let textAt = start;
+    if (i > 0) {
+      if (s.card) textAt = start + dur * 0.5;
+      else if (s.jump) textAt = start + dur * 0.62;
+      else textAt = Math.max(start + dur * 0.25, end - 1.7);
+    }
+    beats.push({ id: b.id, i, start, time: end, textAt, chapter: b.chapter, story: s, audio: lastAudio, beat: b });
     t = end;
   });
   tl.set({}, {}, t + 0.001);
@@ -343,7 +357,7 @@ export function createDirector({ engine, P, items, audio, moments, onBeatChange,
         } else if (i === m.idx && st === 'idle') {
           if (fast || i < old) m.ctrl.finish();
           else m.ctrl.play();
-        } else if (i > m.idx && st === 'idle') {
+        } else if (i > m.idx && st !== 'done') {
           m.ctrl.finish();
         }
       }
@@ -389,6 +403,9 @@ export function createDirector({ engine, P, items, audio, moments, onBeatChange,
     },
     get count() {
       return beats.length;
+    },
+    get fast() {
+      return fast;
     },
     get currentChapter() {
       return beats[curIdx].chapter;
