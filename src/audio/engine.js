@@ -46,6 +46,12 @@ export class AudioEngine {
     this.master = ctx.createGain();
     this.master.gain.value = 0.9;
     this.master.connect(this.limiter).connect(this.muteGain).connect(ctx.destination);
+    // Analitzador de sub-greus: el temblor de la càmera hi va sincronitzat
+    this.analyser = ctx.createAnalyser();
+    this.analyser.fftSize = 1024;
+    this.analyser.smoothingTimeConstant = 0.6;
+    this.limiter.connect(this.analyser);
+    this._bins = new Uint8Array(this.analyser.frequencyBinCount);
 
     // Reverb d'espai: resposta d'impuls generada (soroll estèreo amb decaïment)
     this.reverb = ctx.createConvolver();
@@ -60,6 +66,10 @@ export class AudioEngine {
     this._buildDrone();
     this.ready = true;
     return ctx.resume();
+  }
+
+  get playing() {
+    return !!this._sample;
   }
 
   get now() {
@@ -191,6 +201,161 @@ export class AudioEngine {
     this.glassGain.gain.setTargetAtTime(p.glass, t, k);
     this.pulseDepth.gain.setTargetAtTime(p.drone * p.pulse, t, k);
     this.reverbGain.gain.setTargetAtTime(silence ? 0 : 0.55, t, silence ? 0.08 : 1);
+  }
+
+  // Nivell de sub-greus (< 90 Hz), 0–1
+  bass() {
+    if (!this.ready || this.muted) return 0.5;
+    const a = this.analyser;
+    a.getByteFrequencyData(this._bins);
+    const hz = this.ctx.sampleRate / a.fftSize;
+    const n = Math.max(1, Math.floor(90 / hz));
+    let s = 0;
+    for (let i = 1; i <= n; i++) s += this._bins[i];
+    return Math.min(1, s / n / 200);
+  }
+
+  // Remor de caiguda: un sub-greu que puja de to i de volum durant `dur` segons
+  rumble({ dur = 8, f0 = 26, f1 = 48, level = 0.32 } = {}) {
+    if (!this.ready) return;
+    this.cutRumble(0.05);
+    const ctx = this.ctx;
+    const t = this.now;
+    const bus = ctx.createGain();
+    bus.gain.setValueAtTime(0.0001, t);
+    bus.gain.exponentialRampToValueAtTime(level, t + dur);
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(90, t);
+    lp.frequency.exponentialRampToValueAtTime(420, t + dur);
+    bus.connect(this.master);
+    const nodes = [];
+    for (const [mul, type, g] of [[1, 'sine', 0.8], [1.5, 'triangle', 0.25], [2.01, 'sawtooth', 0.12]]) {
+      const o = ctx.createOscillator();
+      o.type = type;
+      o.frequency.setValueAtTime(f0 * mul, t);
+      o.frequency.exponentialRampToValueAtTime(f1 * mul, t + dur);
+      const og = ctx.createGain();
+      og.gain.value = g;
+      o.connect(og).connect(lp);
+      o.start(t);
+      nodes.push(o);
+    }
+    const n = ctx.createBufferSource();
+    n.buffer = this.noiseBuf;
+    n.loop = true;
+    const ng = ctx.createGain();
+    ng.gain.value = 0.5;
+    n.connect(ng).connect(lp);
+    n.start(t);
+    nodes.push(n);
+    lp.connect(bus);
+    this._rumble = { bus, nodes };
+  }
+  cutRumble(time = 0.02) {
+    const r = this._rumble;
+    if (!r || !this.ctx) return;
+    const t = this.now;
+    r.bus.gain.cancelScheduledValues(t);
+    r.bus.gain.setValueAtTime(r.bus.gain.value, t);
+    r.bus.gain.linearRampToValueAtTime(0, t + time);
+    r.nodes.forEach((o) => o.stop(t + time + 0.05));
+    this._rumble = null;
+  }
+
+  // Tall sec a silenci total (horitzó de successos): sense cua de reverberació
+  hardCut() {
+    if (!this.ready) return;
+    this.cutRumble(0.015);
+    this.stopSample(0.015);
+    this.setScene('silence');
+    const t = this.now;
+    this.reverbGain.gain.cancelScheduledValues(t);
+    this.reverbGain.gain.setValueAtTime(0, t);
+  }
+
+  // So real (sonificació de dades): es descodifica un cop i es reprodueix amb fosa
+  async loadSample(name, url) {
+    if (!this.ready) return null;
+    this._samples = this._samples || {};
+    if (this._samples[name]) return this._samples[name];
+    try {
+      const buf = await (await fetch(url)).arrayBuffer();
+      this._samples[name] = await this.ctx.decodeAudioData(buf);
+    } catch {
+      this._samples[name] = null;
+    }
+    return this._samples[name];
+  }
+  async playSample(name, url, { level = 0.5, fadeIn = 1.5, offset = 0 } = {}) {
+    const buf = await this.loadSample(name, url);
+    if (!buf) return;
+    this.stopSample(0.3);
+    const ctx = this.ctx;
+    const t = this.now;
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(level, t + fadeIn);
+    src.connect(g).connect(this.master);
+    const send = ctx.createGain();
+    send.gain.value = 0.25;
+    g.connect(send).connect(this.reverb);
+    src.start(t, offset);
+    this._sample = { src, g };
+    src.onended = () => {
+      if (this._sample && this._sample.src === src) this._sample = null;
+    };
+  }
+  stopSample(time = 1.2) {
+    const s = this._sample;
+    if (!s || !this.ctx) return;
+    const t = this.now;
+    s.g.gain.cancelScheduledValues(t);
+    s.g.gain.setValueAtTime(Math.max(s.g.gain.value, 0.0001), t);
+    s.g.gain.exponentialRampToValueAtTime(0.0001, t + time);
+    s.src.stop(t + time + 0.05);
+    this._sample = null;
+  }
+
+  // Resolució final: el mateix acord del títol (La), primer suspès (Re) i després resolt
+  resolve({ dur = 14 } = {}) {
+    if (!this.ready) return;
+    const ctx = this.ctx;
+    const t = this.now;
+    const bus = ctx.createGain();
+    bus.gain.setValueAtTime(0.0001, t);
+    bus.gain.exponentialRampToValueAtTime(0.15, t + 2.2);
+    bus.gain.setValueAtTime(0.15, t + 4);
+    bus.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 1800;
+    lp.connect(bus);
+    bus.connect(this.master);
+    bus.connect(this.reverb);
+    const voice = (f, start, stop, type = 'sine', g0 = 0.2) => {
+      const o = ctx.createOscillator();
+      o.type = type;
+      o.frequency.value = f;
+      o.detune.value = (Math.random() - 0.5) * 8;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t + start);
+      g.gain.exponentialRampToValueAtTime(g0, t + start + 0.8);
+      if (stop < dur) g.gain.exponentialRampToValueAtTime(0.0001, t + stop + 0.8);
+      o.connect(g).connect(lp);
+      o.start(t + start);
+      o.stop(t + Math.min(stop, dur) + 0.9);
+    };
+    // La – Mi – La (comú) · Re (suspensió) → Do# (resolució)
+    voice(110, 0, dur, 'sine', 0.24);
+    voice(164.81, 0, dur, 'triangle', 0.16);
+    voice(220, 0, dur, 'sine', 0.2);
+    voice(329.63, 0, dur, 'triangle', 0.12);
+    voice(293.66, 0, 2.6, 'sine', 0.13);
+    voice(277.18, 2.6, dur, 'sine', 0.15);
+    voice(440, 3.2, dur, 'sine', 0.05);
   }
 
   // ── Efectes puntuals ────────────────────────────────────
