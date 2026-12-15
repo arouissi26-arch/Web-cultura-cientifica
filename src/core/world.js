@@ -1,0 +1,23 @@
+import { Vector3 } from 'three';
+
+// Mapa del món: on és cada cosa al llarg del pla seqüència (unitats arbitràries, no a escala).
+export const W = {
+  EU: new Vector3(0, 0, 0),
+  EU_R: 6,
+  JUP: new Vector3(-170, 28, -360),
+  JUP_R: 84,
+
+  EN: new Vector3(120, 8, -560),
+  EN_R: 2.5,
+  SAT: new Vector3(-50, -50, -790),
+  SAT_R: 58,
+  TI: new Vector3(36, 30, -700),
+  TI_R: 9,
+
+  G: new Vector3(0, -12, -1650), // malla de l'espai-temps
+  B: new Vector3(0, 0, -2650),   // forat negre amb disc
+  R: new Vector3(0, 0, -3000),   // anells de M87* i Sgr A*
+  D: new Vector3(0, 0, -3900),   // camp profund
+};
+
+export const at = (base, x, y, z) => [base.x + x, base.y + y, base.z + z];

@@ -1,0 +1,171 @@
+import * as THREE from 'three';
+import {
+  EffectComposer,
+  RenderPass,
+  EffectPass,
+  BloomEffect,
+  VignetteEffect,
+  NoiseEffect,
+  ToneMappingEffect,
+  ToneMappingMode,
+  DepthOfFieldEffect,
+  BlendFunction,
+} from 'postprocessing';
+import { CinemaEffect } from '../fx/CinemaEffect.js';
+
+// Motor de render: un únic renderer, una única càmera, una única escena.
+export function createEngine(canvas, { reducedMotion = false, lowQuality = false } = {}) {
+  const renderer = new THREE.WebGLRenderer({
+    canvas,
+    antialias: false, // el compositor treballa en buffers propis; l'antialiàsing no hi arribaria
+    stencil: false,
+    depth: true,
+    powerPreference: 'high-performance',
+  });
+  const maxRatio = lowQuality ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+  let ratio = maxRatio;
+  renderer.setPixelRatio(ratio);
+  renderer.setSize(window.innerWidth, window.innerHeight, false);
+  renderer.setClearColor(0x000000, 1);
+  renderer.toneMapping = THREE.NoToneMapping; // el to el fa ToneMappingEffect
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.05, 9000);
+
+  // ── Postprocessat ─────────────────────────────────────────
+  const composer = new EffectComposer(renderer, { frameBufferType: THREE.HalfFloatType });
+  composer.addPass(new RenderPass(scene, camera));
+
+  const dof = new DepthOfFieldEffect(camera, { focusDistance: 18, focusRange: 6, bokehScale: 0, resolutionScale: 0.5 });
+  const dofPass = new EffectPass(camera, dof);
+  dofPass.enabled = false;
+  composer.addPass(dofPass);
+
+  const cinema = new CinemaEffect();
+  composer.addPass(new EffectPass(camera, cinema));
+
+  const bloom = new BloomEffect({
+    luminanceThreshold: 0.55,
+    luminanceSmoothing: 0.35,
+    mipmapBlur: true,
+    intensity: 1.1,
+    radius: 0.78,
+    levels: 7,
+  });
+  const tone = new ToneMappingEffect({ mode: ToneMappingMode.AGX });
+  const vignette = new VignetteEffect({ offset: 0.28, darkness: 0.72 });
+  const grain = new NoiseEffect({ blendFunction: BlendFunction.OVERLAY, premultiply: false });
+  grain.blendMode.opacity.value = 0.14;
+  composer.addPass(new EffectPass(camera, bloom, tone, vignette, grain));
+
+  // ── Rig de càmera ─────────────────────────────────────────
+  // El timeline anima aquest objecte; cada frame se li suma una respiració suau.
+  const rig = { x: 0, y: 0, z: 0, tx: 0, ty: 0, tz: -1, fov: 40, roll: 0, shake: 0, breathe: 1 };
+  const look = new THREE.Vector3();
+  const prev = new THREE.Vector3();
+  const pointer = { x: 0, y: 0, sx: 0, sy: 0 };
+  let speed = 0;
+
+  window.addEventListener('pointermove', (e) => {
+    pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+    pointer.y = (e.clientY / window.innerHeight) * 2 - 1;
+  });
+
+  function updateCamera(t, dt) {
+    const b = reducedMotion ? 0 : rig.breathe;
+    pointer.sx += (pointer.x - pointer.sx) * Math.min(1, dt * 2);
+    pointer.sy += (pointer.y - pointer.sy) * Math.min(1, dt * 2);
+    const dist = Math.hypot(rig.x - rig.tx, rig.y - rig.ty, rig.z - rig.tz);
+    const amp = Math.min(dist * 0.012, 1.2) * b;
+    const sh = reducedMotion ? 0 : rig.shake;
+    camera.position.set(
+      rig.x + Math.sin(t * 0.21) * amp + pointer.sx * amp * 0.9 + (Math.random() - 0.5) * sh,
+      rig.y + Math.sin(t * 0.17 + 1.3) * amp * 0.6 - pointer.sy * amp * 0.5 + (Math.random() - 0.5) * sh,
+      rig.z + Math.cos(t * 0.13) * amp * 0.5,
+    );
+    look.set(rig.tx, rig.ty, rig.tz);
+    camera.lookAt(look);
+    if (rig.roll) camera.rotateZ(rig.roll);
+    if (Math.abs(camera.fov - rig.fov) > 0.001) {
+      camera.fov = rig.fov;
+      camera.updateProjectionMatrix();
+    }
+    // Velocitat suavitzada: alimenta el desenfocament radial
+    const v = dt > 0 ? camera.position.distanceTo(prev) / dt : 0;
+    speed += (v - speed) * Math.min(1, dt * 4);
+    prev.copy(camera.position);
+  }
+
+  // ── Mida i qualitat adaptativa ───────────────────────────
+  function resize() {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setPixelRatio(ratio);
+    renderer.setSize(w, h, false);
+    composer.setSize(w, h, false);
+  }
+  window.addEventListener('resize', resize);
+
+  // Si el portàtil no arriba a ~55 fps, es baixa la resolució interna pas a pas.
+  let acc = 0;
+  let frames = 0;
+  let cooldown = 3;
+  let qualityLocked = false;
+  function adapt(dt) {
+    if (qualityLocked) return;
+    if (cooldown > 0) {
+      cooldown -= dt;
+      return;
+    }
+    acc += dt;
+    frames++;
+    if (acc > 1.5) {
+      const avg = acc / frames;
+      if (avg > 1 / 52 && ratio > 0.75) {
+        ratio = Math.max(0.75, +(ratio - 0.25).toFixed(2));
+        resize();
+        cooldown = 2;
+      }
+      acc = 0;
+      frames = 0;
+    }
+  }
+
+  function render(dt) {
+    dofPass.enabled = dof.bokehScale > 0.01;
+    composer.render(dt);
+    adapt(dt);
+  }
+
+  return {
+    renderer,
+    scene,
+    camera,
+    composer,
+    rig,
+    cinema,
+    bloom,
+    dof,
+    grain,
+    vignette,
+    updateCamera,
+    render,
+    resize,
+    get speed() {
+      return speed;
+    },
+    get ratio() {
+      return ratio;
+    },
+    lockQuality(v = true) {
+      qualityLocked = v;
+    },
+    resetAdapt() {
+      cooldown = 2.5;
+      acc = 0;
+      frames = 0;
+    },
+  };
+}

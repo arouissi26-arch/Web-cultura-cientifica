@@ -1,0 +1,304 @@
+import './styles/main.css';
+import gsap from 'gsap';
+import * as THREE from 'three';
+import archivoUrl from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
+import newsUrl from '@fontsource-variable/newsreader/files/newsreader-latin-opsz-normal.woff2?url';
+import newsItalicUrl from '@fontsource-variable/newsreader/files/newsreader-latin-opsz-italic.woff2?url';
+
+import { META } from './content/ca.js';
+import { createEngine } from './core/engine.js';
+import { createDirector } from './core/director.js';
+import { P0 } from './core/storyboard.js';
+import { AudioEngine } from './audio/engine.js';
+import { createSky, createStars, paletteAt } from './scenes/cosmos.js';
+import { createOceans } from './scenes/ch1-oceans.js';
+import { createWaves } from './scenes/ch2-waves.js';
+import { createBlackHole } from './scenes/ch3-blackhole.js';
+import { createMysteries } from './scenes/ch4-mysteries.js';
+import { buildOverlay, splitAll, buildHud } from './ui/overlay.js';
+import { createPreloader } from './ui/preloader.js';
+import { initCursor } from './ui/cursor.js';
+
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const query = new URLSearchParams(location.search);
+const lowQuality = query.has('low');
+
+async function loadFonts() {
+  const faces = [
+    new FontFace('Archivo', `url(${archivoUrl}) format('woff2')`, { weight: '100 900', stretch: '62% 125%' }),
+    new FontFace('Newsreader', `url(${newsUrl}) format('woff2')`, { weight: '200 800' }),
+    new FontFace('Newsreader', `url(${newsItalicUrl}) format('woff2')`, { weight: '200 800', style: 'italic' }),
+  ];
+  await Promise.all(
+    faces.map((f) =>
+      f.load().then(
+        (ff) => document.fonts.add(ff),
+        () => null, // si una font falla, es fa servir la de reserva i la presentació continua
+      ),
+    ),
+  );
+}
+
+async function boot() {
+  const pre = createPreloader({ reducedMotion });
+  pre.setProgress(0.06);
+  await loadFonts();
+  pre.setProgress(0.22);
+
+  const stage = document.getElementById('stage');
+  const calloutLayer = document.getElementById('callouts');
+  const items = buildOverlay(stage, calloutLayer);
+  splitAll(items);
+
+  const canvas = document.getElementById('gl');
+  const engine = createEngine(canvas, { reducedMotion, lowQuality });
+  engine.lowQuality = lowQuality;
+  const audio = new AudioEngine();
+  const P = { ...P0 };
+
+  // ── Efectes puntuals (temps real) ─────────────────────────
+  const FX = { shockR: 0, shockAmp: 0, squeeze: 0, chroma: 0, bloom: 0 };
+  const flashEl = document.getElementById('flash');
+  const fx = {
+    flash(i = 1) {
+      gsap.fromTo(flashEl, { opacity: 0.95 * i }, { opacity: 0, duration: 1.9, ease: 'power2.out', overwrite: true });
+      gsap.fromTo(FX, { bloom: 2.6 * i }, { bloom: 0, duration: 2.8, ease: 'power2.out', overwrite: 'auto' });
+    },
+    shock(x, y) {
+      engine.cinema.u('uShockCenter').value.set(x, y);
+      gsap.fromTo(FX, { shockR: 0, shockAmp: 1 }, { shockR: 1.9, shockAmp: 0, duration: 2.8, ease: 'power1.out', overwrite: 'auto' });
+      const o = { p: 0 };
+      gsap.to(o, {
+        p: 1,
+        duration: 3.2,
+        ease: 'none',
+        onUpdate: () => (FX.squeeze = Math.sin(o.p * Math.PI * 14) * 0.02 * (1 - o.p)),
+        onComplete: () => (FX.squeeze = 0),
+      });
+    },
+    kick(k = 1) {
+      gsap.fromTo(FX, { chroma: (reducedMotion ? 0.6 : 2.2) * k }, { chroma: 0, duration: 0.6, ease: 'power2.out', overwrite: 'auto' });
+    },
+  };
+
+  // ── Escenes ──────────────────────────────────────────────
+  const sky = createSky();
+  const stars = createStars(lowQuality ? 5000 : 9000);
+  engine.scene.add(sky.mesh, stars.mesh);
+  const chirpCanvas = document.getElementById('chirp');
+  const scenes = {
+    ch1: createOceans(engine),
+    ch2: createWaves(engine, { audio, fx, chirpCanvas, reducedMotion }),
+    ch3: createBlackHole(engine),
+    ch4: createMysteries(engine, { audio, fx, reducedMotion }),
+  };
+  for (const s of Object.values(scenes)) engine.scene.add(s.group);
+  pre.setProgress(0.45);
+
+  // Compila tots els shaders ara, i no a mig espectacle
+  try {
+    await engine.renderer.compileAsync(engine.scene, engine.camera);
+  } catch {
+    engine.renderer.compile(engine.scene, engine.camera);
+  }
+  pre.setProgress(0.8);
+
+  const director = createDirector({
+    engine,
+    P,
+    items,
+    audio,
+    reducedMotion,
+    moments: [{ beat: 'fusio', ctrl: scenes.ch2.moment }],
+  });
+  const hud = buildHud((c) => director.chapter(c));
+
+  // ── Mida de les franges ───────────────────────────────────
+  const root = document.documentElement;
+  let frameBar = 0;
+  let lastBarH = -1;
+  const sizeBars = () => {
+    frameBar = Math.max(0, (window.innerHeight - window.innerWidth / 2.39) / 2);
+    root.style.setProperty('--bar', `${frameBar.toFixed(1)}px`);
+    lastBarH = -1;
+  };
+  sizeBars();
+  window.addEventListener('resize', sizeBars);
+
+  // ── Bucle de frame ────────────────────────────────────────
+  const hazeA = new THREE.Vector3(0.9, 0.52, 0.2);
+  const hazeB = new THREE.Vector3(0.32, 0.2, 0.9);
+  const accent = new THREE.Color();
+  let lastAccent = '';
+  const v = new THREE.Vector3();
+  const euC = new THREE.Vector3();
+  const callouts = items.get('europa-tall').parts.callouts;
+  const compareCols = items.get('sgra').parts.cols;
+  const cin = engine.cinema;
+  let frame = 0;
+
+  function onFrame(time, deltaMs) {
+    const dt = Math.min(deltaMs / 1000, 0.05);
+    director.lenis.raf(time * 1000);
+    const st = director.tick();
+    engine.updateCamera(time, dt);
+    const cam = engine.camera;
+
+    sky.update(time, P, cam);
+    stars.update(time, P, engine.ratio);
+    for (const [name, s] of Object.entries(scenes)) {
+      const vis = director.sceneVisible(name, st.segment);
+      s.group.visible = vis;
+      if (vis) s.update(time, dt, P, cam);
+    }
+
+    // Postprocessat
+    const warp = Math.min(Math.max(engine.speed / 170 - 0.12, 0), 1) * (reducedMotion ? 0.25 : 1);
+    cin.u('uWarp').value = warp;
+    cin.u('uChroma').value = P.chroma + FX.chroma + warp * 0.9;
+    const lens = scenes.ch3.lens;
+    cin.u('uLens').value = scenes.ch3.group.visible ? lens.on : 0;
+    cin.u('uLensCenter').value.set(lens.cx, lens.cy);
+    cin.u('uShadowR').value = lens.rS;
+    cin.u('uLensR').value = lens.rS * 1.34;
+    cin.u('uHaze').value = P.haze;
+    cin.u('uHazeColor').value.lerpVectors(hazeA, hazeB, P.hazeHue);
+    cin.u('uFade').value = P.fade;
+    cin.u('uShockRadius').value = FX.shockR;
+    cin.u('uShockAmp').value = FX.shockAmp;
+    cin.u('uSqueeze').value = FX.squeeze;
+    engine.bloom.intensity = P.bloom + FX.bloom;
+    engine.dof.bokehScale = reducedMotion ? 0 : P.dof;
+    engine.dof.cocMaterial.focusDistance = P.focus;
+
+    // Franges de cinema
+    const barH = P.bars <= 1 ? frameBar * P.bars : frameBar + (window.innerHeight / 2 + 2 - frameBar) * (P.bars - 1);
+    if (Math.abs(barH - lastBarH) > 0.3) {
+      root.style.setProperty('--bar-h', `${barH.toFixed(1)}px`);
+      lastBarH = barH;
+    }
+
+    // Accent que muta per capítol
+    const hex = `#${paletteAt(P.pal, accent).getHexString()}`;
+    if (hex !== lastAccent) {
+      root.style.setProperty('--accent', hex);
+      lastAccent = hex;
+    }
+
+    chirpCanvas.style.opacity = P.chirp.toFixed(3);
+
+    // Etiquetes de la secció d'Europa
+    if (P.europaCut > 0.02 && scenes.ch1.group.visible) {
+      euC.set(0, 0, 0).project(cam);
+      const cx = ((euC.x + 1) / 2) * window.innerWidth;
+      scenes.ch1.anchors.forEach((a, i) => {
+        v.copy(a).project(cam);
+        const x = ((v.x + 1) / 2) * window.innerWidth;
+        const y = ((1 - v.y) / 2) * window.innerHeight;
+        const flip = x < cx;
+        const el = callouts[i];
+        el.style.flexDirection = flip ? 'row-reverse' : 'row';
+        el.style.transform = `translate(${x}px, ${y}px) translate(${flip ? 'calc(-100% + 4.5px)' : '-4.5px'}, -50%)`;
+      });
+    }
+    // Columnes de la comparació M87* / Sgr A*
+    if (P.sgra > 0.02) {
+      scenes.ch3.ringAnchors.forEach((a, i) => {
+        v.copy(a).project(cam);
+        compareCols[i].style.left = `${((v.x + 1) / 2) * window.innerWidth}px`;
+        compareCols[i].style.top = `${((1 - v.y) / 2) * window.innerHeight - frameBar}px`;
+      });
+    }
+
+    if (frame++ % 3 === 0) hud.update(director.currentChapter, director.chapterProgress());
+    engine.render(dt);
+  }
+  gsap.ticker.add(onFrame);
+  gsap.ticker.lagSmoothing(500, 33);
+  pre.setProgress(1);
+
+  // Primer frame negre: el títol encara s'ha de descodificar
+  const title = items.get('titol').parts;
+  gsap.set(title.split.chars, { autoAlpha: 0 });
+  gsap.set(title.small, { autoAlpha: 0 });
+  P.bars = 2;
+
+  // ── Botons ───────────────────────────────────────────────
+  const btnSound = document.getElementById('btn-sound');
+  const btnFs = document.getElementById('btn-fs');
+  const toggleSound = () => {
+    const muted = !audio.muted;
+    audio.setMuted(muted);
+    btnSound.setAttribute('aria-pressed', String(!muted));
+    btnSound.setAttribute('aria-label', muted ? META.soundOff : META.soundOn);
+  };
+  const toggleFs = () => {
+    if (document.fullscreenElement) document.exitFullscreen?.();
+    else document.documentElement.requestFullscreen?.().catch(() => {});
+  };
+  btnSound.addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggleSound();
+  });
+  btnFs.addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggleFs();
+  });
+  btnFs.setAttribute('title', META.fullscreen);
+  initCursor({ reducedMotion });
+
+  // ── Inici ────────────────────────────────────────────────
+  await pre.waitForStart();
+  await audio.init();
+  audio.setScene('title', 6);
+  await pre.countdown(audio);
+
+  // Títol: les lletres es descodifiquen i el tracking es tanca
+  const intro = gsap.timeline();
+  intro.call(() => audio.impact({ intensity: 1.1 }));
+  intro.to(P, { bars: 1, duration: 2.4, ease: 'expo.inOut' }, 0);
+  intro.fromTo(title.big, { letterSpacing: '0.7em' }, { letterSpacing: '0.06em', duration: 3.2, ease: 'expo.out' }, 0);
+  intro.to(title.split.chars, { autoAlpha: 1, duration: 0.08, stagger: { each: 0.07, from: 'random' }, ease: 'none' }, 0.1);
+  intro.fromTo(title.small, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 1.2, ease: 'power3.out' }, 1.6);
+  intro.to(title.small, { duration: 1.4, scrambleText: { text: title.small.textContent, chars: 'lowerCase', speed: 0.6 } }, 1.6);
+  await intro;
+
+  director.enable();
+
+  // ── Teclat, clic i comandament de presentació ────────────
+  window.addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key;
+    if (k === 'ArrowRight' || k === ' ' || k === 'PageDown' || k === 'ArrowDown' || k === 'Enter') {
+      e.preventDefault();
+      director.next();
+    } else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'ArrowUp' || k === 'Backspace') {
+      e.preventDefault();
+      director.prev();
+    } else if (k >= '1' && k <= '4') {
+      director.chapter(Number(k) - 1);
+    } else if (k === 'Home') {
+      e.preventDefault();
+      director.goTo(0, 'jump');
+    } else if (k === 'End') {
+      e.preventDefault();
+      director.goTo(director.beats.length - 1, 'jump');
+    } else if (k === 'f' || k === 'F') {
+      toggleFs();
+    } else if (k === 'm' || k === 'M') {
+      toggleSound();
+    }
+  });
+  canvas.addEventListener('click', () => director.next());
+
+  // Per a proves: window.__ULTIMA = { director, P }
+  if (query.has('debug')) window.__ULTIMA = { director, P, engine, audio };
+}
+
+boot().catch((err) => {
+  console.error(err);
+  const pre = document.getElementById('preloader');
+  if (pre) {
+    pre.innerHTML = `<p style="max-width:40ch;padding:2rem;font:1.2rem/1.4 sans-serif;color:#eaf1f5">No s'ha pogut iniciar la presentació. Cal un navegador amb WebGL 2 (Chrome, Edge o Firefox actualitzats).<br><br><small style="color:#7d8792">${String(err && err.message ? err.message : err)}</small></p>`;
+  }
+});

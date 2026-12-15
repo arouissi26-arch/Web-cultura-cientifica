@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="description" content="ÚLTIMA HORA: descobriments del cosmos. Presentació de Cultura Científica." />
+  <title>ÚLTIMA HORA</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%23FF8A2A' stroke-width='3'/%3E%3C/svg%3E" />
+</head>
+<body>
+  <!-- Pista de desplaçament virtual: Lenis la desplaça i el desplaçament mou la càmera -->
+  <div id="scroll-track" aria-hidden="true"></div>
+
+  <canvas id="gl" aria-label="Escena 3D: viatge pel cosmos"></canvas>
+
+  <!-- Capa de textos dels beats (es genera des de src/content/ca.js) -->
+  <main id="stage" aria-live="polite"></main>
+
+  <!-- Etiquetes de la secció d'Europa i del xirp -->
+  <div id="callouts" aria-hidden="true"></div>
+  <canvas id="chirp" aria-hidden="true"></canvas>
+
+  <!-- Flaix blanc i cortina de negre -->
+  <div id="flash" aria-hidden="true"></div>
+  <div id="curtain" aria-hidden="true"></div>
+
+  <!-- Franges de cinema 2.39:1, que també fan d'interfície -->
+  <div class="bar bar--top" aria-hidden="false">
+    <div class="hud hud--top">
+      <span class="hud__brand">ÚLTIMA HORA</span>
+      <span class="hud__presenter" id="hud-presenter"></span>
+    </div>
+  </div>
+  <div class="bar bar--bottom">
+    <div class="hud hud--bottom">
+      <div class="hud__chapter" id="hud-chapter"></div>
+      <div class="hud__progress" id="hud-progress" role="navigation" aria-label="Capítols"></div>
+      <div class="hud__buttons">
+        <button class="btn magnetic" id="btn-sound" type="button" aria-pressed="true">
+          <span class="btn__icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span class="btn__label">So</span>
+        </button>
+        <button class="btn magnetic" id="btn-fs" type="button">
+          <span class="btn__label">Pantalla completa</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Preloader "transmissió entrant" -->
+  <section id="preloader" aria-label="Carregant">
+    <canvas id="scope" aria-hidden="true"></canvas>
+    <div class="pre__meta">
+      <span class="pre__signal" id="pre-signal"></span>
+      <span class="pre__pct" id="pre-pct">00</span>
+    </div>
+    <div class="pre__count" id="pre-count" aria-hidden="true"></div>
+    <button class="pre__start magnetic" id="pre-start" type="button" disabled>
+      <span class="pre__start-label" id="pre-start-label"></span>
+      <span class="pre__start-hint" id="pre-start-hint"></span>
+    </button>
+  </section>
+
+  <div id="cursor" aria-hidden="true"><span class="cursor__dot"></span><span class="cursor__ring"></span></div>
+
+  <noscript>Aquesta presentació necessita JavaScript i WebGL.</noscript>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
