@@ -76,7 +76,69 @@ Formato: Antes → Después.
 
 ## 3. Rendimiento
 
-PENDIENTE_BENCH
+Medido con Playwright en un Chromium **sin GPU** (SwiftShader, renderizado por CPU), a 1366×768, en todos los beats: 2,5 s de medición al final de cada beat, contando los fotogramas que dibuja el motor. **No es un portátil real**: un portátil con gráfica integrada irá varias veces más rápido. Sirve para comparar versiones entre sí, no para dar los fps del día D.
+
+| Resumen (fps) | Antes | Gama alta | Gama baja |
+|---|--:|--:|--:|
+| Media de los 41 beats | 10,5 | 10,0 | **15,9** |
+| Peor beat | 3,3 (caiguda) | 2,8 (caiguda) | **6,8** (m87) |
+| Agujero negro (disc, eht, caiguda, m87, mites-fn) | 4,2 | 3,8 | **7,9** |
+| Memoria al final (geometrías / texturas / heap JS) | 28 / 31 / 28 MB | 30 / 31 / 31 MB | 29 / 21 / 29 MB |
+
+- La gama baja casi **duplica** los fps en el agujero negro y los multiplica por 1,5 de media.
+- La gama alta va igual o un poco peor que antes: tiene más contenido (chorro, descenso a Tità con más neblina, gráficos). En Tità el descenso cuesta: 6,9 fps en alta y 9,4 en baja (antes, 8,0).
+- La memoria no crece al recorrer la presentación entera (50 programas de shader compilados durante la carga, sin fugas visibles en geometrías ni texturas).
+- En SwiftShader la detección automática elige **gama baja** (render por programario). Los umbrales para alta y media (4 y 14 ms por pasada de la prueba) son estimaciones sin calibrar en portátiles reales.
+- **Modo seguro**: medido a 60 fps (sin 3D). Las 41 imágenes fijas ocupan 624 kB en WebP.
+- **Peso**: `ULTIMA-HORA.html` ocupa 5,8 MB (3,8 MB en gzip). Antes, 4,8 MB. El aumento viene de las imágenes del modo seguro (+0,8 MB en base64), de la foto de CHIME y de la intro.
+
+<details><summary>Tabla completa por beat (fps)</summary>
+
+| Beat | Antes (6b04062) | Ahora, gama alta | Ahora, gama baja |
+|---|--:|--:|--:|
+| titol | 6,8 | 7,1 | 10,4 |
+| credits | 8,0 | 10,2 | 15,4 |
+| llegenda | 11,0 | 11,1 | 15,7 |
+| c1 | 9,8 | 9,7 | 13,8 |
+| europa | 9,5 | 9,4 | 13,5 |
+| europa-tall | 9,8 | 9,5 | 13,2 |
+| europa-co2 | 9,8 | 9,0 | 13,2 |
+| encelad | 9,1 | 9,1 | 12,8 |
+| gueisers | 11,5 | 11,5 | 16,7 |
+| mite-vida | 12,1 | 11,9 | 17,0 |
+| tita | 8,0 | 6,9 | 9,4 |
+| clipper | 8,3 | 7,1 | 12,1 |
+| c2 | 11,7 | 11,4 | 17,5 |
+| espaitemps | 11,7 | 10,7 | 17,4 |
+| hulse | 11,7 | 11,3 | 18,2 |
+| weber | 11,3 | 11,0 | 16,7 |
+| ligo | 10,6 | 9,9 | 16,0 |
+| fusio | 11,6 | 10,5 | 17,6 |
+| dades | 11,7 | 11,6 | 17,9 |
+| gw170817 | 11,1 | 11,5 | 17,7 |
+| bicep2 | 11,7 | 10,5 | 17,4 |
+| ones-avui | 11,4 | 10,5 | 17,6 |
+| c3 | 7,3 | 4,5 | 12,6 |
+| disc | 4,5 | 4,1 | 9,3 |
+| eht | 4,8 | 4,5 | 8,5 |
+| caiguda | 3,3 | 2,8 | 7,8 |
+| silenci | 13,3 | 11,9 | 19,8 |
+| m87 | 4,1 | 3,5 | 6,8 |
+| mites-fn | 4,5 | 4,0 | 7,0 |
+| sgra | 13,5 | 12,9 | 19,5 |
+| eht-avui | 13,0 | 9,9 | 19,0 |
+| c4 | 13,9 | 13,1 | 20,0 |
+| frb | 12,5 | 12,4 | 18,9 |
+| magnetar | 13,3 | 12,7 | 19,9 |
+| peryton | 12,9 | 13,2 | 20,3 |
+| lrd | 13,8 | 13,5 | 20,3 |
+| lrd-mites | 14,4 | 12,0 | 19,9 |
+| orc | 13,6 | 12,7 | 20,1 |
+| allunyament | 12,9 | 13,5 | 21,0 |
+| outro | 13,5 | 13,3 | 21,7 |
+| roll | 13,8 | 13,6 | 21,1 |
+
+</details>
 
 ## 4. Lo que todavía falla (sin maquillaje)
 

@@ -1186,7 +1186,7 @@ body.photo-zoom #kindtag { opacity: 0 !important; }
   opacity: 0;
 }
 .frbchime img { height: 24vh; width: auto; display: block; border: 1px solid rgba(255, 255, 255, 0.25); }
-.frbchime figcaption { font-size: clamp(0.72rem, 0.85vw, 1.05rem); color: #c9d2d8; display: grid; gap: 0.5em; }
+.frbchime figcaption { font-size: clamp(0.72rem, 0.85vw, 1.05rem); color: #c9d2d8; display: grid; gap: 0.5em; justify-items: start; }
 
 /* Mite amb foto al costat: el bloc va a l'esquerra */
 .beat--myth.has-media .myth { left: calc(var(--pad) - 2rem); transform: translateY(-50%); width: min(52vw, 56rem); text-align: left; }

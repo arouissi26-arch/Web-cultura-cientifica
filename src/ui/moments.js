@@ -77,7 +77,7 @@ function wipe(layer, beat, { full = false, align = null, zoom = null, to = null 
       const tl = gsap.timeline({ paused: true, onUpdate: apply });
       tl.set(m, { seq: 0 }, 0);
       // Amb una esfera alineada, la línia s'atura al centre del disc (meitat recreació, meitat foto)
-      tl.fromTo(st, { x: 100 }, { x: full || zoom ? 0 : () => m.stopX || 50, duration: full || zoom ? 2.2 : 1.6, ease: 'power2.inOut' }, 2.4);
+      tl.fromTo(st, { x: 100 }, { x: full || zoom ? 0 : () => m.stopX || 50, duration: full || zoom ? 2.2 : 1.6, ease: 'power2.inOut', immediateRender: false }, 2.4);
       tl.set(m, { seq: 1 }, 3.2);
       if (zoom) {
         tl.fromTo(m.el.querySelectorAll('.wipe__lab'), { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.3 }, 4.4);
