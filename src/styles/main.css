@@ -1178,7 +1178,7 @@ body.photo-zoom #kindtag { opacity: 0 !important; }
 .beat--myth.has-media .claims--myth { margin-left: 0; }
 
 .moment.is-after .wipe__mark,
-.moment.is-after .wipe__lab { opacity: 0; }
+.moment.is-after .wipe__lab { opacity: 0 !important; visibility: hidden !important; }
 
 /* Esquema de l'interferòmetre (LIGO) */
 #ifo {

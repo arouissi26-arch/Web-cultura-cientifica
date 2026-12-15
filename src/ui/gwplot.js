@@ -64,7 +64,7 @@ export function createGwPlot(canvas) {
     ctx.lineWidth = 1 * dpr;
     ctx.strokeRect(0.5, 0.5, W - 1, H - 1);
     ctx.fillStyle = '#c9d2d8';
-    ctx.font = `${13 * dpr}px Archivo, sans-serif`;
+    ctx.font = `${14 * dpr}px Archivo, sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
     for (let s = 0.25; s <= 0.4501; s += 0.05) {
@@ -79,7 +79,7 @@ export function createGwPlot(canvas) {
   }
 
   function label(text, x, y, color) {
-    ctx.font = `600 ${15 * dpr}px Archivo, sans-serif`;
+    ctx.font = `600 ${17 * dpr}px Archivo, sans-serif`;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
     ctx.fillStyle = color;
@@ -91,7 +91,7 @@ export function createGwPlot(canvas) {
     ctx.clearRect(0, 0, W, H);
     const x0 = 18 * dpr;
     const x1 = W - 18 * dpr;
-    const top = 30 * dpr;
+    const top = (st.mode === 'dades' ? 56 : 32) * dpr;
     const bot = H - 26 * dpr;
     axes(x0, x1, top, bot);
     if (st.mode === 'fusio') {
@@ -128,8 +128,9 @@ export function createGwPlot(canvas) {
       const dt = 0.0069 * k;
       trace(GW.H, T0, T1, x0, x1, midH, amp, '#ff9a3c', 2.4, 6);
       trace(GW.L, T0, T1, x0, x1, midL, amp, '#5fb6ff', 2.4, 6, dt, 1 - 2 * k);
-      label('Hanford (Washington)', x0 + 8 * dpr, top - 22 * dpr + rowH * 0.5 * k, '#ff9a3c');
-      label(k > 0.5 ? 'Livingston, desplaçat 6,9 ms i invertit: encaixen' : 'Livingston (Louisiana): va arribar ~7 ms abans', x0 + 8 * dpr, top + rowH * (1 + 0.15 * k), '#5fb6ff');
+      // Etiquetes sempre a dalt, en dues línies: no trepitgen mai les corbes
+      label('Hanford (Washington)', x0 + 8 * dpr, 8 * dpr, '#ff9a3c');
+      label(k > 0.5 ? 'Livingston (Louisiana), desplaçat 6,9 ms i invertit: encaixen' : 'Livingston (Louisiana): va arribar ~7 ms abans', x0 + 8 * dpr, 30 * dpr, '#5fb6ff');
     }
   }
   return { draw, state: st };

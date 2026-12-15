@@ -106,7 +106,7 @@ export const STORY = {
   ligo: {
     dur: 3.6,
     cam: { p: at(W.G, 0, 90, 24), l: at(W.G, 0, 0, 2), fov: 40 },
-    params: { dim: 0, ifo: 1, grid: 0.55 },
+    params: { dim: 0.6, ifo: 1, grid: 0.55 },
   },
   fusio: {
     dur: 3.4,

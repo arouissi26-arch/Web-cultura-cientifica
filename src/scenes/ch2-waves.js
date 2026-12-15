@@ -281,7 +281,7 @@ export function createWaves(engine, { audio, fx, chirpCanvas, reducedMotion }) {
     c.shadowBlur = 0;
     // Etiquetes
     c.fillStyle = '#ffffff';
-    c.font = '600 34px Archivo, sans-serif';
+    c.font = '600 40px Archivo, sans-serif';
     c.textBaseline = 'middle';
     c.textAlign = 'right';
     c.fillText('Làser', BS.x - 440, BS.y);
@@ -291,7 +291,7 @@ export function createWaves(engine, { audio, fx, chirpCanvas, reducedMotion }) {
     c.textAlign = 'center';
     c.fillText('Mirall (40 kg)', mx, BS.y - 70);
     c.fillText('Mirall (40 kg)', BS.x, my - 52);
-    c.font = '500 30px Archivo, sans-serif';
+    c.font = '500 36px Archivo, sans-serif';
     c.fillStyle = '#c9d2d8';
     c.fillText('Braç de 4 km', BS.x + LX / 2, BS.y + 52);
     c.save();
@@ -299,15 +299,15 @@ export function createWaves(engine, { audio, fx, chirpCanvas, reducedMotion }) {
     c.rotate(-Math.PI / 2);
     c.fillText('Braç de 4 km', 0, 0);
     c.restore();
-    // Avís d'exageració, sempre visible
+    // Avís d'exageració, sempre visible (a baix, lluny de les etiquetes)
     c.textAlign = 'left';
-    c.font = '700 30px Archivo, sans-serif';
-    c.fillStyle = on > 0.05 ? '#ffc23d' : '#c9d2d8';
-    c.fillText(on > 0.05 ? `Passa una ona: un braç s'allarga i l'altre s'escurça (EXAGERAT)` : 'Sense ona: les dues llums s\'anul·len', 60, 60);
-    c.font = '500 28px Archivo, sans-serif';
-    c.fillStyle = '#c9d2d8';
-    c.fillText('El canvi real és d\'uns 0,000000000000000004 m:', 60, 104);
-    c.fillText('centenars de vegades menys que l\'amplada d\'un protó.', 60, 140);
+    c.font = '700 40px Archivo, sans-serif';
+    c.fillStyle = on > 0.05 ? '#ffc23d' : '#e6ecf0';
+    c.fillText(on > 0.05 ? `Passa una ona: un braç s'allarga i l'altre s'escurça` : 'Sense ona: les dues llums s\'anul·len', 880, 330);
+    c.font = '600 34px Archivo, sans-serif';
+    c.fillStyle = '#ffc23d';
+    c.fillText('Moviment EXAGERAT. El real: 0,000000000000000004 m,', 880, 390);
+    c.fillText('unes 400 vegades menys que un protó.', 880, 434);
   }
 
   // ── Lent gravitacional dels forats negres (ombres, no boles brillants) ──

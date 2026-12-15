@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "postbuild": "node -e \"require('fs').copyFileSync('dist/index.html','ULTIMA-HORA.html')\""
+    "postbuild": "node -e \"require('fs').copyFileSync('dist/index.html','ULTIMA-HORA.html')\"",
+    "guio": "node scripts/guio.mjs"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.1",
