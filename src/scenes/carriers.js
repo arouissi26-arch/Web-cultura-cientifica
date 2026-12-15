@@ -340,6 +340,7 @@ function makeMaterials() {
     labelPaint: new THREE.MeshStandardMaterial({ color: '#d9d6cf', metalness: 0, roughness: 0.8, envMapIntensity: 0.3, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
     labelCloth: new THREE.MeshStandardMaterial({ color: '#e8e2d6', metalness: 0, roughness: 0.95, envMapIntensity: 0.2, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
     offWhite: new THREE.MeshStandardMaterial({ color: '#aeaca6', metalness: 0.05, roughness: 0.62 }),
+    concrete: new THREE.MeshStandardMaterial({ color: '#8d8a84', metalness: 0, roughness: 0.95, envMapIntensity: 0.2 }),
     carbon: new THREE.MeshStandardMaterial({ color: '#17191c', metalness: 0.3, roughness: 0.55 }),
     tantalum: new THREE.MeshStandardMaterial({ color: '#8d9298', metalness: 1, roughness: 0.3 }),
     alu: new THREE.MeshStandardMaterial({ color: '#a9aeb4', metalness: 0.7, roughness: 0.48 }),
@@ -652,9 +653,18 @@ const BUILDERS = {
       group.add(ring);
     }
     // Suports de formigó
-    const base = new THREE.Mesh(new THREE.BoxGeometry(0.6, 1.2, 1.6), M.offWhite);
-    base.position.set(-3.6, -1.45, 0);
-    const base2 = base.clone();
+    // Suports: bressol d'acer sobre un dau de formigó
+    const saddle = new THREE.Group();
+    const cradle = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.06, R + 0.06, 0.32, 48, 1, true, Math.PI * 0.62, Math.PI * 0.76), M.darkAlu);
+    cradle.rotation.z = Math.PI / 2;
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.9, 1.1), M.darkAlu);
+    post.position.y = -R - 0.4;
+    const pad = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.5, 1.7), M.concrete);
+    pad.position.y = -R - 1.05;
+    saddle.add(cradle, post, pad);
+    const base = saddle;
+    base.position.set(-3.6, 0, 0);
+    const base2 = saddle.clone();
     base2.position.x = 3.6;
     const label = new THREE.Mesh(curvedPanel(R + 0.003, 3.8, -0.7, 0.7), M.labelPaint);
     group.add(tube, base, base2, label);
@@ -673,30 +683,72 @@ const BUILDERS = {
     };
   },
 
-  // Antena de l'EHT (tipus ALMA): cabina del receptor amb text pintat i el plat al darrere
+  // Antena de l'EHT (tipus ALMA, 12 m): plat parabòlic de panells, quadrípode amb el
+  // subreflector, muntura de forquilla i la cabina del receptor, on va el text
   dish(M) {
     const group = new THREE.Group();
+    // Panells del plat: anells i radis sobre blanc trencat (UV del torn: u = angle, v = radi)
+    const pc = canvas(1024, 512);
+    const g2 = pc.getContext('2d');
+    g2.fillStyle = '#c9c7c1';
+    g2.fillRect(0, 0, 1024, 512);
+    for (let k = 0; k < 900; k++) {
+      g2.fillStyle = `rgba(${Math.random() < 0.5 ? '0,0,0' : '255,255,255'},${0.015 + Math.random() * 0.03})`;
+      g2.fillRect(Math.random() * 1024, Math.random() * 512, 30 + Math.random() * 60, 18 + Math.random() * 30);
+    }
+    g2.strokeStyle = 'rgba(40,40,44,0.55)';
+    g2.lineWidth = 2;
+    const rings = [0.18, 0.34, 0.5, 0.66, 0.82];
+    for (const r of rings) { g2.beginPath(); g2.moveTo(0, r * 512); g2.lineTo(1024, r * 512); g2.stroke(); }
+    for (let k = 0; k < 48; k++) {
+      const x = (k / 48) * 1024;
+      const from = k % 2 ? 0.34 : 0.18;
+      g2.beginPath(); g2.moveTo(x, from * 512); g2.lineTo(x, 512); g2.stroke();
+    }
+    const panelTex = tex(pc);
+    const dishMat = new THREE.MeshStandardMaterial({ map: panelTex, metalness: 0.15, roughness: 0.42, side: THREE.DoubleSide });
+
     const cabin = new THREE.Mesh(new THREE.BoxGeometry(3.6, 2.1, 1.8), M.whitePaint);
     cabin.position.z = -0.9;
-    const dish = new THREE.Mesh(dishGeometry(4.2, 2.6, 72), M.offWhite.clone());
-    dish.material.side = THREE.DoubleSide;
-    dish.rotation.x = -0.7;
-    dish.position.set(0.4, 2.6, -2.6);
-    const struts = new THREE.Group();
+    // Muntura: base d'azimut, pedestal i forquilla
+    const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.3, 2.6, 40), M.whitePaint);
+    pedestal.position.set(0, -2.35, -1.0);
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 1.8, 0.25, 40), M.offWhite);
+    base.position.set(0, -3.6, -1.0);
+    const yokeGeo = new THREE.BoxGeometry(0.34, 3.0, 1.1);
+    yokeGeo.translate(0, 1.5, 0);
+    const yokeL = new THREE.Mesh(yokeGeo, M.whitePaint);
+    const yokeR = yokeL.clone();
+    yokeL.position.set(-2.0, 0.9, -1.0);
+    yokeR.position.set(2.0, 0.9, -1.0);
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 4.4, 24), M.darkAlu);
+    hub.rotation.z = Math.PI / 2;
+    hub.position.set(0, 3.7, -1.0);
+    // Plat: pivota sobre l'eix d'elevació, apuntant amunt i cap a la càmera
+    const elev = new THREE.Group();
+    elev.position.set(0, 3.7, -1.0);
+    const R = 3.4, F = 2.4;
+    const dish = new THREE.Mesh(dishGeometry(R, F, 96), dishMat);
+    const back = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.4, 0.9, 24), M.offWhite);
+    back.position.y = -0.35;
+    const rimY = (R * R) / (4 * F);
+    const legs = new THREE.Group();
+    const focus = new THREE.Vector3(0, F * 0.86, 0);
     for (let k = 0; k < 4; k++) {
-      const s = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 3.2, 6), M.offWhite);
-      const a = (k / 4) * Math.PI * 2 + 0.6;
-      s.position.set(0.4 + Math.cos(a) * 1.2, 4.2, -1.4 + Math.sin(a) * 0.4);
-      s.rotation.x = 0.5;
-      struts.add(s);
+      const a = (k / 4) * Math.PI * 2 + Math.PI / 4;
+      const foot = new THREE.Vector3(Math.cos(a) * R * 0.62, (R * 0.62) ** 2 / (4 * F), Math.sin(a) * R * 0.62);
+      const len = foot.distanceTo(focus);
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.05, len, 6), M.offWhite);
+      leg.position.copy(foot).add(focus).multiplyScalar(0.5);
+      leg.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), focus.clone().sub(foot).normalize());
+      legs.add(leg);
     }
-    const yoke = new THREE.Mesh(new THREE.BoxGeometry(0.5, 2.6, 0.9), M.whitePaint);
-    yoke.position.set(-2.1, 1.5, -1.6);
-    const yoke2 = yoke.clone();
-    yoke2.position.x = 2.9;
-    const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.25, 2.5, 32), M.whitePaint);
-    pedestal.position.set(0.4, -2.3, -1.2);
-    group.add(cabin, dish, struts, yoke, yoke2, pedestal);
+    const sub = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.3, 0.16, 24), M.whitePaint);
+    sub.position.copy(focus);
+    elev.add(dish, back, legs, sub);
+    elev.rotation.x = 0.5;
+    group.add(cabin, pedestal, base, yokeL, yokeR, hub, elev);
+    void rimY;
     return {
       group,
       panel: () => new THREE.PlaneGeometry(3.3, 1.86),
@@ -707,9 +759,11 @@ const BUILDERS = {
       aspect: 3.3 / 1.86,
       look: { style: 'paint', ink: '#0e1c33', kick: '#b0530c', sub: '#23324a', emissive: 0 },
       tick(st, t) {
-        dish.rotation.x = -0.7 + Math.sin(t * 0.08) * 0.02;
+        // seguiment sideri: l'antena gira lentíssimament
+        elev.rotation.x = 0.5 + Math.sin(t * 0.06) * 0.03;
+        group.rotation.y = Math.sin(t * 0.05) * 0.04;
       },
-      layout: { rotY: 0.3, rotX: -0.04 },
+      layout: { rotY: 0.34, rotX: 0.34, scale: 0.9 },
     };
   },
 
