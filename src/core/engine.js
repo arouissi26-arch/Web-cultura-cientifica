@@ -14,7 +14,19 @@ import {
 import { CinemaEffect } from '../fx/CinemaEffect.js';
 
 // Motor de render: un únic renderer, una única càmera, una única escena.
-export function createEngine(canvas, { reducedMotion = false, tier }) {
+// Soroll de valor 1D suau (interpolació quíntica): el temblor sense salts ni freqüències altes
+function vnoise(x, seed) {
+  const i = Math.floor(x);
+  const f = x - i;
+  const h = (n) => {
+    const v = Math.sin((n + seed * 157.31) * 127.1) * 43758.5453;
+    return (v - Math.floor(v)) * 2 - 1;
+  };
+  const u = f * f * f * (f * (f * 6 - 15) + 10);
+  return h(i) + (h(i + 1) - h(i)) * u;
+}
+
+export function createEngine(canvas, { reducedMotion = false, tier, noShake = false }) {
   // tier: configuració de src/core/tier.js (resolució, efectes, límit de fps)
   const renderer = new THREE.WebGLRenderer({
     canvas,
@@ -59,11 +71,17 @@ export function createEngine(canvas, { reducedMotion = false, tier }) {
   const vignette = new VignetteEffect({ offset: 0.28, darkness: 0.72 });
   const grain = new NoiseEffect({ blendFunction: BlendFunction.OVERLAY, premultiply: false });
   grain.blendMode.opacity.value = 0.14;
-  composer.addPass(tier.grain ? new EffectPass(camera, bloom, tone, vignette, grain) : new EffectPass(camera, bloom, tone, vignette));
+  const finalPass = tier.grain ? new EffectPass(camera, bloom, tone, vignette, grain) : new EffectPass(camera, bloom, tone, vignette);
+  // Tramat (dithering) a la sortida de 8 bits: sense franges als degradats foscos del forat negre
+  finalPass.dithering = true;
+  composer.addPass(finalPass);
 
   // ── Rig de càmera ─────────────────────────────────────────
-  // El timeline anima aquest objecte; cada frame se li suma una respiració suau.
-  const rig = { x: 0, y: 0, z: 0, tx: 0, ty: 0, tz: -1, fov: 40, roll: 0, shake: 0, breathe: 1 };
+  // El timeline anima aquest objecte; cada frame se li suma una respiració (molt) suau.
+  // trauma (0–1): el temblor ∝ trauma², soroll suau de 2–12 Hz, sobretot rotació.
+  const rig = { x: 0, y: 0, z: 0, tx: 0, ty: 0, tz: -1, fov: 40, roll: 0, shake: 0, trauma: 0, sceneTrauma: 0, breathe: 1 };
+  const shakeOff = reducedMotion || noShake;
+  let bassFn = null; // nivell de sub-greus de l'àudio (0–1): el temblor hi va sincronitzat
   const look = new THREE.Vector3();
   const prev = new THREE.Vector3();
   const pointer = { x: 0, y: 0, sx: 0, sy: 0 };
@@ -76,22 +94,29 @@ export function createEngine(canvas, { reducedMotion = false, tier }) {
 
   function updateCamera(t, dt) {
     const b = reducedMotion ? 0 : rig.breathe;
-    pointer.sx += (pointer.x - pointer.sx) * Math.min(1, dt * 2);
-    pointer.sy += (pointer.y - pointer.sy) * Math.min(1, dt * 2);
+    pointer.sx += (pointer.x - pointer.sx) * Math.min(1, dt * 1.2);
+    pointer.sy += (pointer.y - pointer.sy) * Math.min(1, dt * 1.2);
     const dist = Math.hypot(rig.x - rig.tx, rig.y - rig.ty, rig.z - rig.tz);
-    const amp = Math.min(dist * 0.012, 1.2) * b;
-    const sh = reducedMotion ? 0 : rig.shake;
-    // Vibració amb soroll suau (suma de sinus incommensurables), no salts aleatoris
-    const nx = Math.sin(t * 37.1) * 0.5 + Math.sin(t * 23.3 + 1.7) * 0.32 + Math.sin(t * 61.7 + 0.3) * 0.18;
-    const ny = Math.sin(t * 31.7 + 2.1) * 0.5 + Math.sin(t * 19.9 + 0.4) * 0.32 + Math.sin(t * 53.3 + 1.1) * 0.18;
+    // Respiració: molt lenta i petita (abans fins a 1,2 unitats; ara ≤ 0,35 i més lenta)
+    const amp = Math.min(dist * 0.0045, 0.35) * b;
     camera.position.set(
-      rig.x + Math.sin(t * 0.21) * amp + pointer.sx * amp * 0.9 + nx * sh * 0.5,
-      rig.y + Math.sin(t * 0.17 + 1.3) * amp * 0.6 - pointer.sy * amp * 0.5 + ny * sh * 0.5,
-      rig.z + Math.cos(t * 0.13) * amp * 0.5,
+      rig.x + Math.sin(t * 0.13) * amp + pointer.sx * amp * 0.5,
+      rig.y + Math.sin(t * 0.11 + 1.3) * amp * 0.6 - pointer.sy * amp * 0.3,
+      rig.z + Math.cos(t * 0.09) * amp * 0.5,
     );
     look.set(rig.tx, rig.ty, rig.tz);
     camera.lookAt(look);
     if (rig.roll) camera.rotateZ(rig.roll);
+    // Temblor «de càmera a l'espatlla»: trauma² × soroll suau (4 i 9 Hz), en rotació
+    const tr = shakeOff ? 0 : Math.min(1, Math.max(rig.trauma, rig.sceneTrauma, rig.shake * 4));
+    if (tr > 0.001) {
+      const bass = bassFn ? bassFn() : 0.5;
+      const s = tr * tr * (0.55 + 0.9 * bass);
+      const n = (k, seed) => vnoise(t * 4.1 + k, seed) * 0.7 + vnoise(t * 9.3 + k, seed + 7) * 0.3;
+      camera.rotateY(s * 0.016 * n(0, 1)); // ±0,9°
+      camera.rotateX(s * 0.012 * n(3, 2)); // ±0,7°
+      camera.rotateZ(s * 0.028 * n(6, 3)); // ±1,6°
+    }
     // Pantalla completa a qualsevol proporció: per sota de 16:9 (16:10, 4:3 de projector)
     // s'obre el FOV vertical perquè l'enquadrament horitzontal sigui el mateix que a 16:9.
     const fov = fitFov(rig.fov, camera.aspect);
@@ -205,6 +230,9 @@ export function createEngine(canvas, { reducedMotion = false, tier }) {
       return drawn;
     },
     tier,
+    setBass(fn) {
+      bassFn = fn;
+    },
     lockQuality(v = true) {
       qualityLocked = v;
     },

@@ -356,6 +356,7 @@ export function createWaves(engine, { audio, fx, chirpCanvas, reducedMotion }) {
       }
 
       if (M.state === 'idle') {
+        engine.rig.sceneTrauma = 0;
         M.phase += OMEGA0 * dt;
         placeBHs(S0, M.phase);
         gridMat.uniforms.uWaveAmp.value = 0.35;
@@ -373,14 +374,17 @@ export function createWaves(engine, { audio, fx, chirpCanvas, reducedMotion }) {
         gridMat.uniforms.uOmega.value = omega;
         gridMat.uniforms.uSep.value = s;
         gridMat.uniforms.uPhase.value = ph;
-        engine.rig.shake = reducedMotion ? 0 : Math.pow(tt / INSPIRAL, 6) * 0.25;
+        // Trauma creixent al final de l'espiral (el temblor ∝ trauma²: només es nota al final)
+        engine.rig.sceneTrauma = Math.pow(tt / INSPIRAL, 3) * 0.75;
         drawChirp(tt);
         if (M.t >= INSPIRAL) {
-          engine.rig.shake = 0;
+          engine.rig.sceneTrauma = 1;
           merge();
         }
       } else {
         M.ringT += dt;
+        // Després de la fusió el temblor s'apaga en 1,8 s
+        engine.rig.sceneTrauma = M.ringT >= 0 && M.ringT < 1.8 ? Math.pow(1 - M.ringT / 1.8, 1.5) : 0;
         gridMat.uniforms.uWaveAmp.value = 0;
         if (M.state === 'ring' && M.ringT < 2.4) drawChirp(INSPIRAL + M.ringT);
       }
