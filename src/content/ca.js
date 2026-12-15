@@ -302,9 +302,10 @@ export const BEATS = [
 
   // ── CAPÍTOL 3 ───────────────────────────────────────────
   {
-    id: 'c3', chapter: 2, layout: 'card', who: PRESENTERS[2], sec: 6,
-    img: { k: 'sim', t: 'Simulació física' },
-    say: 'Tercera notícia: hem fotografiat el que no es pot veure.',
+    id: 'c3', chapter: 2, layout: 'card', who: PRESENTERS[2], sec: 10,
+    img: { k: 'sim', t: 'Simulació física: la llum d\'una estrella del fons, desviada per un forat negre que no es veu' },
+    say: 'Tercera notícia: hem fotografiat el que no es pot veure. (Deixeu un moment de silenci: la remor que sona és una sonificació real del forat negre del cúmul de Perseu, feta per la NASA amb dades del telescopi Chandra.) Mireu l\'estrella del fons: alguna cosa invisible la deforma i en fa un anell.',
+    sound: 'Sonificació de dades reals: ones de pressió del forat negre del cúmul de Perseu, pujades 57 i 58 octaves (NASA/CXC/SAO, K. Arcand, SYSTEM Sounds)',
   },
   {
     id: 'disc', chapter: 2, layout: 'line', pos: 'bl', who: PRESENTERS[2], sec: 36,
@@ -315,8 +316,8 @@ export const BEATS = [
       { l: 'fet', t: 'Un costat brilla més: el gas que s\'acosta a nosaltres sembla més brillant (efecte Doppler).' },
     ],
     src: 'EHT Collaboration, ApJL 875, L5 (2019)',
-    img: { k: 'sim', t: 'Simulació física: cada píxel segueix un raig de llum amb la relativitat general. El disc i el raig (jet) són inventats' },
-    say: 'Un forat negre no emet llum: és negre. El que veiem és el gas que hi cau, que gira, s\'escalfa fins a milions de graus i brilla. Aquesta imatge és una simulació, però feta de debò: l\'ordinador segueix cada raig de llum amb les equacions d\'Einstein. Per això veieu el disc per sobre i per sota: la gravetat corba la llum. I un costat brilla més que l\'altre perquè aquell gas ve cap a nosaltres a una velocitat enorme.',
+    img: { k: 'sim', t: 'Simulació física: cada píxel segueix un raig de llum amb la relativitat general. Raig (jet): Simulació. El raig és real; aquesta imatge, no' },
+    say: 'Un forat negre no emet llum: és negre. El que veiem és el gas que hi cau, que gira, s\'escalfa fins a milions de graus i brilla. Aquesta imatge és una simulació, però feta de debò: l\'ordinador segueix cada raig de llum amb les equacions d\'Einstein. Per això veieu el disc per sobre i per sota: la gravetat corba la llum, i la de darrere el forat ens arriba per dalt. Fixeu-vos també en els anells prims al voltant de l\'ombra: és llum que ha fet una volta sencera al forat abans d\'arribar-nos. I un costat brilla molt més que l\'altre perquè aquell gas ve cap a nosaltres a la meitat de la velocitat de la llum. El raig blau també és una simulació: M87* en té un de real, però aquesta imatge no és la seva.',
   },
   {
     id: 'eht', chapter: 2, layout: 'line', pos: 'tl', who: PRESENTERS[2], sec: 22,
@@ -327,20 +328,20 @@ export const BEATS = [
       { l: null, t: 'Veu tan fi com si llegíssiu un diari a Nova York des de París.' },
     ],
     src: 'ESO, eso1907 (2019)',
-    img: { k: 'sim', t: 'Simulació física. El raig blau (jet) és una recreació: M87* en té un de real' },
-    say: 'Per fotografiar-ne un caldria un telescopi enorme, així que se\'n fan servir molts: radiotelescopis de tot el planeta que observen alhora i després combinen les dades. És com tenir una antena de la mida de la Terra, capaç de llegir un diari a Nova York des de París.',
+    img: { k: 'sim', t: 'Simulació física. Raig (jet): Simulació. El raig és real; aquesta imatge, no' },
+    say: 'Mentre girem per veure\'l des de dalt, que és com el veiem nosaltres a M87*: per fotografiar-ne un caldria un telescopi enorme, així que se\'n fan servir molts. Radiotelescopis de tot el planeta observen alhora i després combinen les dades. És com tenir una antena de la mida de la Terra, capaç de llegir un diari a Nova York des de París. (Si voleu, premeu O i gireu el forat negre amb el ratolí; fletxa dreta per continuar.)',
   },
   {
     id: 'caiguda', chapter: 2, layout: 'line', pos: 'c', who: PRESENTERS[2], sec: 31,
-    kicker: 'Horitzó de successos',
+    kicker: 'Hem creuat l\'horitzó de successos',
     big: 'D\'aquí, ni la llum en surt.',
     claims: [
-      { l: 'fet', t: 'L\'ombra negra és unes 2,5 vegades més gran que l\'horitzó: la gravetat hi desvia la llum.' },
+      { l: 'fet', t: 'L\'ombra que vèiem des de fora no és l\'horitzó: és unes 2,5 vegades més gran, perquè la gravetat desvia la llum que hi passa a prop.' },
       { l: 'esp', t: 'Un túnel cap a un altre univers a dins? Especulació: des de fora no es pot observar.' },
     ],
-    src: 'ESO, eso1907 (2019)',
-    img: { k: 'sim', t: 'Simulació física' },
-    say: 'Ara hi caiem. La frontera d\'on ni tan sols la llum pot sortir és l\'horitzó de successos. L\'ombra que veiem és unes dues vegades i mitja més gran que l\'horitzó, perquè la gravetat corba la llum del voltant. I què hi ha a dins? Hi ha qui diu que un túnel cap a un altre univers. Això és especulació: des de fora, no ho podrem observar mai.',
+    src: 'EHT Collaboration, ApJL 875, L1 (2019) · NASA Goddard (2024)',
+    img: { k: 'sim', t: 'Simulació física: aberració i blueshift d\'algú que cau. El temps està comprimit' },
+    say: '(Mentre caiem, no parleu.) Ara hi caiem. Fixeu-vos: el cel de darrere s\'encongeix i la llum que ens arriba de costat es torna blava, perquè caiem a una velocitat enorme. I en creuar l\'horitzó de successos: negre i silenci. D\'aquí, ni la llum en surt. Compte: l\'ombra que vèiem des de fora no era l\'horitzó, sinó unes dues vegades i mitja més gran, perquè la gravetat desvia la llum del voltant. I què hi ha a dins? Hi ha qui diu que un túnel cap a un altre univers. Això és especulació: des de fora, no ho podrem observar mai.',
   },
   {
     id: 'silenci', chapter: 2, layout: 'void', who: PRESENTERS[2], sec: 6,
@@ -358,9 +359,9 @@ export const BEATS = [
     ],
     src: 'EHT Collaboration, ApJL 875, L1 i L4 (2019)',
     imgSeq: [
-      { k: 'sim', t: 'Simulació nítida' },
-      { k: 'sim', t: 'La mateixa simulació, a la resolució de l\'EHT' },
-      { k: 'dades', t: 'M87*: reconstrucció a partir de dades de ràdio (EHT)' },
+      { k: 'sim', t: 'Simulació (vista des de 17°, com M87*)' },
+      { k: 'sim', t: 'Resolució de l\'EHT: la mateixa simulació, borrosa (feix de 20 µas)' },
+      { k: 'dades', t: 'Reconstrucció a partir de dades: M87*, EHT, abril de 2017' },
     ],
     say: 'Tornem a mirar el forat negre, ara de cara. Així és com el veu la nostra simulació, amb tot detall. Però l\'EHT no té tanta resolució: el veuria així, borrós. I ara, la imatge de veritat: M87*, publicada el 2019. Té 6.500 milions de vegades la massa del Sol i està a 55 milions d\'anys llum. No és una foto com la d\'un mòbil: és una reconstrucció a partir de dades de ràdio, i el taronja és un color afegit. Quatre equips la van calcular per separat, sense parlar-se, i tots van obtenir el mateix anell.',
   },
@@ -483,24 +484,41 @@ export const BEATS = [
     say: 'I l\'últim misteri: els ORC, uns cercles de ràdio enormes, d\'un milió d\'anys llum. Compte: no els va descobrir el Webb, sinó un radiotelescopi australià, ASKAP, el 2019, i només es veuen en ràdio. La hipòtesi principal és que són ones de xoc, de vents de galàxies o del xoc de dos forats negres gegants. I els forats de cuc que potser heu llegit? Especulació.',
   },
   {
-    id: 'allunyament', chapter: 3, layout: 'line', pos: 'bl', who: PRESENTERS[3], sec: 21,
-    big: 'Com més lluny mirem…',
-    claims: [{ l: 'fet', t: 'Aquest punt és la Terra, fotografiada per la Voyager 1 a 6.000 milions de km (1990).' }],
-    src: 'NASA/JPL, PIA23645',
-    img: { k: 'real', t: 'Voyager 1, 14/2/1990 (PIA23645, versió restaurada el 2020)' },
-    say: 'Hem viatjat fins al límit. I des d\'allà, mirem enrere. Aquesta foto és real: la va fer la Voyager 1 el 1990, a 6.000 milions de quilòmetres. I aquest punt, que no arriba ni a un píxel, és la Terra. Tots nosaltres som aquí dins.',
+    id: 'vora', chapter: 3, layout: 'line', pos: 'bl', who: PRESENTERS[3], sec: 22,
+    kicker: 'Fins a la vora',
+    big: 'L\'univers que podem veure.',
+    claims: [
+      { l: 'fet', t: 'Més enllà no hi veiem: la llum no ha tingut temps d\'arribar-nos. La paret és la llum més antiga, el fons de microones, de fa 13.800 milions d\'anys.' },
+      { l: null, t: 'No hi ha un «fora»: l\'esfera és la part que podem veure, no una vora de l\'univers.' },
+    ],
+    src: 'ESA i Planck Collaboration, A&A 641, A6 (2020)',
+    img: { k: 'dades', t: 'Dades reals (Planck, ESA): mapa del fons de microones' },
+    say: 'Ens allunyem. Passem el camp profund del Webb, i encara més enllà, fins a la llum més antiga que existeix: el fons de microones, emès fa 13.800 milions d\'anys. Aquest mapa és real: el va fer el satèl·lit Planck. Ara, compte: l\'esfera és una fantasia. No hi ha un «fora» de l\'univers; aquesta bola és només la part que podem veure. I ara, tornem a casa.',
   },
   {
-    id: 'outro', chapter: 4, layout: 'outro', who: 'Tots', sec: 6,
-    big: '…més preguntes trobem.',
+    id: 'tornada', chapter: 3, layout: 'void', who: PRESENTERS[3], sec: 10,
+    img: { k: 'sim', t: 'Tornada: les mateixes simulacions de la presentació, en ordre invers' },
+    say: '(No parleu: deixeu que el viatge de tornada soni. Dura deu segons.)',
+  },
+  {
+    id: 'terra', chapter: 3, layout: 'line', pos: 'bl', who: PRESENTERS[3], sec: 16,
+    big: 'Som aquí.',
+    claims: [{ l: 'fet', t: 'Aquest punt blau és la Terra, fotografiada per la Voyager 1 a 6.000 milions de km, el 14 de febrer de 1990.' }],
+    src: 'NASA/JPL-Caltech, PIA23645',
+    img: { k: 'real', t: 'Imatge real (Voyager 1, 1990). Versió restaurada el 2020' },
+    say: '(Deixeu dos segons de silenci.) Aquesta foto és real. La va fer la Voyager 1 el 1990, des de 6.000 milions de quilòmetres. I aquest punt blau, que no arriba ni a un píxel, és la Terra. Som aquí. Tots.',
+  },
+  {
+    id: 'outro', chapter: 4, layout: 'outro', who: 'Tots', sec: 8,
+    big: 'Com més lluny mirem… més preguntes trobem.',
     question: 'Preguntes?',
-    img: { k: 'sim', t: 'Recreació: l\'univers s\'allunya fins a un punt' },
-    say: 'Com més lluny mirem, més preguntes trobem. Moltes gràcies. Teniu preguntes?',
+    img: { k: 'fant', t: 'Decoració: camp d\'estrelles' },
+    say: 'Com més lluny mirem, més preguntes trobem. Moltes gràcies. Teniu preguntes? (Deixeu aquesta pantalla quieta tota l\'estona que calgui.)',
   },
   {
     id: 'roll', chapter: 4, layout: 'roll', who: 'Tots', sec: 0,
     img: { k: 'fant', t: '' },
-    say: '(Torn de preguntes. Els crèdits i les fonts queden a la pantalla.)',
+    say: '(Crèdits i fonts: ensenyeu-los si el professor ho demana, o al final del torn de preguntes.)',
   },
 ];
 
@@ -524,6 +542,9 @@ export const SOURCES = [
   { org: 'FRB', what: 'Lorimer et al., Science 318, 777 (2007) · CHIME/FRB, Nature 587, 54 (2020) · CHIME/FRB, segon catàleg, arXiv:2601.09399 (2026) · Bochenek et al. (STARE2), Nature 587, 59 (2020) · Petroff et al., MNRAS 451, 3933 (2015) · Lingam i Loeb, ApJL 837, L23 (2017).' },
   { org: 'JWST', what: 'Labbé et al., Nature 616, 266 (2023) · Matthee et al., ApJ 963, 129 (2024) · de Graaff et al. (2025) · Naidu et al., arXiv:2511.21820 (2025).' },
   { org: 'ORCs', what: 'Norris et al., PASA 38, e003 (2021) · Norris et al., MNRAS 513, 1300 (2022) · Coil et al., Nature 625, 459 (2024).' },
+  { org: 'Forat negre', what: 'Luminet, A&A 75, 228 (1979) · James, von Tunzelmann, Franklin i Thorne, Class. Quantum Grav. 32, 065001 (2015) · NASA Goddard, «Black hole plunge» (Schnittman i Powell, 2024) · Novikov i Thorne (1973); Page i Thorne, ApJ 191, 499 (1974).' },
+  { org: 'So', what: 'Sonificació del cúmul de Perseu: NASA/CXC/SAO, K. Arcand, M. Russo i A. Santaguida (SYSTEM Sounds), 2022. Sense copyright reclamat (Chandra, política d\'ús).' },
+  { org: 'Planck', what: 'ESA i Planck Collaboration: mapa SMICA del fons de microones (PR3, 2018), via IRSA/IPAC · Planck 2018 VI, A&A 641, A6 (2020): edat de l\'univers, 13.787 ± 20 milions d\'anys.' },
 ];
 
 export const ROLL_END = 'Segells: fet provat · hipòtesi · especulació · fals. Etiquetes: imatge real · reconstrucció a partir de dades · simulació · metàfora. Les naus, la malla de l\'espai-temps i els models 3D són recreacions.';

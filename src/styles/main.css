@@ -295,87 +295,112 @@ button { font: inherit; color: inherit; }
   place-content: center;
   text-align: center;
 }
-.outro .t-line { max-width: 22ch; margin-inline: auto; }
+.outro .t-line {
+  max-width: 24ch;
+  margin-inline: auto;
+  transition: opacity 1.2s ease, transform 1.6s cubic-bezier(0.2, 0.7, 0.1, 1);
+}
 .outro__q {
-  margin: 0.4em 0 0;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
   font-stretch: 125%;
-  font-weight: 800;
-  font-size: 8.2vw;
-  letter-spacing: 0.02em;
+  font-weight: 900;
+  font-size: min(10.5vw, 24vh);
+  letter-spacing: 0.01em;
   line-height: 1;
   text-transform: uppercase;
   white-space: nowrap;
   font-kerning: none;
+  text-shadow: 0 0 60px rgba(0, 0, 0, 0.9);
+  opacity: 0;
+  transform: scale(0.94);
+  transition: opacity 1.4s ease 0.5s, transform 2.4s cubic-bezier(0.16, 0.8, 0.1, 1) 0.5s;
 }
+.beat--outro.is-q .t-line { opacity: 0; transform: translateY(-6vh); }
+.beat--outro.is-q .outro__q { opacity: 1; transform: none; }
 
-/* ── Crèdits finals ────────────────────────────────────────── */
+/* ── Crèdits finals: un sol full estàtic (s'ajusta amb fitRoll a main.js) ── */
 .roll {
   position: absolute;
   inset: 0;
-  overflow: hidden;
-  -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent);
-  mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent);
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.82), rgba(0, 0, 0, 0.94));
 }
 .roll__inner {
-  position: absolute;
-  left: 50%;
-  top: 100%;
-  width: min(70ch, 80vw);
-  transform: translateX(-50%);
-  text-align: center;
+  /* La mida base la fixa fitRoll (main.js) en px; tot el que hi ha a dins va en em */
+  width: min(1600px, 94vw);
+  display: grid;
+  grid-template-columns: minmax(0, 0.62fr) minmax(0, 3fr);
+  column-gap: 3em;
+  align-items: start;
+  font-size: 15px;
 }
 .roll__title {
+  grid-column: 1;
   font-stretch: 125%;
   font-weight: 800;
-  font-size: clamp(2rem, 5vw, 6rem);
-  letter-spacing: 0.08em;
-  margin: 0 0 12vh;
+  font-size: 2.3em;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  margin: 0 0 1em;
 }
-.roll__group { margin: 0 0 7vh; }
+.roll__group { grid-column: 1; margin: 0 0 1.1em; }
 .roll__role {
   display: block;
   font-family: var(--f-serif);
   font-style: italic;
-  font-size: clamp(1rem, 1.6vw, 2rem);
-  color: var(--dust);
-  margin-bottom: 0.6em;
+  font-size: 0.95em;
+  color: #c9d2d8;
+  margin-bottom: 0.2em;
 }
 .roll__name {
   display: block;
   font-stretch: 118%;
   font-weight: 700;
-  font-size: clamp(1.2rem, 2.2vw, 2.8rem);
-  letter-spacing: 0.24em;
+  font-size: 1.1em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
+}
+.roll__sources {
+  grid-column: 2;
+  grid-row: 1 / span 8;
+  columns: 3;
+  column-gap: 2em;
 }
 .roll__heading {
   display: block;
+  column-span: all;
   font-family: var(--f-serif);
-  font-size: clamp(1.4rem, 2.4vw, 3rem);
-  margin: 14vh 0 5vh;
+  font-size: 1.6em;
+  margin: 0 0 0.6em;
 }
 .roll__source {
-  display: grid;
-  grid-template-columns: 12ch 1fr;
-  gap: 1.6vw;
+  display: block;
+  break-inside: avoid;
   text-align: left;
-  margin: 0 0 2.6vh;
-  font-size: clamp(0.85rem, 1.15vw, 1.45rem);
-  line-height: 1.4;
+  margin: 0 0 0.7em;
+  font-size: 0.86em;
+  line-height: 1.36;
 }
 .roll__source b {
+  display: block;
   font-stretch: 112%;
   font-weight: 700;
   letter-spacing: 0.08em;
   color: var(--accent);
-  text-align: right;
 }
-.roll__source span { color: rgba(234, 241, 245, 0.78); }
+.roll__source span { color: #e2e8ec; }
 .roll__end {
   display: block;
-  margin: 14vh 0 0;
-  font-size: clamp(0.8rem, 1vw, 1.2rem);
-  color: var(--dust);
+  column-span: all;
+  margin: 1em 0 0;
+  font-size: 0.95em;
+  color: #c9d2d8;
 }
 
 /* ── Etiquetes d'Europa ────────────────────────────────────── */
@@ -1082,8 +1107,6 @@ body.photo-zoom #kindtag { opacity: 0 !important; }
 .compare .block { top: 9%; }
 .compare .claims { max-width: 40ch; }
 
-/* Crèdits finals: la pàgina de fonts queda fixa al final */
-.roll__inner { top: 0; }
 
 /* ══ Moments en temps real ═══════════════════════════════════ */
 .moment { position: absolute; inset: 0; visibility: hidden; opacity: 0; }
@@ -1117,29 +1140,42 @@ body.photo-zoom #kindtag { opacity: 0 !important; }
 .pale {
   position: absolute;
   margin: 0;
-  right: 7vw;
+  right: 6vw;
   top: 50%;
-  height: 80vh;
+  height: 84vh;
   aspect-ratio: 1;
   translate: 0 -50%;
   visibility: hidden;
   opacity: 0;
 }
-.pale img { width: 100%; height: 100%; display: block; }
+.pale__box { position: absolute; inset: 0; overflow: hidden; background: #000; }
+.pale__wide, .pale__crop {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: none;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.pale__crop {
+  opacity: 0;
+  -webkit-mask-image: radial-gradient(closest-side, #000 70%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 70%, transparent 100%);
+}
 .pale__ring {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 7vh;
-  height: 7vh;
-  margin: -3.5vh 0 0 -3.5vh;
+  width: 9vh;
+  height: 9vh;
+  margin: -4.5vh 0 0 -4.5vh;
   border: 2.5px solid #fff;
   border-radius: 50%;
   box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.5);
 }
 .pale__lab {
   position: absolute;
-  left: calc(50% + 4.6vh);
+  left: calc(50% + 5.6vh);
   top: calc(50% - 0.7em);
   font-weight: 700;
   font-size: clamp(1.2rem, 1.7vw, 2.2rem);
@@ -1355,3 +1391,17 @@ body.photo-zoom #kindtag { opacity: 0 !important; }
   font: 500 clamp(0.7rem, 0.85vw, 1rem) / 1 var(--f-sans);
   color: #7d8792;
 }
+
+/* «Som aquí.»: apareix quan la Terra ja està marcada (ho fa el moment) */
+.beat[data-id='terra'] .block { transition: opacity 1s ease; }
+.beat[data-id='terra']:not(.is-shown) .block { opacity: 0; }
+.beat[data-id='terra'] .t-line { font-size: clamp(3rem, 7vw, 9rem); }
+
+/* Etiqueta del tipus d'imatge: diverses files (dades + fantasia, so real) */
+.kindtag__row { display: block; }
+.kindtag__row + .kindtag__row { margin-top: 0.45em; }
+.kind--sound { border-color: #9ad7ff; color: #d8f0ff; }
+
+/* Mode òrbita (tecla O) */
+body.is-orbit #stage .beat { opacity: 0.18 !important; transition: opacity 0.6s; }
+body.is-orbit { cursor: grab; }

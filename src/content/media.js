@@ -22,6 +22,7 @@ import paleBlueDot from '../assets/media/pale-blue-dot.jpg';
 import goldenRecord from '../assets/media/golden-record.jpg';
 import goldenInstall from '../assets/media/golden-record-install.jpg';
 import paleCrop from '../assets/media/pale-blue-dot-crop.jpg';
+import paleEarth from '../assets/media/pale-blue-dot-earth.jpg';
 import m87Square from '../assets/media/eht-m87-square.jpg';
 import jades0 from '../assets/media/jades-0.jpg';
 import jades1 from '../assets/media/jades-1.jpg';
@@ -148,6 +149,13 @@ export const MEDIA = {
     credit: 'NASA/JPL-Caltech',
     url: 'https://photojournal.jpl.nasa.gov/catalog/PIA23645',
   },
+  'pale-blue-dot-earth': {
+    kind: 'real', color: 'color aproximat',
+    src: paleEarth, id: 'PIA23645', mission: 'Voyager 1', year: '14 de febrer de 1990',
+    caption: 'Ampliació de la foto original al voltant de la Terra (480 × 480 píxels de 5.230).',
+    credit: 'NASA/JPL-Caltech',
+    url: 'https://photojournal.jpl.nasa.gov/catalog/PIA23645',
+  },
   'eht-m87-square': {
     kind: 'dades', color: 'ràdio, color fals',
     src: m87Square, id: 'eso1907a', mission: 'Event Horizon Telescope', year: '10 d\'abril de 2019',
@@ -185,6 +193,7 @@ export const MEDIA = {
 
 // Crèdits de textures (no són fotos, però es basen en dades reals)
 export const TEXTURE_CREDITS = [
+  'Fons de microones: mapa SMICA de Planck (PR3, 2018), ESA i Planck Collaboration, via IRSA/IPAC. Reprojectat a equirectangular i recolorit (escala per rang, no en µK).',
   'Textures de Júpiter i Saturn: Solar System Scope (CC BY 4.0), basades en dades de NASA.',
   'Mapa d\'Europa: mosaic global de Voyager i Galileo (USGS Astrogeology / NASA, domini públic).',
 ];

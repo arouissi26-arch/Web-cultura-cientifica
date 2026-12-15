@@ -89,9 +89,13 @@ function wipe(layer, beat, { full = false, align = null, zoom = null, to = null 
   });
 }
 
-// Pale Blue Dot: la foto real amb la Terra marcada
-function paleDot(layer, beat) {
-  const M = MEDIA['pale-blue-dot-crop'];
+// Pale Blue Dot: la foto real sencera i un zoom fins a la Terra (foto original de 5.230 px, PIA23645)
+// La Terra és al píxel (3110, 2686) de l'original; el retall final són 480 × 480 px originals.
+function paleDot(layer, beat, items) {
+  const W0 = MEDIA['pale-blue-dot'];
+  const C = MEDIA['pale-blue-dot-earth'];
+  const FX = 3110 / 5230, FY = 2686 / 5175; // posició de la Terra a la foto sencera
+  const ZMAX = 5230 / 480; // ampliació fins al retall
   return base({
     id: 'pale',
     from: beat.id,
@@ -99,15 +103,72 @@ function paleDot(layer, beat) {
     layer,
     build(m) {
       m.el.innerHTML =
-        `<figure class="pale"><img src="${M.src}" alt="${esc(M.caption)}" draggable="false">` +
-        `<span class="pale__ring"></span><span class="pale__lab">La Terra</span>` +
-        `<figcaption>${kindHTML('real', `${M.mission}, ${M.year}`)}<span class="pale__cred">${esc(M.credit)} · ${esc(M.id)}</span></figcaption></figure>`;
-      const tl = gsap.timeline({ paused: true });
+        `<figure class="pale"><div class="pale__box">` +
+        `<img class="pale__wide" src="${W0.src}" alt="${esc(W0.caption)}" draggable="false">` +
+        `<img class="pale__crop" src="${C.src}" alt="${esc(C.caption)}" draggable="false">` +
+        `<span class="pale__ring"></span><span class="pale__lab">La Terra</span></div>` +
+        `<figcaption>${kindHTML('real', 'Imatge real (Voyager 1, 1990)')}<span class="pale__cred">${esc(W0.credit)} · ${esc(W0.id)} · ${esc(W0.year)}</span></figcaption></figure>`;
+      const box = m.el.querySelector('.pale__box');
+      const wide = m.el.querySelector('.pale__wide');
+      const crop = m.el.querySelector('.pale__crop');
+      const st = { z: 0 };
+      const apply = () => {
+        const S = box.clientWidth || 600;
+        const s = Math.pow(ZMAX, st.z);
+        const k = gsap.utils.clamp(0, 1, st.z / 0.35);
+        const ke = k * k * (3 - 2 * k);
+        // On és la Terra a la pantalla: centrada a mesura que s'amplia
+        const ex = S / 2 + (1 - ke) * (FX - 0.5) * S;
+        const ey = S / 2 + (1 - ke) * (FY - 0.5) * S * (5175 / 5230);
+        const wW = S * s, wH = S * s * (5175 / 5230);
+        wide.style.width = `${wW}px`;
+        wide.style.height = `${wH}px`;
+        wide.style.transform = `translate(${ex - FX * wW}px, ${ey - FY * wH}px)`;
+        // Retall d'alta resolució (480 px originals) superposat exactament al seu lloc
+        const cW = (wW * 480) / 5230;
+        crop.style.width = crop.style.height = `${cW}px`;
+        crop.style.transform = `translate(${ex - cW / 2}px, ${ey - cW / 2}px)`;
+        crop.style.opacity = gsap.utils.clamp(0, 1, (st.z - 0.62) / 0.25).toFixed(3);
+      };
+      m.apply = apply;
+      const tl = gsap.timeline({ paused: true, onUpdate: apply, onStart: apply });
       const fig = m.el.querySelector('.pale');
-      tl.fromTo(fig, { autoAlpha: 0, scale: 1.08 }, { autoAlpha: 1, scale: 1, duration: 2.2, ease: 'power2.out' }, 3.4);
-      tl.fromTo(m.el.querySelector('.pale__ring'), { autoAlpha: 0, scale: 3 }, { autoAlpha: 1, scale: 1, duration: 1, ease: 'expo.out' }, 5.4);
-      tl.fromTo(m.el.querySelector('.pale__lab'), { autoAlpha: 0, x: -10 }, { autoAlpha: 1, x: 0, duration: 0.6 }, 5.9);
+      const item = items.get(beat.id);
+      tl.call(() => item?.el.classList.remove('is-shown'), null, 0);
+      tl.fromTo(fig, { autoAlpha: 0 }, { autoAlpha: 1, duration: 1.4, ease: 'power2.out' }, 0.2);
+      tl.fromTo(st, { z: 0 }, { z: 1, duration: 4.6, ease: 'power2.inOut' }, 1.8);
+      tl.fromTo(m.el.querySelector('.pale__ring'), { autoAlpha: 0, scale: 3 }, { autoAlpha: 1, scale: 1, duration: 1, ease: 'expo.out' }, 6.4);
+      tl.fromTo(m.el.querySelector('.pale__lab'), { autoAlpha: 0, x: -10 }, { autoAlpha: 1, x: 0, duration: 0.6 }, 6.8);
+      tl.call(() => item?.el.classList.add('is-shown'), null, 7.2);
       m.tl = tl;
+      window.addEventListener('resize', () => m.on && apply());
+    },
+    onEnter(m) {
+      m.apply();
+    },
+    onLeave(m) {
+      // Fora ràpid: no s'ha de barrejar amb la frase final
+      gsap.to(m.el, { autoAlpha: 0, duration: 0.2, overwrite: true });
+    },
+  });
+}
+
+// PREGUNTES?: la frase final i, després, la pregunta a pantalla completa (es queda quieta)
+function preguntes(layer, beat, items) {
+  return base({
+    id: 'preguntes',
+    from: beat.id,
+    to: beat.id,
+    layer,
+    build(m) {
+      const item = items.get(beat.id);
+      const tl = gsap.timeline({ paused: true });
+      tl.call(() => item?.el.classList.remove('is-q'), null, 0);
+      tl.call(() => item?.el.classList.add('is-q'), null, 4.2);
+      m.tl = tl;
+    },
+    onLeave() {
+      items.get(beat.id)?.el.classList.remove('is-q');
     },
   });
 }
@@ -254,7 +315,7 @@ function gwDades(layer, beat, plot) {
   });
 }
 
-export function createMoments({ BEATS, audio, bh, gwPlot, reducedMotion }) {
+export function createMoments({ BEATS, items, audio, bh, gwPlot, reducedMotion }) {
   const layer = document.getElementById('wipes');
   const list = [];
   const byId = Object.fromEntries(BEATS.map((b, i) => [b.id, i]));
@@ -267,7 +328,8 @@ export function createMoments({ BEATS, audio, bh, gwPlot, reducedMotion }) {
   list.push(m87(layer, BEATS[byId.m87], 'mites-fn', bh));
   list.push(frb(layer, BEATS[byId.frb], audio));
   list.push(gwDades(layer, BEATS[byId.dades], gwPlot));
-  list.push(paleDot(layer, BEATS[byId.allunyament]));
+  list.push(paleDot(layer, BEATS[byId.terra], items));
+  list.push(preguntes(layer, BEATS[byId.outro], items));
   for (const m of list) {
     m.i0 = byId[m.from];
     m.i1 = byId[m.to];

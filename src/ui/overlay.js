@@ -179,8 +179,6 @@ export function addIn(tl, item, at, dur = 1.6) {
     }
     case 'outro':
       tl.fromTo(parts.bigSplit.words, { yPercent: 110 }, { yPercent: 0, duration: 1.1 * k, stagger: 0.08 * k, ease: 'expo.out' }, at);
-      tl.fromTo(parts.qSplit.chars, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5 * k, stagger: { each: 0.06 * k, from: 'center' }, ease: 'power2.out' }, at + 0.8 * k);
-      tl.fromTo(parts.q, { letterSpacing: '0.5em', scale: 0.92 }, { letterSpacing: '0.02em', scale: 1, duration: 1.6 * k, ease: 'expo.out' }, at + 0.8 * k);
       break;
     case 'roll':
     case 'void':
@@ -227,8 +225,9 @@ export function createKindTag() {
   const el = document.getElementById('kindtag');
   let last = '';
   return {
-    set(kind, detail) {
-      const key = `${kind}|${detail}`;
+    // kind/detail: etiqueta principal · extra: segona etiqueta ({k, t}) · sound: text del so real
+    set(kind, detail, extra = null, sound = '') {
+      const key = `${kind}|${detail}|${extra?.k}|${extra?.t}|${sound}`;
       if (key === last) return;
       last = key;
       if (!kind || !IMAGE_KINDS[kind]) {
@@ -237,7 +236,10 @@ export function createKindTag() {
       }
       gsap.killTweensOf(el);
       gsap.fromTo(el, { autoAlpha: 0, x: -8 }, { autoAlpha: 1, x: 0, duration: 0.45, ease: 'power2.out', overwrite: true });
-      el.innerHTML = kindHTML(kind, detail);
+      el.innerHTML =
+        `<span class="kindtag__row">${kindHTML(kind, detail)}</span>` +
+        (extra && IMAGE_KINDS[extra.k] ? `<span class="kindtag__row">${kindHTML(extra.k, extra.t)}</span>` : '') +
+        (sound ? `<span class="kindtag__row"><span class="kind kind--sound"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6h3l4-3v10l-4-3H3z" fill="currentColor"/><path d="M12 5.5c1 .8 1 4.2 0 5" stroke="currentColor" stroke-width="1.4" fill="none"/></svg><b>So real</b></span><span class="kind__t">${esc(sound)}</span></span>` : '');
     },
     hide() {
       last = '';

@@ -54,12 +54,13 @@ function makePath(A, B) {
   };
 }
 
-export function createDirector({ engine, P, items, audio, moments, onBeatChange, reducedMotion, hooks = [] }) {
+export function createDirector({ engine, P, items, audio, moments, onBeatChange, onSegStart, onCall, reducedMotion, hooks = [] }) {
   const rig = engine.rig;
   const tl = gsap.timeline({ paused: true });
   const beats = [];
   let t = 0;
   let lastAudio = 'title';
+  let initDone = false; // durant la inicialització del timeline no s'ha de disparar cap esdeveniment
 
   BEATS.forEach((b, i) => {
     const s = STORY[b.id];
@@ -78,7 +79,65 @@ export function createDirector({ engine, P, items, audio, moments, onBeatChange,
       const ease = s.ease || 'power2.inOut';
 
       // Càmera
-      if (s.cam.via) {
+      if (s.cam.shots) {
+        // Muntatge de plans curts amb talls secs (tornada): cada pla és un travelling cap endavant
+        const shots = s.cam.shots;
+        const pr = { u: 0 };
+        const v = new THREE.Vector3();
+        tl.fromTo(
+          pr,
+          { u: 0 },
+          {
+            u: 1,
+            duration: dur,
+            ease: 'none',
+            immediateRender: false,
+            onUpdate: () => {
+              let k = 0;
+              while (k < shots.length - 1 && pr.u >= shots[k + 1].at) k++;
+              const sh = shots[k];
+              const span = (shots[k + 1]?.at ?? 1) - sh.at;
+              const q = gsap.parseEase(sh.ease || 'power1.in')(Math.min(1, Math.max(0, (pr.u - sh.at) / span)));
+              v.fromArray(sh.p0).lerp(v.clone().fromArray(sh.p1), q);
+              rig.x = v.x; rig.y = v.y; rig.z = v.z;
+              v.fromArray(sh.l0).lerp(v.clone().fromArray(sh.l1 || sh.l0), q);
+              rig.tx = v.x; rig.ty = v.y; rig.tz = v.z;
+              rig.fov = sh.f0 + ((sh.f1 ?? sh.f0) - sh.f0) * q;
+            },
+          },
+          start,
+        );
+      } else if (s.cam.pts) {
+        // Trajectòria per diversos punts (corba de Catmull-Rom): caiguda, viatge de tornada
+        const A = camVals(STORY[BEATS[i - 1].id].cam);
+        const B = camVals(s.cam);
+        const v3 = (a) => new THREE.Vector3(a[0], a[1], a[2]);
+        const cp = new THREE.CatmullRomCurve3([new THREE.Vector3(A.x, A.y, A.z), ...s.cam.pts.map(v3), new THREE.Vector3(B.x, B.y, B.z)], false, 'centripetal');
+        const cl = new THREE.CatmullRomCurve3([new THREE.Vector3(A.tx, A.ty, A.tz), ...s.cam.lpts.map(v3), new THREE.Vector3(B.tx, B.ty, B.tz)], false, 'centripetal');
+        const fovs = s.cam.fovs || [A.fov, B.fov];
+        const pr = { u: 0 };
+        const tp = new THREE.Vector3(), tlk = new THREE.Vector3();
+        tl.fromTo(
+          pr,
+          { u: 0 },
+          {
+            u: 1,
+            duration: dur,
+            ease: s.camEase || ease,
+            immediateRender: false,
+            onUpdate: () => {
+              cp.getPoint(pr.u, tp);
+              cl.getPoint(pr.u, tlk);
+              rig.x = tp.x; rig.y = tp.y; rig.z = tp.z;
+              rig.tx = tlk.x; rig.ty = tlk.y; rig.tz = tlk.z;
+              const f = pr.u * (fovs.length - 1);
+              const k = Math.min(Math.floor(f), fovs.length - 2);
+              rig.fov = fovs[k] + (fovs[k + 1] - fovs[k]) * (f - k);
+            },
+          },
+          start,
+        );
+      } else if (s.cam.via) {
         const v = camVals({ p: s.cam.via, l: s.cam.l, fov: (s.cam.fov ?? 40) + 14 });
         tl.to(rig, { ...v, duration: dur * 0.55, ease: 'power3.in' }, start);
         tl.to(rig, { ...camVals(s.cam), duration: dur * 0.45, ease: 'power3.out' }, start + dur * 0.55);
@@ -100,6 +159,10 @@ export function createDirector({ engine, P, items, audio, moments, onBeatChange,
         if (s.jump) tl.to(P, { ...s.params, duration: 0.02, ease: 'none' }, start + dur * 0.37);
         else tl.to(P, { ...s.params, duration: dur, ease: s.card ? 'power2.inOut' : ease }, start);
       }
+      // Pista de paràmetres dins del beat: [{ at, d, p, ease }] (fraccions de la durada)
+      if (s.track) for (const k of s.track) tl.to(P, { ...k.p, duration: Math.max(dur * k.d, 0.01), ease: k.ease || 'power1.inOut' }, start + dur * k.at);
+      // Esdeveniments puntuals (sons, flaixos): només si es reprodueix endavant a velocitat normal
+      if (s.calls) for (const [f, name] of s.calls) tl.call(() => initDone && !fast && enabled && onCall?.(name), null, start + dur * f);
       if (s.after) tl.to(P, { ...s.after, duration: 0.05, ease: 'none' }, end - 0.05);
       if (s.fadeIn) {
         tl.to(P, { fade: 1, duration: dur * 0.34, ease: 'power2.in' }, start);
@@ -122,14 +185,8 @@ export function createDirector({ engine, P, items, audio, moments, onBeatChange,
 
       // Text
       if (b.layout === 'roll') {
-        tl.fromTo(item.el, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6 }, start);
-        // Puja des de sota i s'atura amb l'última pàgina (fonts) a la pantalla
-        tl.fromTo(
-          item.parts.inner,
-          { y: () => item.parts.roll.offsetHeight },
-          { y: () => Math.min(0, item.parts.roll.offsetHeight * 0.92 - item.parts.inner.offsetHeight), duration: dur, ease: 'none' },
-          start,
-        );
+        // Crèdits estàtics (s'ajusten a la pantalla): no depenen de cap mesura feta en construir el timeline
+        tl.fromTo(item.el, { autoAlpha: 0 }, { autoAlpha: 1, duration: Math.min(1.2, dur * 0.5) }, start + Math.min(0.4, dur * 0.2));
       } else if (b.layout !== 'void') {
         let at;
         if (s.card) at = start + dur * 0.5;
@@ -162,6 +219,7 @@ export function createDirector({ engine, P, items, audio, moments, onBeatChange,
 
   // Inicialitza totes les interpolacions en ordre i torna a l'inici
   tl.progress(1).progress(0);
+  initDone = true;
 
   const idxOf = (id) => beats.findIndex((b) => b.id === id);
   const chapterStart = [0, 1, 2, 3].map((c) => beats.find((b) => b.chapter === c));
@@ -172,7 +230,9 @@ export function createDirector({ engine, P, items, audio, moments, onBeatChange,
   window.addEventListener('resize', () => {
     tl.invalidate();
     const now = tl.time();
+    initDone = false;
     tl.progress(1).progress(0).time(now);
+    initDone = true;
   });
 
   // ── Navegació per passos (com diapositives) ──────────────
@@ -334,6 +394,7 @@ export function createDirector({ engine, P, items, audio, moments, onBeatChange,
       const forward = seg > segIdx;
       segIdx = seg;
       const s = beats[seg].story;
+      onSegStart?.(beats[seg], forward && !fast && enabled);
       if (forward && !fast && enabled) {
         if (s.card) {
           audio.whoosh({ dur: Math.min(s.dur * 0.6, 3.4), intensity: 1 });
@@ -366,6 +427,7 @@ export function createDirector({ engine, P, items, audio, moments, onBeatChange,
         const cue = b.story.cue;
         if (cue === 'geyser') audio.hiss({ dur: 3, intensity: 1 });
         if (cue === 'swell') audio.swell({ dur: 7 });
+        if (cue === 'resolve') audio.resolve({ dur: 16 });
         if (cue === 'collapse') audio.impact({ intensity: 1.1, low: 26 });
       }
       onBeatChange?.(b, old);
@@ -383,6 +445,8 @@ export function createDirector({ engine, P, items, audio, moments, onBeatChange,
   }
 
   function sceneVisible(name, seg) {
+    // El viatge de tornada travessa tot el món: totes les escenes alhora
+    if (beats[seg].story.allScenes && tl.time() > beats[seg].start + 0.01 && tl.time() < beats[seg].time - 0.01) return true;
     const r = ranges[name];
     const i = currentIndex();
     return (i >= r[0] && i <= r[1]) || (seg >= r[0] && seg <= r[1]);
