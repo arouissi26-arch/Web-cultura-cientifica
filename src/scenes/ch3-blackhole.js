@@ -1,19 +1,94 @@
 import * as THREE from 'three';
 import m87Url from '../assets/media/eht-m87-square.jpg';
 import sgraUrl from '../assets/media/eht-sgra-square.jpg';
-import { NOISE, AFMHOT } from './glsl.js';
+import { NOISE } from './glsl.js';
 import { W } from '../core/world.js';
 
-// Capítol 3: Les primeres fotos de forats negres.
+// ─────────────────────────────────────────────────────────────
+//  Capítol 3: el forat negre.
+//  Unitats: radi de Schwarzschild rs = 1 (horitzó). L'ombra (vista de lluny) fa 3√3/2 ≈ 2,6 rs:
+//  unes 2,6 vegades el radi de l'horitzó. El disc comença a l'última òrbita estable (ISCO = 3 rs).
+//  Què és física i què no (també a INVESTIGACION-AGUJERO-NEGRO.md):
+//   · FÍSICA: geodèsiques de Schwarzschild (cada píxel), imatges secundàries del disc (n = 1, 2),
+//     Doppler relativista + corriment gravitacional (g), intensitat bolomètrica ∝ g⁴, color de cos
+//     negre a la temperatura observada g·T, perfil de temperatura de Novikov–Thorne en l'aproximació
+//     newtoniana (parell nul a l'ISCO), aberració i Doppler d'un observador que cau (caiguda).
+//   · APROXIMAT: la temperatura absoluta s'escala perquè caigui al visible (un disc real al voltant
+//     d'un forat negre supermassiu emet sobretot en ultraviolat); la imatge passa per un estirament
+//     de contrast (I^0,6), com les imatges astronòmiques, perquè la vora exterior no desaparegui.
+//   · INVENTAT: la textura turbulenta del gas i el raig (jet).
+// ─────────────────────────────────────────────────────────────
 export const BH_SHADOW = 2.6;
-const R_IN = 4.0;
-const R_OUT = 26;
+const R_IN = 3.0; // ISCO de Schwarzschild: 6GM/c² = 3 rs
+const R_OUT = 24;
 
-export function createBlackHole(engine) {
+// Soroll periòdic en (φ, log r) per a la turbulència del disc: filaments allargats en la direcció
+// de la rotació. Es calcula un sol cop (amb mipmaps: sense parpelleig quan es veu lluny).
+function diskNoise(NX = 512, NY = 256) {
+  const data = new Uint8Array(NX * NY * 4);
+  const layer = (seed, octs) => {
+    const out = new Float32Array(NX * NY);
+    let amp = 0.5;
+    for (const [cx, cy] of octs) {
+      const g = new Float32Array(cx * cy);
+      for (let i = 0; i < g.length; i++) {
+        let h = Math.imul(i + 1, 374761393) ^ Math.imul(seed * 977 + cx * 31 + cy, 668265263);
+        h = Math.imul(h ^ (h >>> 13), 1274126177);
+        g[i] = ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+      }
+      const at = (i, j) => g[(j % cy) * cx + (i % cx)];
+      for (let y = 0; y < NY; y++) {
+        const fy = (y / NY) * cy, j = Math.floor(fy), ty = fy - j, sy = ty * ty * (3 - 2 * ty);
+        for (let x = 0; x < NX; x++) {
+          const fx = (x / NX) * cx, i = Math.floor(fx), tx = fx - i, sx = tx * tx * (3 - 2 * tx);
+          const a = at(i, j) + (at(i + 1, j) - at(i, j)) * sx;
+          const b = at(i, j + 1) + (at(i + 1, j + 1) - at(i, j + 1)) * sx;
+          out[y * NX + x] += (a + (b - a) * sy - 0.5) * 2 * amp;
+        }
+      }
+      amp *= 0.55;
+    }
+    return out;
+  };
+  // R: grumolls (escala gran) · G: filaments prims (molt més fins en radi que en angle)
+  const A = layer(3, [[5, 6], [10, 12], [20, 24], [40, 48]]);
+  const B = layer(7, [[8, 40], [16, 80], [32, 160], [64, 256]]);
+  for (let k = 0; k < NX * NY; k++) {
+    data[k * 4] = Math.max(0, Math.min(255, (A[k] * 0.5 + 0.5) * 255));
+    data[k * 4 + 1] = Math.max(0, Math.min(255, (B[k] * 0.5 + 0.5) * 255));
+    data[k * 4 + 3] = 255;
+  }
+  const t = new THREE.DataTexture(data, NX, NY, THREE.RGBAFormat);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.magFilter = THREE.LinearFilter;
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.generateMipmaps = true;
+  t.needsUpdate = true;
+  return t;
+}
+
+// Halton (2, 3): desplaçaments subpíxel per a l'antialiàsing temporal
+const HALTON = Array.from({ length: 8 }, (_, i) => {
+  const h = (b, n) => {
+    let f = 1, r = 0;
+    for (let k = n; k > 0; k = Math.floor(k / b)) {
+      f /= b;
+      r += f * (k % b);
+    }
+    return r;
+  };
+  return [h(2, i + 1) - 0.5, h(3, i + 1) - 0.5];
+});
+
+const FULLSCREEN_VS = /* glsl */ `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
+
+export function createBlackHole(engine, { reducedMotion = false } = {}) {
   const group = new THREE.Group();
+  const low = engine.lowQuality;
 
-  // ── Disc d'acreció: partícules en òrbita kepleriana ──────
-  const N = engine.lowQuality ? 22000 : 44000;
+  // ── Disc de partícules: NOMÉS sense traçat de raigs (?nobh) ─────
+  // Amb el traçat, el disc el dibuixa el mateix shader (un sol disc: res dins de l'ombra).
+  const N = low ? 22000 : 44000;
   const aR = new Float32Array(N);
   const aA = new Float32Array(N);
   const aY = new Float32Array(N);
@@ -22,7 +97,6 @@ export function createBlackHole(engine) {
     const r = R_IN + (R_OUT - R_IN) * Math.pow(Math.random(), 1.7);
     aR[i] = r;
     aA[i] = Math.random() * Math.PI * 2;
-    // Gruix gaussià que creix cap enfora
     const g = (Math.random() + Math.random() + Math.random() - 1.5) * 0.6;
     aY[i] = g * (0.06 + 0.025 * r);
     aS[i] = Math.random();
@@ -45,72 +119,41 @@ export function createBlackHole(engine) {
       void main(){
         float w = 9.0 * pow(aR, -1.5);
         float ang = aA + uClock * w;
-        // Petites turbulències: grumolls que giren amb el gas
-        float clump = 0.6 + 0.4 * sin(ang * 3.0 + aR * 1.7 + aS * 6.0);
         vec3 p = vec3(cos(ang) * aR, aY, sin(ang) * aR);
         vec4 wp = modelMatrix * vec4(p, 1.0);
         vec4 mv = viewMatrix * wp;
         gl_Position = projectionMatrix * mv;
-        // Efecte Doppler: el costat que s'acosta brilla més
         vec3 vel = normalize(mat3(modelMatrix) * vec3(-sin(ang), 0.0, cos(ang)));
         vec3 toCam = normalize(cameraPosition - wp.xyz);
         float beam = pow(1.0 + 0.62 * dot(vel, toCam), 3.0);
         float t = smoothstep(${R_IN.toFixed(1)}, ${R_OUT.toFixed(1)}, aR);
-        vec3 hot = vec3(1.0, 0.9, 0.72) * 3.2;
-        vec3 mid = vec3(1.0, 0.45, 0.12) * 1.3;
-        vec3 cold = vec3(0.4, 0.06, 0.02) * 0.55;
-        vCol = mix(mix(hot, mid, smoothstep(0.0, 0.35, t)), cold, smoothstep(0.35, 1.0, t));
-        vA = uAlpha * beam * clump * (0.35 + 0.65 * aS);
-        gl_PointSize = max((0.55 + aS * 1.3) * uPixel * (90.0 / -mv.z), 0.75 * uPixel);
+        vCol = mix(mix(vec3(1.0, 0.9, 0.72) * 3.2, vec3(1.0, 0.45, 0.12) * 1.3, smoothstep(0.0, 0.35, t)), vec3(0.4, 0.06, 0.02) * 0.55, smoothstep(0.35, 1.0, t));
+        vA = uAlpha * beam * (0.35 + 0.65 * aS);
+        float s = (0.55 + aS * 1.3) * uPixel * (90.0 / -mv.z);
+        float m = 1.5 * uPixel;
+        vA *= min(1.0, s * s / (m * m));
+        gl_PointSize = max(s, m);
       }
     `,
     fragmentShader: /* glsl */ `
       varying vec3 vCol; varying float vA;
       void main(){
         float d = length(gl_PointCoord - 0.5);
-        float a = smoothstep(0.5, 0.05, d);
-        gl_FragColor = vec4(vCol * a * vA * 0.42, 1.0);
+        gl_FragColor = vec4(vCol * smoothstep(0.5, 0.05, d) * vA * 0.42, 1.0);
       }
     `,
   });
   const disk = new THREE.Points(geo, diskMat);
   disk.frustumCulled = false;
 
-  // Resplendor difús del disc, sota les partícules
-  const hazeMat = new THREE.ShaderMaterial({
-    transparent: true,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-    side: THREE.DoubleSide,
-    uniforms: { uAlpha: { value: 0 }, uTime: { value: 0 } },
-    vertexShader: /* glsl */ `varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
-    fragmentShader: /* glsl */ `
-      ${NOISE}
-      uniform float uAlpha; uniform float uTime;
-      varying vec2 vP;
-      void main(){
-        float r = length(vP);
-        float a = atan(vP.y, vP.x);
-        float t = (r - ${R_IN.toFixed(1)}) / ${(R_OUT - R_IN).toFixed(1)};
-        if (t < 0.0 || t > 1.0) discard;
-        float n = snoise(vec3(a * 2.0 - uTime * 0.6 / (0.3 + t), r * 0.4, uTime * 0.05));
-        float i = pow(1.0 - t, 2.2) * (0.75 + 0.25 * n) * smoothstep(0.0, 0.05, t);
-        vec3 col = mix(vec3(1.0, 0.7, 0.35), vec3(0.6, 0.12, 0.03), t) * i;
-        gl_FragColor = vec4(col * uAlpha * 0.55, 1.0);
-      }
-    `,
-  });
-  const haze = new THREE.Mesh(new THREE.RingGeometry(R_IN, R_OUT, 160, 8), hazeMat);
-  haze.rotation.x = -Math.PI / 2;
-
   const diskGroup = new THREE.Group();
   diskGroup.position.copy(W.B);
   diskGroup.rotation.set(0.04, 0, 0.1);
-  diskGroup.add(haze, disk);
+  diskGroup.add(disk);
   group.add(diskGroup);
 
-  // ── Raig (jet): plasma que surt pels pols a gairebé la velocitat de la llum ──
-  // M87* en té un de real (5.000 anys llum). Aquí és una SIMULACIÓ visual: forma i color inventats.
+  // ── Raig (jet): plasma que surt pels pols ──────────────
+  // M87* en té un de real (uns 5.000 anys llum). Aquesta forma i aquest color són INVENTATS.
   const jetMat = new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
@@ -131,10 +174,10 @@ export function createBlackHole(engine) {
       uniform float uTime; uniform float uAlpha;
       varying vec3 vP; varying vec3 vN; varying vec3 vV;
       void main(){
-        float h = abs(vP.y) / 110.0;                       // 0 a la base, 1 a la punta
-        float core = pow(abs(dot(normalize(vN), vV)), 3.5); // més brillant al centre del feix
+        float h = abs(vP.y) / 110.0;
+        float core = pow(abs(dot(normalize(vN), vV)), 3.5);
         float n = snoise(vec3(vP.x * 0.35, abs(vP.y) * 0.07 - uTime * 1.6, vP.z * 0.35)) * 0.5 + 0.5;
-        float knots = snoise(vec3(0.0, abs(vP.y) * 0.025 - uTime * 0.5, 3.0)) * 0.5 + 0.5; // nusos, com al de M87
+        float knots = snoise(vec3(0.0, abs(vP.y) * 0.025 - uTime * 0.5, 3.0)) * 0.5 + 0.5;
         float a = core * (0.1 + 0.9 * n * n) * (0.5 + knots) * smoothstep(0.03, 0.3, h) * pow(1.0 - h, 1.3) * uAlpha;
         vec3 col = mix(vec3(0.62, 0.72, 1.0), vec3(0.42, 0.38, 1.0), h);
         gl_FragColor = vec4(col * a * 0.32, 1.0);
@@ -152,81 +195,147 @@ export function createBlackHole(engine) {
   jet.visible = false;
   diskGroup.add(jet);
 
+  // ── Estrella de fons darrere del forat (arribada: es veu deformada abans que el disc) ──
+  // Només a la capa 1: no es dibuixa directament, només a través de la lent (cubemap).
+  const starMat = new THREE.SpriteMaterial({ color: 0xffffff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+  {
+    const c = document.createElement('canvas');
+    c.width = c.height = 64;
+    const g = c.getContext('2d');
+    const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, 'rgba(255,255,255,1)');
+    gr.addColorStop(0.18, 'rgba(210,225,255,0.85)');
+    gr.addColorStop(0.5, 'rgba(120,150,255,0.15)');
+    gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gr;
+    g.fillRect(0, 0, 64, 64);
+    starMat.map = new THREE.CanvasTexture(c);
+  }
+  const bgStar = new THREE.Sprite(starMat);
+  bgStar.scale.setScalar(26);
+  bgStar.position.set(W.B.x, W.B.y - 15, W.B.z - 700);
+  bgStar.layers.set(1);
+  group.add(bgStar);
+
   // ── Forat negre de Schwarzschild amb traçat de raigs ─────
-  // Unitats: radi de Schwarzschild rs = 1 (l'ombra fa 3√3/2 rs ≈ 2,6). Cada píxel llança un
-  // fotó cap enrere i n'integra la geodèsica (a = −1,5·h²·r/|r|⁵). Si creua el disc hi suma
-  // l'emissió amb Doppler relativista i desplaçament gravitacional cap al vermell; si escapa,
-  // mostra el cel real capturat en un cubemap (lent gravitacional autèntica, no un efecte de pantalla).
+  // Cada píxel llança un fotó cap enrere i n'integra la geodèsica (a = −1,5·h²·r/|r|⁵, exacta per
+  // a Schwarzschild en coordenades on la trajectòria és una corba plana). Si creua el disc (fins a
+  // 3 cops: imatge directa i subanells n = 1 i 2) hi suma l'emissió; si escapa, mostra el cel real
+  // capturat en un cubemap: la lent gravitacional és autèntica, no un efecte de pantalla.
   const RB = 64;
   const useRay = !/[?&]nobh\b/.test(location.search);
-  const cubeRT = new THREE.WebGLCubeRenderTarget(engine.lowQuality ? 384 : 768, { type: THREE.HalfFloatType, generateMipmaps: false });
+  const cubeRT = new THREE.WebGLCubeRenderTarget(low ? 384 : 768, { type: THREE.HalfFloatType, generateMipmaps: false });
   const cubeCam = new THREE.CubeCamera(1, 12000, cubeRT);
-  // La captura només veu la capa 1 (cel i estrelles): res més s'hi ha de renderitzar
   cubeCam.children.forEach((c) => c.layers.set(1));
+  const noiseTex = diskNoise();
   const rayMat = new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
     side: THREE.BackSide,
-    defines: { STEPS: engine.lowQuality ? 140 : 200, DTK: engine.lowQuality ? '0.07' : '0.055' },
+    defines: { STEPS: low ? 140 : 200, DTK: low ? '0.07' : '0.055' },
     uniforms: {
       uCamL: { value: new THREE.Vector3() },
       uRot: { value: new THREE.Matrix3() },
       uSky: { value: cubeRT.texture },
+      uNoise: { value: noiseTex },
       uClock: { value: 0 },
       uDisk: { value: 0 },
       uAlpha: { value: 0 },
       uFace: { value: 0 },
+      uT0: { value: 7000 },
+      uPixAng: { value: 0.002 },
+      uObsB: { value: 0 },  // velocitat de caiguda de l'observador (β), cap al forat
+      uObsG: { value: 1 },  // blueshift gravitacional per a un observador estàtic a la seva posició
     },
     vertexShader: /* glsl */ `
       varying vec3 vPosL;
       void main(){ vPosL = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
     `,
     fragmentShader: /* glsl */ `
-      ${NOISE}
-      uniform vec3 uCamL; uniform mat3 uRot; uniform samplerCube uSky;
+      uniform vec3 uCamL; uniform mat3 uRot; uniform samplerCube uSky; uniform sampler2D uNoise;
       uniform float uClock; uniform float uDisk; uniform float uAlpha; uniform float uFace;
+      uniform float uT0; uniform float uPixAng; uniform float uObsB; uniform float uObsG;
       varying vec3 vPosL;
       const float RIN = ${R_IN.toFixed(1)};
       const float ROUT = ${R_OUT.toFixed(1)};
       const float RB = ${RB.toFixed(1)};
+      const float TAU = 6.2831853;
 
-      // Color d'un cos negre aproximat segons la temperatura relativa (1 ≈ vora interior)
-      vec3 ramp(float x){
-        vec3 c = vec3(0.55, 0.08, 0.015) * smoothstep(0.0, 0.35, x);
-        c = mix(c, vec3(1.0, 0.42, 0.1), smoothstep(0.25, 0.6, x));
-        c = mix(c, vec3(1.0, 0.8, 0.55), smoothstep(0.55, 0.95, x));
-        c = mix(c, vec3(0.8, 0.88, 1.0), smoothstep(0.95, 1.6, x));
-        return c;
+      // Color d'un cos negre (aproximació de T. Helland a la corba de Planck, sRGB → lineal),
+      // normalitzat a luminància 1: el color; la brillantor va a part.
+      vec3 blackbody(float T){
+        float t = clamp(T, 1000.0, 40000.0) / 100.0;
+        vec3 c;
+        c.r = t <= 66.0 ? 1.0 : clamp(1.29293618 * pow(t - 60.0, -0.1332047592), 0.0, 1.0);
+        c.g = t <= 66.0 ? clamp(0.39008157 * log(t) - 0.63184144, 0.0, 1.0) : clamp(1.12989086 * pow(t - 60.0, -0.0755148492), 0.0, 1.0);
+        c.b = t >= 66.0 ? 1.0 : (t <= 19.0 ? 0.0 : clamp(0.54320678 * log(t - 10.0) - 1.19625408, 0.0, 1.0));
+        c = pow(c, vec3(2.2));
+        return c / max(dot(c, vec3(0.2126, 0.7152, 0.0722)), 1e-3);
       }
 
-      vec4 diskAt(vec3 hp, float rr, vec3 dir){
-        float phi = atan(hp.z, hp.x);
+      // Perfil de Novikov–Thorne (aproximació newtoniana, parell nul a l'ISCO):
+      // F(r) ∝ r⁻³ (1 − √(r_in/r)), T ∝ F^¼. Màxim a r = 49/36 · r_in.
+      float tempProfile(float r){
+        float F = (1.0 - sqrt(RIN / r)) / (r * r * r);
+        float rm = RIN * 49.0 / 36.0;
+        float Fm = (1.0 - sqrt(RIN / rm)) / (rm * rm * rm);
+        return pow(max(F / Fm, 0.0), 0.25);
+      }
+
+      // Turbulència que gira amb el gas (Kepler: més ràpid a dins) sense «enrotllar-se»:
+      // flow-map amb dues fases desfasades mig cicle (cada una es reinicia quan el seu pes és 0).
+      vec2 turb(float phi, float rr, float lod){
         float w = 9.0 * pow(rr, -1.5);
-        float ph = phi - uClock * w;              // el gas gira (Kepler): les estructures s'estiren en espiral
-        vec2 q = vec2(cos(ph), sin(ph));
-        float n1 = snoise(vec3(q * rr * 0.32, rr * 0.22));
-        float n2 = snoise(vec3(q * rr * 1.1, rr * 0.9 + 7.0));
-        float n3 = snoise(vec3(q * 4.0, rr * 2.6));
-        float t = (rr - RIN) / (ROUT - RIN);
-        float dens = smoothstep(0.0, 0.03, t) * (1.0 - smoothstep(0.45, 1.0, t));
-        float fil = snoise(vec3(q * rr * 3.2, rr * 5.0));
-        dens *= clamp(0.58 + 0.26 * n1 + 0.16 * n2 + 0.1 * n3 + 0.12 * fil, 0.0, 1.3);
-        // Vist de cara (com M87*): l'emissió es concentra a prop de l'anell interior
+        const float T = 2.6;
+        float p1 = fract(uClock / T), p2 = fract(uClock / T + 0.5);
+        float c1 = floor(uClock / T), c2 = floor(uClock / T + 0.5);
+        float y = log(rr) * 0.9;
+        vec2 uv1 = vec2((phi - w * T * p1) / TAU + c1 * 0.371, y + c1 * 0.193);
+        vec2 uv2 = vec2((phi - w * T * p2) / TAU + c2 * 0.371 + 0.5, y + c2 * 0.193 + 0.5);
+        vec2 n1 = textureLod(uNoise, uv1, lod).rg;
+        vec2 n2 = textureLod(uNoise, uv2, lod).rg;
+        float k = abs(2.0 * p1 - 1.0); // pes de la fase 2 (la fase 1 val 0 quan es reinicia)
+        return mix(n1, n2, k);
+      }
+
+      vec4 diskAt(vec3 hp, float rr, vec3 dir, float dist){
+        float phi = atan(hp.z, hp.x);
+        // Nivell de detall: quants texels hi ha en un píxel (evita l'aliàsing dels filaments)
+        float texPerUnit = max(256.0 * 0.9 / rr, 512.0 / (TAU * rr));
+        float lod = log2(max(texPerUnit * uPixAng * dist, 1.0));
+        vec2 n = turb(phi, rr, lod);
+        float dens = smoothstep(RIN, RIN + 0.5, rr) * (1.0 - smoothstep(ROUT * 0.55, ROUT, rr));
+        dens *= clamp(0.35 + 0.9 * (n.x - 0.5) + 0.75 * (n.y - 0.5) + 0.45, 0.0, 1.25);
         dens *= mix(1.0, exp(-(rr - RIN) * 0.32), uFace);
-        // Relativitat: velocitat orbital β = √(rs / 2(r − rs)), Doppler i corriment gravitacional
+        // Relativitat: gas en òrbita circular. β = √(rs / 2(r − rs)) respecte d'un observador estàtic
         vec3 vdir = normalize(vec3(-hp.z, 0.0, hp.x));
         float beta = sqrt(0.5 / (rr - 1.0));
         float gam = inversesqrt(1.0 - beta * beta);
         float D = 1.0 / (gam * (1.0 - beta * dot(vdir, -dir)));
-        float g = D * sqrt(1.0 - 1.0 / rr);
-        float temp = pow(RIN / rr, 0.75) * g;
-        vec3 col = ramp(temp) * pow(g, 3.0) * (0.35 + 3.4 * pow(RIN / rr, 1.6));
-        return vec4(col * dens, clamp(dens * 1.15, 0.0, 0.95));
+        // g = Doppler × corriment gravitacional (cap a l'infinit) × efecte de l'observador
+        float g = D * sqrt(1.0 - 1.0 / rr) * uObsG;
+        float Tn = tempProfile(rr);
+        // Cos negre desplaçat = cos negre a g·T: color a g·T i intensitat bolomètrica ∝ (g·T)⁴
+        float I = pow(Tn * g, 4.0);
+        vec3 col = blackbody(uT0 * Tn * g) * pow(I, 0.6) * 3.2; // I^0,6: estirament de contrast
+        return vec4(col * dens, clamp(dens * 1.25, 0.0, 0.97));
       }
 
       void main(){
         vec3 ro = uCamL;
         vec3 rd = normalize(vPosL - uCamL);
+        // Observador que cau (caiguda): aberració + Doppler respecte de l'observador estàtic
+        float Dobs = 1.0;
+        if (uObsB > 0.001) {
+          vec3 u = -normalize(uCamL);
+          float co = dot(rd, u);
+          float cs = (co - uObsB) / (1.0 - uObsB * co);
+          vec3 pp = rd - u * co;
+          float pl = length(pp);
+          vec3 perp = pl > 1e-5 ? pp / pl : vec3(0.0);
+          rd = normalize(u * cs + perp * sqrt(max(1.0 - cs * cs, 0.0)));
+          Dobs = 1.0 / (inversesqrt(1.0 - uObsB * uObsB) * (1.0 - uObsB * co));
+        }
         float bq = dot(ro, rd);
         float cq = dot(ro, ro) - RB * RB;
         if (cq > 0.0) {
@@ -235,19 +344,17 @@ export function createBlackHole(engine) {
           ro += rd * max(-bq - sqrt(h), 0.0);
         }
         float impact = length(cross(uCamL, rd));
-        // Lluny del forat la deflexió és mínima: es fon amb l'escena real (i no cal calcular res)
         float a = (1.0 - smoothstep(RB * 0.45, RB * 0.92, impact)) * uAlpha;
         if (a < 0.002) discard;
         vec3 pos = ro, vel = rd;
         vec3 hv = cross(pos, vel);
         float h2 = dot(hv, hv);
-        // El bucle només integra la geodèsica i apunta on creua el disc (fins a 3 cops);
-        // l'emissió (soroll, Doppler) es calcula després: bucle lleuger i compilació ràpida
         vec4 hit0 = vec4(0.0), hit1 = vec4(0.0), hit2 = vec4(0.0);
         vec3 dir0 = vec3(0.0), dir1 = vec3(0.0), dir2 = vec3(0.0);
+        float len0 = 0.0, len1 = 0.0, len2 = 0.0, path = length(ro - uCamL);
         int hits = 0;
         float captured = 0.0;
-        float tEst = 1.0; // transparència estimada (perfil radial sense soroll): si el disc ja tapa, parem
+        float tEst = 1.0;
         for (int i = 0; i < STEPS; i++) {
           float r2 = dot(pos, pos);
           float r = sqrt(r2);
@@ -257,17 +364,18 @@ export function createBlackHole(engine) {
           vec3 acc = -1.5 * h2 * pos / (r2 * r2 * r);
           vec3 v2 = vel + acc * dt;
           vec3 np = pos + v2 * dt;
+          path += dt * length(v2);
           if (pos.y * np.y < 0.0) {
             vec3 hp = mix(pos, np, pos.y / (pos.y - np.y));
             float rr = length(hp.xz);
             if (rr > RIN && rr < ROUT) {
-              if (hits == 0) { hit0 = vec4(hp, rr); dir0 = v2; }
-              else if (hits == 1) { hit1 = vec4(hp, rr); dir1 = v2; }
-              else { hit2 = vec4(hp, rr); dir2 = v2; }
+              if (hits == 0) { hit0 = vec4(hp, rr); dir0 = v2; len0 = path; }
+              else if (hits == 1) { hit1 = vec4(hp, rr); dir1 = v2; len1 = path; }
+              else { hit2 = vec4(hp, rr); dir2 = v2; len2 = path; }
               hits++;
               float tq = (rr - RIN) / (ROUT - RIN);
-              tEst *= 1.0 - clamp(smoothstep(0.0, 0.03, tq) * (1.0 - smoothstep(0.45, 1.0, tq)) * 0.62 * 1.15 * uDisk, 0.0, 0.95);
-              if (hits == 3 || tEst < 0.06) break;
+              tEst *= 1.0 - clamp(smoothstep(0.0, 0.02, tq) * (1.0 - smoothstep(0.55, 1.0, tq)) * 0.55 * uDisk, 0.0, 0.95);
+              if (hits == 3 || tEst < 0.05) break;
             }
           }
           pos = np;
@@ -276,58 +384,127 @@ export function createBlackHole(engine) {
         vec3 col = vec3(0.0);
         float trans = 1.0;
         if (uDisk > 0.001) {
-          if (hits > 0) { vec4 e = diskAt(hit0.xyz, hit0.w, normalize(dir0)); col += trans * e.rgb * uDisk; trans *= 1.0 - e.a * uDisk; }
-          if (hits > 1) { vec4 e = diskAt(hit1.xyz, hit1.w, normalize(dir1)); col += trans * e.rgb * uDisk; trans *= 1.0 - e.a * uDisk; }
-          if (hits > 2) { vec4 e = diskAt(hit2.xyz, hit2.w, normalize(dir2)); col += trans * e.rgb * uDisk; trans *= 1.0 - e.a * uDisk; }
+          if (hits > 0) { vec4 e = diskAt(hit0.xyz, hit0.w, normalize(dir0), len0); col += trans * e.rgb * Dobs * Dobs * uDisk; trans *= 1.0 - e.a * uDisk; }
+          if (hits > 1) { vec4 e = diskAt(hit1.xyz, hit1.w, normalize(dir1), len1); col += trans * e.rgb * Dobs * Dobs * uDisk; trans *= 1.0 - e.a * uDisk; }
+          if (hits > 2) { vec4 e = diskAt(hit2.xyz, hit2.w, normalize(dir2), len2); col += trans * e.rgb * Dobs * Dobs * uDisk; trans *= 1.0 - e.a * uDisk; }
         }
-        if (captured < 0.5 && hits < 3 && tEst >= 0.06) {
-          vec3 sky = textureCube(uSky, normalize(uRot * vel)).rgb;
+        if (captured < 0.5 && hits < 3 && tEst >= 0.05) {
+          vec3 sky = texture(uSky, normalize(uRot * vel)).rgb;
+          // Cel vist per l'observador: g = (blueshift gravitacional) × Doppler. Brillantor ∝ g⁴
+          // (limitada) i to desplaçat com un cos negre de ~5.800 K (aproximació).
+          float gs = uObsG * Dobs;
+          if (abs(gs - 1.0) > 0.01) sky *= clamp(pow(gs, 4.0), 0.0, 24.0) * blackbody(5800.0 * gs) / blackbody(5800.0);
           col += trans * sky;
         }
         gl_FragColor = vec4(col, a);
       }
     `,
   });
-  // El traçat es fa a resolució reduïda en un render target apart (≈3 cops menys píxels)
-  // i un segon mesh l'aplica a l'escena: així les naus del davant el tapen correctament.
   rayMat.blending = THREE.NoBlending;
-  const BH_SCALE = engine.lowQuality ? 0.45 : 0.55;
-  const bhRT = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false });
+  // Resolució del traçat (es reescala amb un filtre bicúbic i s'estabilitza en el temps)
+  const BH_SCALE = low ? 0.42 : 0.6;
+  const rtOpts = { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter };
+  const bhRT = new THREE.WebGLRenderTarget(4, 4, rtOpts);
+  const histA = new THREE.WebGLRenderTarget(4, 4, rtOpts);
+  const histB = new THREE.WebGLRenderTarget(4, 4, rtOpts);
+  let hist = [histA, histB];
   const bhScene = new THREE.Scene();
   const rayCore = new THREE.Mesh(new THREE.SphereGeometry(RB, 64, 32), rayMat);
   rayCore.frustumCulled = false;
   rayCore.matrixAutoUpdate = false;
   bhScene.add(rayCore);
+  const jcam = new THREE.PerspectiveCamera();
+  jcam.matrixAutoUpdate = false;
+  jcam.matrixWorldAutoUpdate = false;
+
+  // ── Antialiàsing temporal (TAA) a la resolució del traçat ─────
+  // Cada frame el traçat es desplaça una fracció de píxel (Halton) i es barreja amb l'historial.
+  // L'historial es limita al rang de colors dels veïns del frame actual: sense estela fantasma.
+  const taaMat = new THREE.ShaderMaterial({
+    depthTest: false,
+    depthWrite: false,
+    uniforms: { uCur: { value: bhRT.texture }, uHist: { value: histA.texture }, uTexel: { value: new THREE.Vector2() }, uBlend: { value: 1 } },
+    vertexShader: FULLSCREEN_VS,
+    fragmentShader: /* glsl */ `
+      uniform sampler2D uCur; uniform sampler2D uHist; uniform vec2 uTexel; uniform float uBlend;
+      varying vec2 vUv;
+      void main(){
+        vec4 c = texture(uCur, vUv);
+        vec4 mn = c, mx = c;
+        for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
+          if (i == 0 && j == 0) continue;
+          vec4 s = texture(uCur, vUv + vec2(float(i), float(j)) * uTexel);
+          mn = min(mn, s); mx = max(mx, s);
+        }
+        vec4 h = clamp(texture(uHist, vUv), mn, mx);
+        gl_FragColor = mix(h, c, uBlend);
+      }`,
+  });
+  const quadScene = new THREE.Scene();
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), taaMat);
+  quad.frustumCulled = false;
+  quadScene.add(quad);
+  const quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+
   const bufSize = new THREE.Vector2();
   const compMat = new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
     side: THREE.BackSide,
     uniforms: {
-      uTex: { value: bhRT.texture },
+      uTex: { value: histA.texture },
       uInv: { value: new THREE.Vector2(1, 1) },
+      uTexSize: { value: new THREE.Vector2(4, 4) },
       uBlurR: { value: 0 },
       uKeep: { value: 1 },
     },
     vertexShader: /* glsl */ `void main(){ gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
     fragmentShader: /* glsl */ `
-      uniform sampler2D uTex; uniform vec2 uInv; uniform float uBlurR; uniform float uKeep;
+      uniform sampler2D uTex; uniform vec2 uInv; uniform vec2 uTexSize; uniform float uBlurR; uniform float uKeep;
+      // Reescalat bicúbic Catmull-Rom (9 mostres bilineals): vores nítides sense esglaons
+      vec4 bicubic(vec2 uv){
+        vec2 sp = uv * uTexSize;
+        vec2 t1 = floor(sp - 0.5) + 0.5;
+        vec2 f = sp - t1;
+        vec2 w0 = f * (-0.5 + f * (1.0 - 0.5 * f));
+        vec2 w1 = 1.0 + f * f * (-2.5 + 1.5 * f);
+        vec2 w2 = f * (0.5 + f * (2.0 - 1.5 * f));
+        vec2 w3 = f * f * (-0.5 + 0.5 * f);
+        vec2 w12 = w1 + w2;
+        vec2 t0 = (t1 - 1.0) / uTexSize;
+        vec2 t3 = (t1 + 2.0) / uTexSize;
+        vec2 t12 = (t1 + w2 / w12) / uTexSize;
+        vec4 r = vec4(0.0);
+        r += texture(uTex, vec2(t0.x, t0.y)) * w0.x * w0.y;
+        r += texture(uTex, vec2(t12.x, t0.y)) * w12.x * w0.y;
+        r += texture(uTex, vec2(t3.x, t0.y)) * w3.x * w0.y;
+        r += texture(uTex, vec2(t0.x, t12.y)) * w0.x * w12.y;
+        r += texture(uTex, vec2(t12.x, t12.y)) * w12.x * w12.y;
+        r += texture(uTex, vec2(t3.x, t12.y)) * w3.x * w12.y;
+        r += texture(uTex, vec2(t0.x, t3.y)) * w0.x * w3.y;
+        r += texture(uTex, vec2(t12.x, t3.y)) * w12.x * w3.y;
+        r += texture(uTex, vec2(t3.x, t3.y)) * w3.x * w3.y;
+        return max(r, vec4(0.0));
+      }
       void main(){
         vec2 uv = gl_FragCoord.xy * uInv;
-        vec4 c = texture2D(uTex, uv);
+        vec4 c;
         // Resolució de l'EHT: desenfocament gaussià (espiral daurada de 24 mostres)
         if (uBlurR > 0.5) {
-          vec4 acc = c; float wsum = 1.0;
+          vec4 acc = texture(uTex, uv); float wsum = 1.0;
           for (int i = 1; i <= 24; i++) {
             float fi = float(i);
             float r = sqrt(fi / 24.0) * uBlurR * 2.2;
             float a = fi * 2.39996;
             float w = exp(-0.5 * (r * r) / (uBlurR * uBlurR));
-            acc += texture2D(uTex, uv + vec2(cos(a), sin(a)) * r * uInv) * w;
+            acc += texture(uTex, uv + vec2(cos(a), sin(a)) * r * uInv) * w;
             wsum += w;
           }
           c = acc / wsum;
           c.a = 1.0;
+        } else {
+          c = bicubic(uv);
+          c.a = clamp(c.a, 0.0, 1.0);
         }
         c.rgb *= uKeep;
         if (c.a < 0.002) discard;
@@ -341,24 +518,54 @@ export function createBlackHole(engine) {
   rayMesh.visible = false;
   diskGroup.add(rayMesh);
   const prevClear = new THREE.Color();
-  function renderRay(camera) {
+  let frameN = 0;
+  let taaReset = true;
+  const lastCamPos = new THREE.Vector3(1e9, 0, 0);
+  function renderRay(camera, dt) {
     const r = engine.renderer;
     r.getDrawingBufferSize(bufSize);
-    // Quan s'emborrona, no cal tanta resolució: el traçat surt més barat
     const sc = BH_SCALE * (1 - 0.6 * mstate.blur);
     const w = Math.max(4, Math.round(bufSize.x * sc));
     const h = Math.max(4, Math.round(bufSize.y * sc));
-    if (bhRT.width !== w || bhRT.height !== h) bhRT.setSize(w, h);
+    if (bhRT.width !== w || bhRT.height !== h) {
+      bhRT.setSize(w, h);
+      histA.setSize(w, h);
+      histB.setSize(w, h);
+      taaReset = true;
+    }
     compMat.uniforms.uInv.value.set(1 / bufSize.x, 1 / bufSize.y);
+    compMat.uniforms.uTexSize.value.set(w, h);
     rayCore.matrix.copy(diskGroup.matrixWorld);
     rayCore.matrixWorld.copy(diskGroup.matrixWorld);
+    // Càmera amb desplaçament subpíxel
+    jcam.matrixWorld.copy(camera.matrixWorld);
+    jcam.matrixWorldInverse.copy(camera.matrixWorldInverse);
+    jcam.projectionMatrix.copy(camera.projectionMatrix);
+    const jit = HALTON[frameN++ % HALTON.length];
+    jcam.projectionMatrix.elements[8] += (jit[0] * 2) / w;
+    jcam.projectionMatrix.elements[9] += (jit[1] * 2) / h;
+    jcam.projectionMatrixInverse.copy(jcam.projectionMatrix).invert();
+    rayMat.uniforms.uPixAng.value = (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) / h;
+
     const prevRT = r.getRenderTarget();
     const prevA = r.getClearAlpha();
     r.getClearColor(prevClear);
     r.setClearColor(0x000000, 0);
     r.setRenderTarget(bhRT);
     r.clear(true, false, false);
-    r.render(bhScene, camera);
+    r.render(bhScene, jcam);
+    // Barreja temporal: menys historial com més es mou la càmera (en unitats de rs per frame)
+    const moved = lastCamPos.distanceTo(camera.position) / Math.max(1, camera.position.distanceTo(W.B) * 0.02);
+    lastCamPos.copy(camera.position);
+    const blend = taaReset || moved > 4 ? 1 : THREE.MathUtils.clamp(0.22 + moved * 0.12, 0.22, 0.6);
+    taaReset = false;
+    taaMat.uniforms.uTexel.value.set(1 / w, 1 / h);
+    taaMat.uniforms.uHist.value = hist[0].texture;
+    taaMat.uniforms.uBlend.value = blend;
+    r.setRenderTarget(hist[1]);
+    r.render(quadScene, quadCam);
+    compMat.uniforms.uTex.value = hist[1].texture;
+    hist = [hist[1], hist[0]];
     r.setRenderTarget(prevRT);
     r.setClearColor(prevClear, prevA);
   }
@@ -370,7 +577,7 @@ export function createBlackHole(engine) {
   const loader = new THREE.TextureLoader();
   function ringMat(kind) {
     const map = loader.load(kind === 'm87' ? m87Url : sgraUrl);
-    map.colorSpace = THREE.NoColorSpace; // es linealitza al shader
+    map.colorSpace = THREE.NoColorSpace;
     return new THREE.ShaderMaterial({
       transparent: true,
       depthWrite: false,
@@ -384,7 +591,7 @@ export function createBlackHole(engine) {
           vec2 p = vUv * 2.0 - 1.0;
           float r = length(p);
           vec3 c = texture2D(uMap, vUv).rgb;
-          c = pow(c, vec3(2.2)) * 1.25; // sRGB → lineal
+          c = pow(c, vec3(2.2)) * 1.25;
           c *= smoothstep(1.0, 0.8, r);
           gl_FragColor = vec4(c * uAlpha, 1.0);
         }
@@ -397,19 +604,19 @@ export function createBlackHole(engine) {
   sgra.position.copy(W.R);
   group.add(m87, sgra);
 
-  // ── Estat de la lent per al shader de postprocessat ──────
   const lens = { on: 0, cx: 0.5, cy: 0.5, rS: 0.05 };
-  // Estat del moment «resolució de l'EHT» (el controla src/ui/moments.js) i posició a la pantalla
   const mstate = { blur: 0, real: 0 };
   const screen = { x: 0, y: 0, r: 0, on: false };
   const c0 = new THREE.Vector3();
   const c1 = new THREE.Vector3();
   const up = new THREE.Vector3();
   const ringAnchors = [new THREE.Vector3(), new THREE.Vector3()];
+  const camL = new THREE.Vector3();
   let clock = 0;
+  let inside = false;
+  const hooks = { onHorizon: null, onExit: null };
 
   // Captura el cel (sense el forat ni les naus) des de la càmera: és el que el forat desvia.
-  // Les estrelles es fan petites perquè el cubemap té menys resolució angular que la pantalla.
   function captureSky(renderer, scene, camera, hide, stars) {
     if (!rayMesh.visible) return;
     capAge++;
@@ -431,34 +638,57 @@ export function createBlackHole(engine) {
     screen,
     ringAnchors,
     captureSky,
-    debug: { rayMesh, rayMat, cubeCam, bhRT },
+    hooks,
+    get camR() {
+      return camL.length();
+    },
+    resetTAA() {
+      taaReset = true;
+    },
+    debug: { rayMesh, rayMat, cubeCam, bhRT, compMat },
     update(t, dt, P, camera) {
-      clock += dt * (0.6 + P.fall * 2.4);
+      clock += dt * (0.6 + P.fall * 1.2);
       diskMat.uniforms.uClock.value = clock;
       diskMat.uniforms.uPixel.value = engine.ratio;
-      const dim = P.disk * (1 - 0.78 * P.fall);
+      const dim = P.disk;
       diskMat.uniforms.uAlpha.value = dim;
-      hazeMat.uniforms.uAlpha.value = dim;
-      hazeMat.uniforms.uTime.value = clock;
-      diskGroup.visible = P.disk > 0.001;
+      diskGroup.visible = P.disk > 0.001 || P.bgStar > 0.001;
       jet.visible = P.jet > 0.001 && diskGroup.visible;
       jetMat.uniforms.uAlpha.value = P.jet * dim;
       jetMat.uniforms.uTime.value = clock;
+      bgStar.visible = P.bgStar > 0.001;
+      starMat.opacity = P.bgStar;
       rayMesh.visible = useRay && diskGroup.visible && P.fade < 0.985;
-      disk.visible = haze.visible = !useRay && diskGroup.visible;
+      disk.visible = !useRay && P.disk > 0.001;
+      diskGroup.updateMatrixWorld();
+      invM.copy(diskGroup.matrixWorld).invert();
+      camL.copy(camera.position).applyMatrix4(invM);
+      const rc = camL.length();
+      // Horitzó: quan la càmera el creua, tall sec (el shader ja ho fa tot negre)
+      if (rc < 1 && !inside && diskGroup.visible) {
+        inside = true;
+        hooks.onHorizon?.();
+      } else if (rc > 1.05 && inside) {
+        inside = false;
+        hooks.onExit?.();
+      }
       if (rayMesh.visible) {
-        diskGroup.updateMatrixWorld();
-        invM.copy(diskGroup.matrixWorld).invert();
-        rayMat.uniforms.uCamL.value.copy(camera.position).applyMatrix4(invM);
+        rayMat.uniforms.uCamL.value.copy(camL);
         rayMat.uniforms.uRot.value.setFromMatrix4(diskGroup.matrixWorld);
         rayMat.uniforms.uClock.value = clock;
         rayMat.uniforms.uDisk.value = dim;
-        rayMat.uniforms.uAlpha.value = Math.min(1, P.disk * 1.2);
+        rayMat.uniforms.uAlpha.value = Math.min(1, Math.max(P.disk, P.bgStar) * 1.2);
         rayMat.uniforms.uFace.value = P.face;
-        renderRay(camera);
+        // Observador que cau des del repòs a l'infinit: β = √(rs/r) respecte de l'estàtic
+        const rr = Math.max(rc, 1.0005);
+        const beta = P.fall > 0.001 ? Math.min(0.995, Math.sqrt(1 / rr)) * P.fall : 0;
+        rayMat.uniforms.uObsB.value = beta;
+        rayMat.uniforms.uObsG.value = P.fall > 0.001 ? 1 + (1 / Math.sqrt(1 - 1 / rr) - 1) * P.fall : 1;
+        renderRay(camera, dt);
+      } else {
+        taaReset = true;
       }
 
-      // M87* sol al centre; a la comparació es desplaça i apareix Sgr A*
       const k = P.sgra;
       m87.position.set(W.R.x + 6 * (1 - k) - 9 * k, W.R.y - 1.3 * k, W.R.z);
       sgra.position.set(W.R.x + 9 * k, W.R.y - 1.3 * k, W.R.z);
@@ -466,15 +696,11 @@ export function createBlackHole(engine) {
       sgra.scale.setScalar(0.8 - 0.34 * k);
       m87.material.uniforms.uAlpha.value = P.ring;
       sgra.material.uniforms.uAlpha.value = P.ring * k;
-      m87.material.uniforms.uTime.value = t;
-      sgra.material.uniforms.uTime.value = t;
       m87.visible = P.ring > 0.001;
       sgra.visible = P.ring * k > 0.001;
-      // Sota de cada anell: on van les dades de la comparació
       ringAnchors[0].set(m87.position.x, m87.position.y - 8.6 * m87.scale.x, W.R.z);
       ringAnchors[1].set(sgra.position.x, sgra.position.y - 8.6 * sgra.scale.x, W.R.z);
 
-      // Projecció del centre i del radi de l'ombra a la pantalla
       screen.on = false;
       if (diskGroup.visible) {
         c0.copy(W.B).project(camera);
@@ -491,7 +717,7 @@ export function createBlackHole(engine) {
         compMat.uniforms.uKeep.value = 1 - mstate.real;
       }
       lens.on = 0;
-      if (P.lens > 0.001 && !rayMesh.visible) {
+      if (P.lens > 0.001 && !rayMesh.visible && P.disk > 0.001) {
         c0.copy(W.B).project(camera);
         if (c0.z < 1 && c0.z > -1) {
           up.set(0, 1, 0).applyQuaternion(camera.quaternion).multiplyScalar(BH_SHADOW);

@@ -107,10 +107,15 @@ export function createStars(count = 9000, { zMin = -4600, zMax = 500 } = {}) {
         vec3 p = mix(position, uCenter, uCollapse * (0.86 + 0.14 * aSeed));
         vec4 mv = modelViewMatrix * vec4(p, 1.0);
         gl_Position = projectionMatrix * mv;
-        vTw = 0.65 + 0.35 * sin(uTime * (0.6 + aSeed * 2.4) + aSeed * 40.0);
+        // Centelleig suau i lent (abans: ±35 % a 0,6–3 Hz, semblava un parpelleig)
+        vTw = 0.9 + 0.1 * sin(uTime * (0.3 + aSeed * 0.9) + aSeed * 40.0);
         vSeed = aSeed;
-        float s = aSize * uPixel * (1.0 - uCollapse * 0.6);
-        gl_PointSize = max(s * (300.0 / -mv.z), 1.0 * uPixel);
+        float s = aSize * uPixel * (1.0 - uCollapse * 0.6) * (300.0 / -mv.z);
+        // Antialiàsing: cap punt per sota d'1,5 px (un píxel sol «salta» quan es mou). Si hauria de
+        // ser més petit, es dibuixa a 1,5 px i més tènue (la mateixa energia), sense parpelleig.
+        float m = 1.5 * uPixel;
+        vTw *= min(1.0, (s * s) / (m * m));
+        gl_PointSize = max(s, m);
       }
     `,
     fragmentShader: /* glsl */ `
