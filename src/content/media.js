@@ -28,6 +28,7 @@ import jades0 from '../assets/media/jades-0.jpg';
 import jades1 from '../assets/media/jades-1.jpg';
 import jades2 from '../assets/media/jades-2.jpg';
 import chime from '../assets/media/chime.jpg';
+import webbMirror from '../assets/media/webb-mirror.jpg';
 
 export const MEDIA = {
   'europa-galileo': {
@@ -188,6 +189,13 @@ export const MEDIA = {
     caption: 'CHIME: quatre cilindres de 20 × 100 m, sense parts mòbils. Escolta de 400 a 800 MHz.',
     credit: 'Z22 / Wikimedia Commons (CC BY-SA 4.0)',
     url: 'https://commons.wikimedia.org/wiki/File:Canadian_Hydrogen_Intensity_Mapping_Experiment_-_overall.jpg',
+  },
+  'webb-mirror': {
+    kind: 'real', color: 'color real',
+    src: webbMirror, id: 'weic2201a', mission: 'James Webb, a terra', year: 'Proves abans del llançament',
+    caption: 'El mirall de 6,5 m: 18 hexàgons recoberts d\'or. Als costats, el para-sol plegat.',
+    credit: 'NASA/Chris Gunn',
+    url: 'https://esawebb.org/images/weic2201a/',
   },
 };
 

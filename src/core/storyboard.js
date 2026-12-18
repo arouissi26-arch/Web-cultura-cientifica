@@ -16,6 +16,7 @@ export const P0 = {
   stars: 1,
   europaCut: 0,
   europaSpin: 1,
+  tide: 0, // marea d'Europa: estirament exagerat cap a Júpiter (metàfora)
   geyser: 0,
   haze: 0,
   hazeHue: 0,
@@ -68,10 +69,16 @@ export const STORY = {
     cam: { p: [12.5, 4.2, 19.5], l: [-1.2, 0.2, 0], fov: 40 },
     params: { europaCut: 1, europaSpin: 0, bloom: 1.35 },
   },
+  // Per què no es glaça: Europa davant, Júpiter darrere; l'esfera s'estira cap a Júpiter (exagerat)
+  marees: {
+    dur: 4.0, ease: 'power2.inOut',
+    cam: { p: [36, 1.6, 21], l: [-2, -0.75, 3], fov: 46 },
+    params: { europaCut: 0, europaSpin: 0, bloom: 1.1, tide: 1 },
+  },
   'europa-co2': {
     dur: 3.4,
     cam: { p: [9, -1.5, 14], l: [-2.8, 0, 0], fov: 38 },
-    params: { europaCut: 0, europaSpin: 1, bloom: 1.1 },
+    params: { europaCut: 0, europaSpin: 1, bloom: 1.1, tide: 0 },
   },
   encelad: {
     dur: 5.2, audio: 'ice', ease: 'expo.inOut', whoosh: true,
@@ -131,6 +138,12 @@ export const STORY = {
     cam: { via: at(W.B, 0, 30, 640), p: at(W.B, 0, 3.5, 160), l: W.B.toArray(), fov: 34 },
     params: { grid: 0, disk: 0, bgStar: 1, lens: 1, pal: 3, skyI: 0.22, stars: 0.75, chroma: 0.12, grain: 0, bloom: 0.3 },
   },
+  // Què és: encara sense disc, ens acostem una mica a l'estrella deformada
+  'que-es': {
+    dur: 4.0, ease: 'power1.inOut',
+    cam: { p: at(W.B, 0, 3.0, 120), l: W.B.toArray(), fov: 34 },
+    params: {},
+  },
   // El disc s'encén mentre ens hi acostem, gairebé de cantell (el «plec» d'Interstellar)
   disc: {
     dur: 6.0, ease: 'power2.inOut',
@@ -180,6 +193,12 @@ export const STORY = {
   frb: { dur: 3.0, cam: { p: at(W.D, 0, 0, 150), l: W.D.toArray(), fov: 46 }, params: { frb: 1 } },
   magnetar: { dur: 2.8, cam: { p: at(W.D, 8, 3, 112), l: W.D.toArray(), fov: 46 }, params: {} },
   peryton: { dur: 2.4, cam: { p: at(W.D, 14, 6, 100), l: W.D.toArray(), fov: 46 }, params: { dim: DIM } },
+  // Per a què serveix el Webb: entrem al camp profund (encara sense els punts vermells)
+  webb: {
+    dur: 3.6, ease: 'power2.inOut',
+    cam: { p: at(W.D, 0, 0, 70), l: W.D.toArray(), fov: 46 },
+    params: { frb: 0, dim: 0.25 },
+  },
   lrd: {
     dur: 4.2, audio: 'deeper',
     cam: { p: at(W.D, 0, 0, 30), l: at(W.D, 0, 0, -200), fov: 46 },

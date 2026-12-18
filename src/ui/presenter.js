@@ -4,7 +4,7 @@ import { BEATS, CHAPTERS, LEVELS, IMAGE_KINDS } from '../content/ca.js';
 //  Vista del presentador (tecla P): una segona finestra amb el guió del beat,
 //  qui parla, els segells de cada frase, el tipus d'imatge, el següent beat
 //  i dos cronòmetres: el del beat (verd → ambre → vermell segons el temps
-//  objectiu) i el total (objectiu: 18 min, màxim 20).
+//  objectiu) i el total (vermell en passar de 20 min o del total del guió, el que sigui més gran).
 //  Es projecta la finestra principal i aquesta queda al portàtil. Funciona des de file://.
 // ─────────────────────────────────────────────────────────────
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -110,7 +110,7 @@ export function createPresenter({ onKey }) {
     const d = win.document;
     const total = d.getElementById('clock');
     total.lastChild.textContent = mmss(s);
-    total.className = `clk${s > 20 * 60 ? ' red' : s > CUM[cur] + 30 ? ' amber' : ''}`;
+    total.className = `clk${s > Math.max(20 * 60, TOTAL) ? ' red' : s > CUM[cur] + 30 ? ' amber' : ''}`;
     const beat = d.getElementById('bclock');
     const target = BEATS[cur].sec || 0;
     beat.lastChild.textContent = `${mmss(sb)} / ${mmss(target)}`;

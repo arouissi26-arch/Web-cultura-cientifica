@@ -23,11 +23,11 @@ export const META = {
 };
 
 // ── Introducció: titulars reals, amb data (dia de la notícia o de la publicació) ──
-// still: imatge fixa d'un beat (render de la presentació); media: foto real de media.js
+// still: imatge fixa d'un beat, per id (render de la presentació); media: foto real de media.js
 export const INTRO = [
-  { date: '11/02/2016', head: 'Detectades per primera vegada les ones gravitacionals', still: 13, kind: 'fant', t: 'Metàfora: la malla representa l\'espai-temps', src: 'LIGO/Virgo, PRL 116, 061102' },
+  { date: '11/02/2016', head: 'Detectades per primera vegada les ones gravitacionals', still: 'espaitemps', kind: 'fant', t: 'Metàfora: la malla representa l\'espai-temps', src: 'LIGO/Virgo, PRL 116, 061102' },
   { date: '10/04/2019', head: 'Primera imatge d\'un forat negre: M87*', media: 'eht-m87', src: 'EHT, ApJL 875, L1' },
-  { date: '28/04/2020', head: 'Un magnetar de la nostra galàxia emet un esclat ràpid de ràdio', still: 33, kind: 'sim', t: 'Simulació d\'un esclat', src: 'CHIME/FRB i STARE2, Nature 587 (2020)' },
+  { date: '28/04/2020', head: 'Un magnetar de la nostra galàxia emet un esclat ràpid de ràdio', still: 'magnetar', kind: 'sim', t: 'Simulació d\'un esclat', src: 'CHIME/FRB i STARE2, Nature 587 (2020)' },
   { date: '12/05/2022', head: 'Primera imatge de Sagitari A*, el forat negre de la Via Làctia', media: 'eht-sgra', src: 'EHT, ApJL 930, L12' },
   { date: '14/06/2023', head: 'Trobat fòsfor als guèisers d\'Encèlad', media: 'enceladus-geysers', src: 'Postberg et al., Nature 618, 489' },
   { date: '21/09/2023', head: 'El James Webb detecta diòxid de carboni a Europa', media: 'europa-galileo', src: 'Villanueva et al. i Trumbo i Brown, Science 381' },
@@ -84,9 +84,9 @@ export const BEATS = [
     say: 'Bon dia a tothom. Som [Nom 1], [Nom 2], [Nom 3] i [Nom 4]. Avui us expliquem quatre notícies de l\'univers que encara són d\'última hora: algunes s\'han publicat aquest mateix any.',
   },
   {
-    id: 'llegenda', chapter: -1, layout: 'legend', who: PRESENTERS[0], sec: 46,
+    id: 'llegenda', chapter: -1, layout: 'legend', who: PRESENTERS[0], sec: 42,
     big: 'Com llegir aquesta presentació',
-    say: 'Abans de començar, una regla del joc: no tot el que surt a les notícies és igual de segur. Cada frase porta un segell. Fet provat, el cercle ple: mesurat i comprovat per altres equips. Hipòtesi, el mig cercle: encaixa amb les dades, però encara no està confirmada. Especulació, el cercle buit: és possible, però cap dada no la recolza. I fals, la creu: es va dir, o encara circula, i s\'ha demostrat que no és cert. I a dalt a l\'esquerra veureu què és la imatge: foto real, reconstrucció a partir de dades, simulació o metàfora.',
+    say: 'Abans de començar, una regla del joc: no tot el que surt a les notícies és igual de segur. Cada frase porta un segell. Fet provat, el cercle ple: mesurat i comprovat per altres equips. Hipòtesi, el mig cercle: encaixa amb les dades, però no està confirmada. Especulació, el cercle buit: és possible, però cap dada no la recolza. I fals, la creu: es va dir, i s\'ha demostrat que no és cert. A dalt a l\'esquerra veureu què és la imatge: foto real, reconstrucció a partir de dades, simulació o metàfora.',
   },
 
   // ── CAPÍTOL 1 ───────────────────────────────────────────
@@ -118,16 +118,30 @@ export const BEATS = [
     say: 'Si la tallem com una taronja, els models diuen que hi trobaríem això: una closca de gel d\'entre 15 i 30 quilòmetres, i a sota un oceà d\'aigua salada de fins a 150 quilòmetres de fondària. Fixeu-vos en el segell: és una hipòtesi. Encaixa molt bé amb les dades, sobretot amb el camp magnètic que va mesurar la sonda Galileo. Però ningú no ha vist mai aquest oceà directament. Si existeix, tindria el doble d\'aigua que tots els oceans de la Terra junts.',
   },
   {
-    id: 'europa-co2', chapter: 0, layout: 'line', pos: 'bl', who: PRESENTERS[0], sec: 20,
+    id: 'marees', chapter: 0, layout: 'line', pos: 'bl', who: PRESENTERS[0], sec: 37,
+    kicker: 'Per què no es glaça?',
+    big: 'Júpiter l\'estira i l\'arronsa.',
+    claims: [
+      { l: 'fet', t: 'Les marees escalfen les llunes: a Io, la veïna d\'Europa, l\'estira-i-arronsa de la gravetat de Júpiter alimenta centenars de volcans.' },
+      { l: 'hip', t: 'A Europa, els models diuen que aquesta calor de marea basta per mantenir l\'oceà líquid.' },
+      { l: null, t: 'Per què hi busquem vida: la vida que coneixem necessita aigua líquida, química i energia.' },
+    ],
+    src: 'NASA, europa.nasa.gov («Ingredients for Life») · NASA, Io',
+    img: { k: 'fant', t: 'Metàfora: l\'estirament cap a Júpiter està exagerat milers de vegades' },
+    say: 'Però si Europa és tan lluny del Sol, per què aquesta aigua no es glaça? Per Júpiter. A cada volta, la seva gravetat estira la lluna i l\'afluixa, i aquest estira-i-arronsa l\'escalfa per dins, com un clip que doblegueu moltes vegades. A Io, la lluna veïna, aquesta calor fa centenars de volcans. A Europa, els models diuen que basta per mantenir l\'oceà líquid: hipòtesi. I per què hi busquem vida? Perquè la vida que coneixem necessita aigua líquida, química i energia.',
+  },
+  {
+    id: 'europa-co2', chapter: 0, layout: 'line', pos: 'bl', who: PRESENTERS[0], sec: 27,
     kicker: 'Última hora, 2023',
     big: 'El Webb hi troba diòxid de carboni.',
     claims: [
       { l: 'fet', t: 'El telescopi James Webb va detectar CO₂ en una zona jove de la superfície.' },
+      { l: 'fet', t: 'Com: descompon la llum en colors (un espectre). Cada molècula en deixa una marca pròpia, com una empremta dactilar.' },
       { l: 'hip', t: 'Probablement ve de l\'oceà de sota.' },
     ],
-    src: 'Villanueva et al. i Trumbo i Brown, Science (2023)',
+    src: 'Villanueva et al. i Trumbo i Brown, Science (2023) · ESA/Webb',
     img: { k: 'sim', t: 'Recreació 3D amb el mapa real' },
-    say: 'El 2023, el telescopi espacial James Webb hi va detectar diòxid de carboni en una zona on el gel és jove. Que hi és, és un fet: s\'ha mesurat. Que vingui de l\'oceà de sota és, de moment, una hipòtesi.',
+    say: 'El 2023, el telescopi James Webb hi va detectar diòxid de carboni, en una zona de gel jove. Com, des de tan lluny? Descompon la llum en colors, i cada molècula s\'hi «menja» uns colors concrets: és la seva empremta dactilar. Que hi ha CO₂ és un fet. Que vingui de l\'oceà de sota, de moment, una hipòtesi.',
   },
   {
     id: 'encelad', chapter: 0, layout: 'line', pos: 'tl', who: PRESENTERS[0], sec: 28,
@@ -165,7 +179,7 @@ export const BEATS = [
     say: 'I ara, una pregunta per a vosaltres: fet o mite? «Ja s\'ha trobat vida a Europa o a Encèlad.» Aixequeu la mà si creieu que és veritat… Doncs és fals. Tenim ingredients, però cap ésser viu. Que n\'hi hagi és, ara com ara, una especulació: no es pot descartar, però cap dada no ho demostra.',
   },
   {
-    id: 'tita', chapter: 0, layout: 'line', pos: 'bl', who: PRESENTERS[0], sec: 39,
+    id: 'tita', chapter: 0, layout: 'line', pos: 'bl', who: PRESENTERS[0], sec: 35,
     kicker: 'Tità, lluna de Saturn',
     big: 'Rius, llacs i mars. Però no d\'aigua.',
     claims: [
@@ -175,10 +189,10 @@ export const BEATS = [
     src: 'Iess et al., Science (2012) · Petricca et al., Nature (2025)',
     media: ['titan-huygens', 'titan-infrared'],
     img: { k: 'sim', t: 'Recreació 3D de Tità i la seva boira. A la dreta, fotos reals' },
-    say: 'L\'última lluna, Tità, és la més estranya. Té rius, llacs i mars, com la Terra, però no són d\'aigua: són de metà i età líquids, a 179 graus sota zero. La sonda europea Huygens hi va aterrar el 2005, i aquesta és la seva foto: les pedres són de gel. I aquí teniu ciència en directe: el 2012 es va proposar un oceà d\'aigua a sota, i un estudi de fa un any diu que potser només és fang de gel. Hipòtesi en revisió.',
+    say: 'L\'última lluna, Tità, és la més estranya. Té rius, llacs i mars, però no d\'aigua: són de metà i età líquids, a 179 graus sota zero. La sonda Huygens hi va aterrar el 2005, i aquesta és la seva foto: les pedres són de gel. I ciència en directe: el 2012 es va proposar un oceà d\'aigua a sota, i un estudi del 2025 diu que potser només és fang de gel. Hipòtesi en revisió.',
   },
   {
-    id: 'clipper', chapter: 0, layout: 'line', pos: 'bl', who: PRESENTERS[0], sec: 34,
+    id: 'clipper', chapter: 0, layout: 'line', pos: 'bl', who: PRESENTERS[0], sec: 27,
     kicker: 'Última hora: Europa Clipper',
     big: 'Arribarà a Júpiter l\'11 d\'abril de 2030.',
     claims: [
@@ -188,7 +202,7 @@ export const BEATS = [
     src: 'NASA (desembre de 2026)',
     media: ['clipper-water-words'],
     img: { k: 'sim', t: 'Recreació 3D. Placa: foto real' },
-    say: 'Per sortir de dubtes, ja hi ha naus en camí. La sonda Europa Clipper va sortir l\'octubre de 2024; el passat 3 de desembre va passar a prop de la Terra per agafar impuls, i arribarà a Júpiter el 2030. Porta aquesta placa, amb la paraula «aigua» en més de cent llengües. I el 2028 sortirà Dragonfly, un helicòpter de la NASA que volarà per Tità. Ara, [Nom 2] us explicarà com s\'escolta l\'univers.',
+    say: 'Per sortir de dubtes, ja hi ha naus en camí. Europa Clipper va sortir l\'octubre de 2024; el 3 de desembre va passar a prop de la Terra per agafar impuls, i arribarà a Júpiter el 2030. I el 2028 sortirà Dragonfly, un helicòpter de la NASA que volarà per Tità. Ara, [Nom 2] us explicarà com s\'escolta l\'univers.',
   },
 
   // ── CAPÍTOL 2 ───────────────────────────────────────────
@@ -198,7 +212,7 @@ export const BEATS = [
     say: 'Segona notícia: per primera vegada, hem sentit vibrar l\'espai.',
   },
   {
-    id: 'espaitemps', chapter: 1, layout: 'line', pos: 'bl', who: PRESENTERS[1], sec: 34,
+    id: 'espaitemps', chapter: 1, layout: 'line', pos: 'bl', who: PRESENTERS[1], sec: 27,
     kicker: 'Albert Einstein, 1915–1916',
     big: 'La massa corba l\'espai-temps.',
     claims: [
@@ -207,7 +221,7 @@ export const BEATS = [
     ],
     src: 'Einstein (1916) · Abbott et al., PRL (2016)',
     img: { k: 'fant', t: 'Metàfora. L\'espai-temps no és una làmina elàstica' },
-    say: 'Fa més de cent anys, Einstein va dir que la massa corba l\'espai i el temps, i que dues masses enormes girant molt de pressa fan onades: les ones gravitacionals. Ho dibuixem com una malla que s\'enfonsa, però compte, mireu l\'etiqueta: és una metàfora. L\'espai no és un llit elàstic, i no hi ha cap «a sota» on enfonsar-se. I els forats negres no són boles brillants: són ombres que desvien la llum.',
+    say: 'Fa més de cent anys, Einstein va dir que la massa corba l\'espai i el temps, i que dues masses enormes girant molt de pressa fan onades: les ones gravitacionals. Ho dibuixem com una malla que s\'enfonsa, però mireu l\'etiqueta: és una metàfora. L\'espai no és un llit elàstic, i no hi ha cap «a sota» on enfonsar-se.',
   },
   {
     id: 'hulse', chapter: 1, layout: 'line', pos: 'tl', who: PRESENTERS[1], sec: 23,
@@ -228,16 +242,16 @@ export const BEATS = [
     say: 'Ara, fet o mite: el 1969, el físic Joseph Weber va anunciar que les havia detectat amb uns grans cilindres d\'alumini. És fals. Cap altre laboratori ho va poder repetir. I en ciència, un resultat que ningú no pot reproduir no és un fet.',
   },
   {
-    id: 'ligo', chapter: 1, layout: 'line', pos: 'tl', who: PRESENTERS[1], sec: 47,
+    id: 'ligo', chapter: 1, layout: 'line', pos: 'tl', who: PRESENTERS[1], sec: 41,
     kicker: 'LIGO: com funciona',
     big: 'Un làser vigila dos braços de 4 km.',
     claims: [
-      { l: 'fet', t: 'El làser es divideix en dos, rebota en miralls de 40 kg i torna. Les dues llums s\'anul·len.' },
+      { l: 'fet', t: 'El làser es divideix en dos, rebota unes 300 vegades entre miralls de 40 kg i torna. Les dues llums s\'anul·len.' },
       { l: 'fet', t: 'Quan passa una ona, un braç s\'estira i l\'altre s\'encongeix: ja no s\'anul·len i el detector s\'encén.' },
     ],
     src: 'LIGO Caltech · Abbott et al., PRL (2016)',
     img: { k: 'sim', t: 'Simulació. Moviment exagerat: el real és d\'uns 0,000000000000000004 m. El làser real és infraroig' },
-    say: 'Llavors, com es detecten de debò? Amb LIGO, als Estats Units, i aquest és l\'esquema. Un làser es divideix en dos camins perpendiculars de 4 quilòmetres. Cada feix rebota en un mirall de 40 quilos i torna. Quan les dues llums es tornen a trobar, s\'anul·len: el detector queda a les fosques. Però quan passa una ona gravitacional, un braç s\'allarga i l\'altre s\'escurça. Les llums ja no encaixen… i el detector s\'encén. Ho hem exagerat moltíssim: el canvi real va ser centenars de vegades més petit que l\'amplada d\'un protó. I el làser real és infraroig: aquí el pintem de vermell.',
+    say: 'Llavors, com es detecten de debò? Amb LIGO, als Estats Units, i aquest és l\'esquema. Un làser es divideix en dos camins perpendiculars de 4 quilòmetres. Cada feix rebota en un mirall de 40 quilos i torna. Quan les dues llums es tornen a trobar, s\'anul·len: el detector queda a les fosques. Però quan passa una ona gravitacional, un braç s\'allarga i l\'altre s\'escurça. Les llums ja no encaixen… i el detector s\'encén. El moviment està exageradíssim, i el làser real és infraroig: aquí el pintem de vermell.',
   },
   {
     id: 'fusio', chapter: 1, layout: 'line', pos: 'tl', who: PRESENTERS[1], sec: 30,
@@ -252,26 +266,30 @@ export const BEATS = [
     say: 'I el 14 de setembre de 2015, va passar. Escolteu: aquest so és el senyal, alentit perquè l\'oïda el pugui sentir. Dos forats negres que giren cada cop més de pressa i xoquen. La línia blanca és la simulació que fan els ordinadors amb les equacions d\'Einstein. I ara, a sobre, en taronja, les dades reals que va registrar el detector de Hanford. Encaixen.',
   },
   {
-    id: 'dades', chapter: 1, layout: 'line', pos: 'tl', who: PRESENTERS[1], sec: 41,
+    id: 'dades', chapter: 1, layout: 'line', pos: 'tl', who: PRESENTERS[1], sec: 45,
     kicker: 'Les dades reals',
     big: 'El mateix senyal, a 3.000 km de distància.',
     claims: [
-      { l: 'fet', t: 'Va arribar a Livingston 7 mil·lisegons abans que a Hanford.' },
+      { l: 'fet', t: 'Per què dos: un camió o un terratrèmol en sacseja només un. Una ona de debò arriba als dos, amb menys de 10 ms de diferència. Aquí, 7 ms.' },
       { l: 'fet', t: '36 + 29 masses solars → 62. Les 3 que falten es van convertir en ones.' },
       { l: 'fet', t: 'Els braços es van moure uns 4·10⁻¹⁸ m: unes 400 vegades menys que l\'amplada d\'un protó.' },
     ],
     src: 'GWOSC (CC BY 4.0) · Nobel de Física 2017',
     img: { k: 'dades', t: 'Dades reals de LIGO (GWOSC), filtrades entre 35 i 350 Hz' },
-    say: 'Aquestes dades són públiques. Teniu el senyal dels dos detectors, separats per 3.000 quilòmetres. Livingston el va rebre 7 mil·lisegons abans que Hanford, i aquest retard ens diu de quina direcció venia. Si el desplacem, encaixen. Eren dos forats negres de 36 i 29 sols que en van fer un de 62: les tres masses solars que falten es van convertir en energia d\'ones. I els braços del detector es van moure unes quatre-centes vegades menys que l\'amplada d\'un protó. Per això, el Nobel de Física del 2017.',
+    say: 'Aquestes dades són públiques: el senyal dels dos detectors, separats per 3.000 quilòmetres. Per què dos? Perquè són tan sensibles que un camió o un terratrèmol en sacseja un; una ona de debò arriba als dos gairebé alhora. Livingston la va rebre 7 mil·lisegons abans que Hanford, i aquest retard diu d\'on venia. Eren dos forats negres de 36 i 29 sols que en van fer un de 62: les tres masses solars que falten es van convertir en ones. I els braços es van moure quatre-centes vegades menys que l\'amplada d\'un protó. Nobel de Física, 2017.',
   },
   {
-    id: 'gw170817', chapter: 1, layout: 'line', pos: 'bl', who: PRESENTERS[1], sec: 19,
+    id: 'gw170817', chapter: 1, layout: 'line', pos: 'bl', who: PRESENTERS[1], sec: 31,
     kicker: '17 d\'agost de 2017',
     big: 'Ones i llum, alhora.',
-    claims: [{ l: 'fet', t: 'Dues estrelles de neutrons xoquen. 1,7 s després arriba un esclat de raigs gamma, i desenes de telescopis en veuen la llum.' }],
-    src: 'Abbott et al., PRL 119, 161101 (2017)',
+    claims: [
+      { l: 'fet', t: 'Dues estrelles de neutrons xoquen. 1,7 s després arriba un esclat de raigs gamma, i desenes de telescopis en veuen la llum.' },
+      { l: 'fet', t: 'En aquella llum s\'hi va identificar estronci acabat de fabricar: aquests xocs creen elements pesants.' },
+      { l: 'hip', t: 'Potser hi neix bona part de l\'or i el platí de l\'univers.' },
+    ],
+    src: 'Abbott et al., PRL 119, 161101 (2017) · Watson et al., Nature (2019)',
     img: { k: 'fant', t: 'Metàfora' },
-    say: 'El 2017 va arribar una altra fita: el xoc de dues estrelles de neutrons. Primer van arribar les ones, i 1,7 segons després, un esclat de raigs gamma. Va ser la primera vegada que vam sentir i veure el mateix esdeveniment.',
+    say: 'El 2017, una altra fita: el xoc de dues estrelles de neutrons. Primer van arribar les ones, i 1,7 segons després, un esclat de raigs gamma: per primer cop vam sentir i veure el mateix esdeveniment. I en aquella llum s\'hi va trobar estronci acabat de fer: aquests xocs fabriquen elements pesants. Potser fins i tot l\'or de les vostres joies, però això encara és una hipòtesi.',
   },
   {
     id: 'bicep2', chapter: 1, layout: 'myth', who: PRESENTERS[1], sec: 25,
@@ -286,7 +304,7 @@ export const BEATS = [
     say: 'Un altre fet o mite: el 2014, el telescopi BICEP2, al Pol Sud, va anunciar que havia vist les ones del Big Bang. Un any després, comparant-ho amb les dades del satèl·lit Planck, es va veure que el senyal era pols de la nostra galàxia. Fals. No és un fracàs: és la ciència corregint-se.',
   },
   {
-    id: 'ones-avui', chapter: 1, layout: 'line', pos: 'bl', who: PRESENTERS[1], sec: 36,
+    id: 'ones-avui', chapter: 1, layout: 'line', pos: 'bl', who: PRESENTERS[1], sec: 33,
     kicker: 'Última hora',
     big: 'Ja en portem centenars.',
     claims: [
@@ -297,7 +315,7 @@ export const BEATS = [
     src: 'LVK, arXiv:2508.18080 (2025) · NANOGrav, ApJL 951, L8 i L11 (2023)',
     media: ['ligo-hanford'],
     img: { k: 'fant', t: 'Metàfora' },
-    say: 'Avui, detectar ones és rutina. El catàleg de 2025 ja en recull 218, i el senyal més net de la història va arribar el gener de 2025. I hi ha una hipòtesi nova: observant púlsars durant quinze anys, s\'ha detectat un brunzit de fons que probablement ve de parelles de forats negres gegants. Alguns físics han proposat que el causen cordes còsmiques del Big Bang: això, avui, és especulació. Parlant de forats negres: [Nom 3], ens els ensenyes?',
+    say: 'I per a què serveix tot això? És un sentit nou: dos forats negres que xoquen no fan llum, però ara els podem sentir. Avui és rutina: el catàleg de 2025 ja en recull 218. I observant púlsars durant quinze anys s\'ha detectat un brunzit de fons, probablement de parelles de forats negres gegants: hipòtesi. Que el causin cordes còsmiques del Big Bang, especulació. [Nom 3], ens ensenyes els forats negres?',
   },
 
   // ── CAPÍTOL 3 ───────────────────────────────────────────
@@ -308,7 +326,19 @@ export const BEATS = [
     sound: 'Sonificació de dades reals: ones de pressió del forat negre del cúmul de Perseu, pujades 57 i 58 octaves (NASA/CXC/SAO, K. Arcand, SYSTEM Sounds)',
   },
   {
-    id: 'disc', chapter: 2, layout: 'line', pos: 'bl', who: PRESENTERS[2], sec: 36,
+    id: 'que-es', chapter: 2, layout: 'line', pos: 'bl', who: PRESENTERS[2], sec: 26,
+    kicker: 'Què és un forat negre?',
+    big: 'Tanta massa en tan poc espai que ni la llum en surt.',
+    claims: [
+      { l: 'fet', t: 'Neix quan mor una estrella d\'unes 20 vegades la massa del Sol o més: el nucli s\'enfonsa sobre si mateix.' },
+      { l: null, t: 'Per fer-ne un amb la Terra, caldria comprimir-la en una bola de menys de 2 cm.' },
+    ],
+    src: 'NASA, «Black Hole Types» · Càlcul: radi de Schwarzschild, 2GM/c² (8,9 mm per a la Terra)',
+    img: { k: 'sim', t: 'Simulació física: la llum d\'una estrella del fons, desviada per un forat negre que no es veu' },
+    say: 'Però, què és un forat negre? És tanta massa en tan poc espai que la gravetat no deixa escapar res, ni tan sols la llum. Neix quan mor una estrella d\'unes vint vegades la massa del Sol o més: el nucli s\'enfonsa sobre si mateix. Per fer-vos-en una idea: per convertir la Terra en un forat negre, l\'hauríem d\'esprémer fins a una bola de menys de dos centímetres.',
+  },
+  {
+    id: 'disc', chapter: 2, layout: 'line', pos: 'bl', who: PRESENTERS[2], sec: 45,
     kicker: 'El gas que hi cau',
     big: 'Un forat negre no es veu. El que l\'envolta, sí.',
     claims: [
@@ -317,10 +347,10 @@ export const BEATS = [
     ],
     src: 'EHT Collaboration, ApJL 875, L5 (2019)',
     img: { k: 'sim', t: 'Simulació física: cada píxel segueix un raig de llum amb la relativitat general. Raig (jet): Simulació. El raig és real; aquesta imatge, no' },
-    say: 'Un forat negre no emet llum: és negre. El que veiem és el gas que hi cau, que gira, s\'escalfa fins a milions de graus i brilla. Aquesta imatge és una simulació, però feta de debò: l\'ordinador segueix cada raig de llum amb les equacions d\'Einstein. Per això veieu el disc per sobre i per sota: la gravetat corba la llum, i la de darrere el forat ens arriba per dalt. Fixeu-vos també en els anells prims al voltant de l\'ombra: és llum que ha fet una volta sencera al forat abans d\'arribar-nos. I un costat brilla molt més que l\'altre perquè aquell gas ve cap a nosaltres a la meitat de la velocitat de la llum. El raig blau també és una simulació: M87* en té un de real, però aquesta imatge no és la seva.',
+    say: 'Un forat negre no emet llum. El que veiem és el gas que hi cau: gira, s\'escalfa a milions de graus i brilla. Aquesta simulació està feta de debò: l\'ordinador segueix cada raig de llum amb les equacions d\'Einstein. Per això veieu el disc per sobre i per sota: la llum de la part de darrere es corba i ens arriba per dalt. Els anells prims són llum que ha fet una volta sencera al forat. I un costat brilla més perquè aquell gas ve cap a nosaltres a la meitat de la velocitat de la llum.',
   },
   {
-    id: 'eht', chapter: 2, layout: 'line', pos: 'tl', who: PRESENTERS[2], sec: 22,
+    id: 'eht', chapter: 2, layout: 'line', pos: 'tl', who: PRESENTERS[2], sec: 25,
     kicker: 'Event Horizon Telescope',
     big: 'Un telescopi de la mida de la Terra.',
     claims: [
@@ -329,10 +359,10 @@ export const BEATS = [
     ],
     src: 'ESO, eso1907 (2019)',
     img: { k: 'sim', t: 'Simulació física: el disc vist des de dalt. El costat que s\'acosta brilla més i és més blanc (Doppler)' },
-    say: 'Mentre girem per veure\'l des de dalt, que és com el veiem nosaltres a M87*: per fotografiar-ne un caldria un telescopi enorme, així que se\'n fan servir molts. Radiotelescopis de tot el planeta observen alhora i després combinen les dades. És com tenir una antena de la mida de la Terra, capaç de llegir un diari a Nova York des de París. (Si voleu, premeu O i gireu el forat negre amb el ratolí; fletxa dreta per continuar.)',
+    say: 'Mentre el mirem des de dalt, com veiem M87*: per fotografiar-ne un caldria un telescopi enorme, així que se\'n fan servir molts. Radiotelescopis de tot el planeta observen alhora i combinen les dades: és com una antena de la mida de la Terra, capaç de llegir un diari a Nova York des de París. (Si voleu, premeu O i gireu el forat negre amb el ratolí; fletxa dreta per continuar.)',
   },
   {
-    id: 'caiguda', chapter: 2, layout: 'line', pos: 'c', who: PRESENTERS[2], sec: 31,
+    id: 'caiguda', chapter: 2, layout: 'line', pos: 'c', who: PRESENTERS[2], sec: 38,
     kicker: 'Hem creuat l\'horitzó de successos',
     big: 'D\'aquí, ni la llum en surt.',
     claims: [
@@ -341,7 +371,7 @@ export const BEATS = [
     ],
     src: 'EHT Collaboration, ApJL 875, L1 (2019) · NASA Goddard (2024)',
     img: { k: 'sim', t: 'Simulació física: aberració i blueshift d\'algú que cau. El temps està comprimit' },
-    say: '(Mentre caiem, no parleu.) Ara hi caiem. Fixeu-vos: el cel de darrere s\'encongeix i la llum que ens arriba de costat es torna blava, perquè caiem a una velocitat enorme. I en creuar l\'horitzó de successos: negre i silenci. D\'aquí, ni la llum en surt. Compte: l\'ombra que vèiem des de fora no era l\'horitzó, sinó unes dues vegades i mitja més gran, perquè la gravetat desvia la llum del voltant. I què hi ha a dins? Hi ha qui diu que un túnel cap a un altre univers. Això és especulació: des de fora, no ho podrem observar mai.',
+    say: '(Mentre caiem, no parleu.) Ara hi caiem. El cel de darrere s\'encongeix i la llum es torna blava, perquè caiem a una velocitat enorme. En creuar l\'horitzó de successos: negre i silenci. D\'aquí, ni la llum en surt. L\'ombra que vèiem des de fora era unes dues vegades i mitja més gran que l\'horitzó, perquè la gravetat desvia la llum del voltant. I a dins? Hi ha qui diu que un túnel cap a un altre univers: especulació, perquè des de fora no ho podrem observar mai.',
   },
   {
     id: 'silenci', chapter: 2, layout: 'void', who: PRESENTERS[2], sec: 6,
@@ -349,7 +379,7 @@ export const BEATS = [
     say: '(Silenci total. Compteu fins a tres mentalment i passeu al següent.)',
   },
   {
-    id: 'm87', chapter: 2, layout: 'line', pos: 'bl', who: PRESENTERS[2], sec: 44,
+    id: 'm87', chapter: 2, layout: 'line', pos: 'bl', who: PRESENTERS[2], sec: 40,
     kicker: 'M87*, 10 d\'abril de 2019',
     big: 'La primera imatge d\'un forat negre.',
     claims: [
@@ -363,7 +393,7 @@ export const BEATS = [
       { k: 'sim', t: 'Resolució de l\'EHT: la mateixa simulació, borrosa (feix de 20 µas)' },
       { k: 'dades', t: 'Reconstrucció a partir de dades: M87*, EHT, abril de 2017' },
     ],
-    say: 'Tornem a mirar el forat negre, ara de cara. Així és com el veu la nostra simulació, amb tot detall. Però l\'EHT no té tanta resolució: el veuria així, borrós. I ara, la imatge de veritat: M87*, publicada el 2019. Té 6.500 milions de vegades la massa del Sol i està a 55 milions d\'anys llum. No és una foto com la d\'un mòbil: és una reconstrucció a partir de dades de ràdio, i el taronja és un color afegit. Quatre equips la van calcular per separat, sense parlar-se, i tots van obtenir el mateix anell.',
+    say: 'Tornem a mirar-lo de cara. Així el veu la nostra simulació, amb tot detall. Però l\'EHT no té tanta resolució: el veuria així, borrós. I ara, la imatge de veritat: M87*, publicada el 2019. Té 6.500 milions de vegades la massa del Sol i és a 55 milions d\'anys llum. No és una foto de mòbil: és una reconstrucció a partir de dades de ràdio, i el taronja és afegit. Quatre equips la van calcular per separat, sense parlar-se, i tots van obtenir el mateix anell.',
   },
   {
     id: 'mites-fn', chapter: 2, layout: 'myth', who: PRESENTERS[2], sec: 23,
@@ -388,7 +418,7 @@ export const BEATS = [
     say: 'El 2022 van presentar el del centre de la nostra galàxia, Sagitari A*. És més de mil vegades menys massiu que M87*, però com que està moltíssim més a prop, al cel es veu gairebé de la mateixa mida.',
   },
   {
-    id: 'eht-avui', chapter: 2, layout: 'line', pos: 'bl', who: PRESENTERS[2], sec: 33,
+    id: 'eht-avui', chapter: 2, layout: 'line', pos: 'bl', who: PRESENTERS[2], sec: 21,
     kicker: 'Última hora',
     big: 'L\'anell torna a sortir. I canvia.',
     claims: [
@@ -398,7 +428,7 @@ export const BEATS = [
     ],
     src: 'ESO eso2406 (2024) · EHT (setembre de 2025)',
     img: { k: 'dades', t: 'M87*: reconstrucció a partir de dades (EHT, 2019). Color fals' },
-    say: 'I les últimes notícies. L\'anell de M87* ha tornat a sortir en observacions del 2018 i del 2021: no era casualitat. A més, s\'hi han mesurat camps magnètics que, segons un estudi del 2025, han canviat de sentit. I hi ha indicis que el nostre forat negre té un raig de gas amagat: això, de moment, és una hipòtesi. Per acabar, [Nom 4] ens porta als misteris que encara no tenen resposta.',
+    say: 'I les últimes notícies. L\'anell de M87* ha tornat a sortir el 2018 i el 2021: no era casualitat. I potser el nostre forat negre té un raig de gas amagat: hipòtesi. Per acabar, [Nom 4] ens porta als misteris que encara no tenen resposta.',
   },
 
   // ── CAPÍTOL 4 ───────────────────────────────────────────
@@ -414,13 +444,14 @@ export const BEATS = [
     claims: [
       { l: 'fet', t: 'Descoberts el 2007. La majoria venen d\'altres galàxies.' },
       { l: 'fet', t: 'Les freqüències baixes arriben més tard: el gas de l\'espai les frena. Com més retard, més lluny.' },
+      { l: 'fet', t: 'Per a què serveixen: el retard «pesa» el gas que hi ha pel camí. Així s\'ha trobat la matèria ordinària que faltava entre galàxies.' },
     ],
-    src: 'Lorimer et al., Science (2007) · CHIME/FRB, Nature 587, 54 (2020) · Catàleg 2 (2026)',
-    img: { k: 'sim', t: 'Simulació amb la dispersió real de FRB 20200428. A baix, foto real de CHIME' },
-    say: 'Els FRB són flaixos de ràdio que duren mil·lisegons i que, en la majoria dels casos, vénen d\'altres galàxies. Mireu el gràfic i escolteu: un FRB no arriba tot de cop. Les freqüències altes arriben abans i les baixes, més tard, perquè el gas que hi ha entre les estrelles les frena. Aquest és el retard real d\'un esclat del 2020: més de sis segons entre la part alta i la baixa. Com més retard, més lluny. El radiotelescopi canadenc CHIME, amb quatre cilindres de 100 metres, n\'ha catalogat més de 4.500.',
+    src: 'Lorimer et al., Science (2007) · CHIME/FRB, Nature 587, 54 (2020) · Macquart et al., Nature (2020)',
+    img: { k: 'sim', t: 'Simulació amb la dispersió real de FRB 20200428' },
+    say: 'Els FRB són flaixos de ràdio de mil·lisegons; la majoria vénen d\'altres galàxies. Mireu i escolteu: no arriben tot de cop. Les freqüències baixes arriben més tard, perquè el gas de l\'espai les frena; en aquest esclat real del 2020, més de sis segons de retard. Com més retard, més gas ha travessat. I això els fa útils: el 2020, amb aquest retard, es va «pesar» la matèria ordinària que hi ha entre galàxies, que no es veia de cap altra manera. Hi era tota la que prediu el Big Bang.',
   },
   {
-    id: 'magnetar', chapter: 3, layout: 'line', pos: 'tl', who: PRESENTERS[3], sec: 36,
+    id: 'magnetar', chapter: 3, layout: 'line', pos: 'tl', who: PRESENTERS[3], sec: 34,
     kicker: '28 d\'abril de 2020',
     big: 'Un magnetar de la nostra galàxia en va emetre un.',
     claims: [
@@ -430,7 +461,7 @@ export const BEATS = [
     ],
     src: 'CHIME/FRB i STARE2, Nature (2020) · Lingam i Loeb, ApJL (2017)',
     img: { k: 'sim', t: 'Simulació d\'esclats' },
-    say: 'Què els produeix? El 28 d\'abril de 2020 vam tenir una pista: un magnetar de la nostra pròpia galàxia en va emetre un. Un magnetar és el que queda d\'una estrella morta, amb un camp magnètic fins a mil bilions de vegades el de la Terra. Que molts FRB vinguin de magnetars és una hipòtesi sòlida, però no ho explica tot. I sí: el 2017 algú va proposar que eren naus extraterrestres. Especulació, sense cap dada.',
+    say: 'Què els produeix? El 28 d\'abril de 2020 vam tenir una pista: un magnetar de la nostra galàxia en va emetre un. Un magnetar és el que queda d\'una estrella morta, amb un camp magnètic fins a mil bilions de vegades el de la Terra. Que molts FRB vinguin de magnetars és una hipòtesi sòlida, però no ho explica tot. I les naus extraterrestres que es van proposar el 2017? Especulació, sense cap dada.',
   },
   {
     id: 'peryton', chapter: 3, layout: 'myth', who: PRESENTERS[3], sec: 24,
@@ -440,6 +471,20 @@ export const BEATS = [
     src: 'Petroff et al., MNRAS 451, 3933 (2015)',
     img: { k: 'fant', t: 'Decoració' },
     say: 'Fet o mite: durant anys, el radiotelescopi de Parkes, a Austràlia, va captar uns senyals estranys que s\'assemblaven als FRB, i els van anomenar perytons. Què eren? El microones de la cuina de l\'observatori, quan algú l\'obria abans que acabés. Això també és ciència: investigar fins al final, encara que faci riure.',
+  },
+  {
+    id: 'webb', chapter: 3, layout: 'line', pos: 'tl', who: PRESENTERS[3], sec: 45,
+    kicker: 'Per a què serveix el James Webb?',
+    big: 'Mirar lluny és mirar enrere.',
+    claims: [
+      { l: 'fet', t: 'La llum triga a arribar: veiem les galàxies llunyanes com eren fa milers de milions d\'anys.' },
+      { l: 'fet', t: 'Per què infraroig: l\'expansió de l\'univers estira la llum de les primeres galàxies fins a l\'infraroig. També travessa la pols.' },
+      { l: 'fet', t: 'Mirall de 6,5 m, a 1,5 milions de km. Ha d\'estar per sota de −223 °C perquè la seva calor no tapi la llum feble.' },
+    ],
+    src: 'NASA, Webb FAQ · ESA/Webb',
+    media: ['webb-mirror'],
+    img: { k: 'sim', t: 'Recreació d\'un camp profund. A la dreta, foto real del telescopi' },
+    say: 'Abans del següent misteri: per a què serveix el James Webb? La llum triga a arribar, així que mirar lluny és mirar enrere en el temps. La llum de les primeres galàxies ha viatjat tant que l\'expansió de l\'univers l\'ha estirat fins a l\'infraroig, que no veiem. Per això el Webb mira en infraroig. Aquí el teniu, a terra: un mirall daurat de sis metres i mig. Ara és a un milió i mig de quilòmetres, i ha d\'estar a menys de 223 graus sota zero perquè la seva pròpia calor no tapi uns senyals tan febles.',
   },
   {
     id: 'lrd', chapter: 3, layout: 'line', pos: 'bl', who: PRESENTERS[3], sec: 40,
@@ -455,10 +500,10 @@ export const BEATS = [
       { k: 'real', t: 'Webb (JADES), infraroig amb colors assignats. Zoom ×16' },
     ],
     wipe: { media: 'jades', a: 'Recreació 3D', b: 'Imatge real · Webb (JADES), infraroig' },
-    say: 'El telescopi Webb mira tan lluny que veu l\'univers quan era un nadó. Aquesta és una imatge real del Webb, en infraroig. Fem zoom: cada pas, quatre vegades més a prop. El Webb hi ha trobat centenars de punts vermells, petits i molt brillants, que ningú esperava: els Little Red Dots. Aquest que marquem n\'és un candidat: per confirmar-ho cal l\'espectre. Què són? La hipòtesi més nova, del 2025, diu que són forats negres embolcallats en una bola de gas tan densa que sembla una estrella.',
+    say: 'Aquesta és una imatge real del Webb, en infraroig: galàxies de quan l\'univers era un nadó. Fem zoom: cada pas, quatre vegades més a prop. El Webb hi ha trobat centenars de punts vermells, petits i molt brillants, que ningú esperava: els Little Red Dots. Aquest que marquem n\'és un candidat: per confirmar-ho cal l\'espectre. Què són? La hipòtesi més nova, del 2025, diu que són forats negres embolcallats en una bola de gas tan densa que sembla una estrella.',
   },
   {
-    id: 'lrd-mites', chapter: 3, layout: 'myth', who: PRESENTERS[3], sec: 34,
+    id: 'lrd-mites', chapter: 3, layout: 'myth', who: PRESENTERS[3], sec: 31,
     kicker: 'Fet o mite?',
     big: '«El James Webb ha refutat el Big Bang.»',
     claims: [
@@ -468,7 +513,7 @@ export const BEATS = [
     src: 'Labbé et al., Nature (2023) · Space.com (2022)',
     media: ['webb-lrd'],
     img: { k: 'real', t: 'Webb (NIRCam): sis Little Red Dots confirmats. Infraroig, colors assignats' },
-    say: 'Aquí en teniu sis de confirmats. I compte amb els titulars: potser heu llegit que el Webb ha refutat el Big Bang. És fals. Les dades encaixen amb el Big Bang; el que es revisa és com es van formar les primeres galàxies. I les «galàxies impossibles» del 2023, massa grans per a la seva edat? Bona part de la seva llum sembla venir d\'un forat negre: el problema s\'ha fet molt més petit.',
+    say: 'Aquí en teniu sis de confirmats. I compte amb els titulars: el Webb no ha refutat el Big Bang. Fals: les dades hi encaixen; el que es revisa és com es van formar les primeres galàxies. I les «galàxies impossibles» del 2023, massa grans per a la seva edat? Bona part de la seva llum sembla venir d\'un forat negre: el problema s\'ha fet molt més petit.',
   },
   {
     id: 'orc', chapter: 3, layout: 'line', pos: 'tl', who: PRESENTERS[3], sec: 30,
@@ -484,7 +529,7 @@ export const BEATS = [
     say: 'I l\'últim misteri: els ORC, uns cercles de ràdio enormes, d\'un milió d\'anys llum. Compte: no els va descobrir el Webb, sinó un radiotelescopi australià, ASKAP, el 2019, i només es veuen en ràdio. La hipòtesi principal és que són ones de xoc, de vents de galàxies o del xoc de dos forats negres gegants. I els forats de cuc que potser heu llegit? Especulació.',
   },
   {
-    id: 'vora', chapter: 3, layout: 'line', pos: 'bl', who: PRESENTERS[3], sec: 22,
+    id: 'vora', chapter: 3, layout: 'line', pos: 'bl', who: PRESENTERS[3], sec: 25,
     kicker: 'Fins a la vora',
     big: 'L\'univers que podem veure.',
     claims: [
@@ -493,7 +538,7 @@ export const BEATS = [
     ],
     src: 'ESA i Planck Collaboration, A&A 641, A6 (2020)',
     img: { k: 'dades', t: 'Dades reals (Planck, ESA): mapa del fons de microones' },
-    say: 'Ens allunyem. Passem el camp profund del Webb, i encara més enllà, fins a la llum més antiga que existeix: el fons de microones, emès fa 13.800 milions d\'anys. Aquest mapa és real: el va fer el satèl·lit Planck. Ara, compte: l\'esfera és una fantasia. No hi ha un «fora» de l\'univers; aquesta bola és només la part que podem veure. I ara, tornem a casa.',
+    say: 'Ens allunyem. Passem el camp profund del Webb fins a la llum més antiga que existeix: el fons de microones, de fa 13.800 milions d\'anys. Aquest mapa és real, del satèl·lit Planck. Però l\'esfera és una fantasia: no hi ha un «fora» de l\'univers, només la part que podem veure. I ara, tornem a casa.',
   },
   {
     id: 'tornada', chapter: 3, layout: 'void', who: PRESENTERS[3], sec: 10,
@@ -532,17 +577,17 @@ export const CREDITS_ROLL = [
 
 // Fonts completes (també a AUDITORIA.md i GUIO.md, amb enllaços)
 export const SOURCES = [
-  { org: 'Europa', what: 'NASA, europa.nasa.gov · Kivelson et al., Science 289, 1340 (2000) · Levin et al. (Juno), Nature Astronomy (2025) · Villanueva et al., Science 381, 1305 (2023) · Trumbo i Brown, Science 381, 1308 (2023).' },
+  { org: 'Europa', what: 'NASA, europa.nasa.gov · Kivelson et al., Science 289, 1340 (2000) · Levin et al. (Juno), Nature Astronomy (2025) · Villanueva et al., Science 381, 1305 (2023) · Trumbo i Brown, Science 381, 1308 (2023) · NASA, «Ingredients for Life» i «Evidence for an Ocean» (europa.nasa.gov) · NASA, Io (science.nasa.gov).' },
   { org: 'Encèlad', what: 'Porco et al., Science 311, 1393 (2006) · Thomas et al., Icarus 264, 37 (2016) · Postberg et al., Nature 618, 489 (2023).' },
   { org: 'Tità', what: 'ESA/NASA Huygens (2005) · Iess et al., Science 337, 457 (2012) · Petricca et al., Nature 648, 556 (2025).' },
   { org: 'Missions', what: 'NASA: Europa Clipper (assistència a la Terra, 3/12/2026; Júpiter, 11/4/2030) · Dragonfly (llançament, juliol de 2028).' },
-  { org: 'Ones', what: 'Abbott et al., PRL 116, 061102 (2016) · PRL 119, 161101 (2017) · Weber, PRL 22, 1320 (1969) · Hulse i Taylor, ApJ 195, L51 (1975) · BICEP2/Keck i Planck, PRL 114, 101301 (2015) · NANOGrav, ApJL 951, L8 i L11 (2023) · LVK, GWTC-4.0, arXiv:2508.18080 (2025) · Nobel 1993 i 2017, nobelprize.org.' },
+  { org: 'Ones', what: 'Abbott et al., PRL 116, 061102 (2016) · PRL 119, 161101 (2017) · Weber, PRL 22, 1320 (1969) · Hulse i Taylor, ApJ 195, L51 (1975) · BICEP2/Keck i Planck, PRL 114, 101301 (2015) · NANOGrav, ApJL 951, L8 i L11 (2023) · LVK, GWTC-4.0, arXiv:2508.18080 (2025) · Nobel 1993 i 2017, nobelprize.org · Watson et al., Nature (2019), doi:10.1038/s41586-019-1676-3: estronci a GW170817 · LIGO Caltech, «LIGO’s Interferometer» i «LIGO Detectors».' },
   { org: 'Dades', what: 'Senyal de GW150914: Gravitational Wave Open Science Center, gwosc.org, doi:10.7935/K5MW2F23 (CC BY 4.0). LIGO Laboratory i LIGO Scientific Collaboration.' },
   { org: 'EHT', what: 'EHT Collaboration, ApJL 875, L1–L6 (2019) · ApJL 930, L12 (2022) · ESO eso1907 i eso2406 (2024) · EHT, M87* 2021 (setembre de 2025).' },
-  { org: 'FRB', what: 'Lorimer et al., Science 318, 777 (2007) · CHIME/FRB, Nature 587, 54 (2020) · CHIME/FRB, segon catàleg, arXiv:2601.09399 (2026) · Bochenek et al. (STARE2), Nature 587, 59 (2020) · Petroff et al., MNRAS 451, 3933 (2015) · Lingam i Loeb, ApJL 837, L23 (2017).' },
-  { org: 'JWST', what: 'Labbé et al., Nature 616, 266 (2023) · Matthee et al., ApJ 963, 129 (2024) · de Graaff et al. (2025) · Naidu et al., arXiv:2511.21820 (2025).' },
+  { org: 'FRB', what: 'Lorimer et al., Science 318, 777 (2007) · CHIME/FRB, Nature 587, 54 (2020) · CHIME/FRB, segon catàleg, arXiv:2601.09399 (2026) · Bochenek et al. (STARE2), Nature 587, 59 (2020) · Petroff et al., MNRAS 451, 3933 (2015) · Lingam i Loeb, ApJL 837, L23 (2017) · Macquart et al., Nature (2020), doi:10.1038/s41586-020-2300-2: cens de barions amb FRB.' },
+  { org: 'JWST', what: 'Labbé et al., Nature 616, 266 (2023) · Matthee et al., ApJ 963, 129 (2024) · de Graaff et al. (2025) · Naidu et al., arXiv:2511.21820 (2025) · NASA, Webb FAQ (science.nasa.gov/mission/webb/webb-faqs) · ESA/Webb, «Spectroscopy with Webb» · Foto del telescopi: NASA/Chris Gunn (ESA/Webb weic2201a).' },
   { org: 'ORCs', what: 'Norris et al., PASA 38, e003 (2021) · Norris et al., MNRAS 513, 1300 (2022) · Coil et al., Nature 625, 459 (2024).' },
-  { org: 'Forat negre', what: 'Luminet, A&A 75, 228 (1979) · James, von Tunzelmann, Franklin i Thorne, Class. Quantum Grav. 32, 065001 (2015) · NASA Goddard, «Black hole plunge» (Schnittman i Powell, 2024) · Novikov i Thorne (1973); Page i Thorne, ApJ 191, 499 (1974).' },
+  { org: 'Forat negre', what: 'Luminet, A&A 75, 228 (1979) · James, von Tunzelmann, Franklin i Thorne, Class. Quantum Grav. 32, 065001 (2015) · NASA Goddard, «Black hole plunge» (Schnittman i Powell, 2024) · Novikov i Thorne (1973); Page i Thorne, ApJ 191, 499 (1974) · NASA, «Black Hole Types» (science.nasa.gov).' },
   { org: 'So', what: 'Sonificació del cúmul de Perseu: NASA/CXC/SAO, K. Arcand, M. Russo i A. Santaguida (SYSTEM Sounds), 2022. Sense copyright reclamat (Chandra, política d\'ús).' },
   { org: 'Planck', what: 'ESA i Planck Collaboration: mapa SMICA del fons de microones (PR3, 2018), via IRSA/IPAC · Planck 2018 VI, A&A 641, A6 (2020): edat de l\'univers, 13.787 ± 20 milions d\'anys.' },
 ];

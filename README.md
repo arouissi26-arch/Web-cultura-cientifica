@@ -65,7 +65,7 @@ la intro se reproduce entera y las teclas no la saltan.
 
 Cronómetros de la vista del presentador: el del beat se pone ámbar al pasar del
 tiempo objetivo y rojo al pasar del 125 %; el total se pone ámbar si vais más de
-30 s por detrás y rojo si pasáis de los 20 minutos.
+30 s por detrás y rojo si pasáis del tiempo total del guion (ahora 20:34; ver `GUIO.md`).
 
 ## Calidad gráfica y modo seguro
 
@@ -142,4 +142,9 @@ scripts/stills.cjs     captura las imágenes fijas
 - El interferómetro de LIGO exagera el movimiento y lo dice: el real es de unos
   4·10⁻¹⁸ m, unas 400 veces menos que un protón.
 - Los datos de GW150914 son los de GWOSC; el retraso Hanford–Livingston es de 6,9 ms.
+- **El cómo y el porqué** (petición del profesor): diapositivas `marees` (por qué el océano de
+  Europa no se congela), `que-es` (qué es un agujero negro y cómo nace) y `webb` (para qué sirve el
+  James Webb, con foto real del telescopio); y frases nuevas en `europa-co2` (espectroscopia),
+  `ligo`/`dades` (300 rebotes, por qué dos detectores), `gw170817` (estroncio), `ones-avui` y `frb`
+  (para qué sirven). Detalle y fuentes en `AUDITORIA.md`, sección 6.
 - Fuentes: `SOURCES` en `ca.js`, en los créditos finales y con enlaces en `GUIO.md`.

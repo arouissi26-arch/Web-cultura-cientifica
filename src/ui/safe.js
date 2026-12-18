@@ -10,13 +10,17 @@ import ANCH from '../assets/stills/anchors.json';
 // ─────────────────────────────────────────────────────────────
 const files = import.meta.glob('../assets/stills/*.webp', { eager: true, import: 'default' });
 const STILLS = [];
+const BY_ID = {};
 for (const [k, url] of Object.entries(files)) {
-  const m = k.match(/\/(\d+)-[^/]*\.webp$/);
-  if (m) STILLS[+m[1]] = url;
+  const m = k.match(/\/(\d+)-([^/]*)\.webp$/);
+  if (m) {
+    STILLS[+m[1]] = url;
+    BY_ID[m[2]] = url;
+  }
 }
 
-// Per a la introducció: la imatge fixa d'un beat (render de la mateixa presentació)
-export const stillUrl = (i) => STILLS[i] || null;
+// Per a la introducció: la imatge fixa d'un beat (per id, o per índex), render de la mateixa presentació
+export const stillUrl = (i) => (typeof i === 'string' ? BY_ID[i] : STILLS[i]) || null;
 
 export function createSafeMode({ on = false, locked = false, auto = true } = {}) {
   const root = document.documentElement;

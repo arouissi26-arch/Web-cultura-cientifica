@@ -214,7 +214,13 @@ export function createOceans(engine) {
     `,
   });
   const europaSphere = new THREE.Mesh(new THREE.SphereGeometry(W.EU_R, 128, 96), europaMat);
-  europa.add(europaSphere);
+  // Marea (metàfora): l'eix +X apunta a Júpiter i l'esfera s'hi estira i s'hi arronsa
+  const tideG = new THREE.Group();
+  tideG.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), W.JUP.clone().sub(W.EU).normalize());
+  const tideQ = tideG.quaternion.clone().invert();
+  europa.add(tideG);
+  tideG.add(europaSphere);
+  europaSphere.quaternion.copy(tideQ); // la textura no gira amb l'eix de la marea
 
   // Cares del tall: dos semidiscos amb les capes (gel, oceà, mantell, nucli)
   const capMat = new THREE.ShaderMaterial({
@@ -487,6 +493,9 @@ export function createOceans(engine) {
       geysers.visible = P.geyser > 0.001;
 
       europaMat.uniforms.uSpin.value += dt * 0.03 * P.europaSpin;
+      // Estirament exagerat: fins al 18 % del radi (el real serien desenes de metres en 1.561 km)
+      const st = 1 + P.tide * 0.18 * (0.5 - 0.5 * Math.cos(t * 1.7));
+      tideG.scale.set(st, 1 / Math.sqrt(st), 1 / Math.sqrt(st));
       // El pla avança des de fora (d = 1) fins al centre (d = 0)
       const d = 1.01 - P.europaCut * 1.01;
       europaMat.uniforms.uPlane.value = d;

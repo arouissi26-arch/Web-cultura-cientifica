@@ -173,3 +173,28 @@ y del final).
 | terra | — | 13,6 | — | 21,4 |
 | outro | 14,2 | 11,9 | 21,4 | 21,3 |
 | roll | 13,6 | 13,2 | 21,0 | 21,3 |
+
+## 6. Tercera ronda: el «com» i el «per què»
+
+Petició del professor: la presentació ha d'ensenyar, no només donar notícies. S'han afegit tres beats
+i s'han ampliat cinc, amb fonts comprovades (desembre de 2026):
+
+| Beat | Què explica | Font comprovada |
+|---|---|---|
+| `marees` (nou) | Per què l'oceà d'Europa no es glaça (calor de marea; prova: volcans d'Io) i per què hi busquem vida (aigua, química, energia). Europa s'estira cap a Júpiter, exagerat i etiquetat com a metàfora | NASA, europa.nasa.gov «Ingredients for Life» (diu «Models also suggest» → segell HIPÒTESI per a Europa); NASA, Io |
+| `europa-co2` | Com ho detecta el Webb: espectre, «empremta dactilar» de cada molècula | ESA/Webb, «Spectroscopy with Webb» |
+| `ligo` | El làser rebota unes 300 vegades a cada braç | LIGO Caltech, «LIGO’s Interferometer» |
+| `dades` | Per què calen dos detectors (soroll local; >10 ms de diferència = es descarta) | LIGO Caltech, «LIGO Detectors» i FAQ |
+| `gw170817` | Estronci identificat a la kilonova; l'or, hipòtesi | Watson et al., Nature (2019), doi:10.1038/s41586-019-1676-3 |
+| `ones-avui` | Per a què serveixen: un sentit nou per a coses que no fan llum | (síntesi; sense xifres noves) |
+| `que-es` (nou) | Què és un forat negre i com neix (≥ ~20 masses solars); la Terra caldria comprimir-la a < 2 cm | NASA «Black Hole Types»; 2GM/c² = 8,87 mm (càlcul) |
+| `frb` | Per a què serveixen: «pesar» la matèria ordinària entre galàxies | Macquart et al., Nature (2020), doi:10.1038/s41586-020-2300-2 |
+| `webb` (nou) | Per a què serveix el Webb: mirar lluny = mirar enrere, per què infraroig, mirall de 6,5 m, L2, < 50 K. Foto real del telescopi | NASA, Webb FAQ; foto NASA/Chris Gunn (ESA/Webb weic2201a) |
+
+Per no passar-nos de temps s'han escurçat altres textos del guió (cap segell ni cap dada de pantalla
+eliminada; només frases dites). Resultat: **2.516 paraules, 20:34 de temps objectiu** (abans 18:53).
+És mig minut per sobre dels 20 minuts: el cronòmetre total del presentador es posa vermell als 20:34.
+
+No comprovat: els números de volum i pàgina de Watson i Macquart (s'han posat els DOI, que sí que
+s'han comprovat a arXiv); la data exacta de la foto del Webb (ESA/Webb només diu que és de proves a
+terra, abans del llançament).
