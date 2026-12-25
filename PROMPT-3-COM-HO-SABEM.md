@@ -48,6 +48,7 @@ por qué ese sonido · qué se ha quitado. Escribe la fila **antes** de programa
 | Problema | Detalle |
 |---|---|
 | **No hay ni un instrumento en 3D** | Todo son esferas, planos y partículas. No se carga ningún GLB. Se habla de Cassini, Huygens, Webb, Voyager, LIGO y el EHT, y ninguno aparece como modelo. |
+| **Planetas pobres** | Encèlad y Tità son ruido, no mapas reales. Nadie tiene relieve y Saturno y sus anillos no se hacen sombra. |
 | **Capítulo 2 monótono** | 10 beats sobre la misma malla. |
 | **Error de concepto en `hulse`** | El texto habla de dos **estrellas de neutrones** y se ven dos **agujeros negros**. `gw170817` tampoco enseña estrellas de neutrones ni kilonova. |
 | **`clipper` está en el sitio equivocado** | Dice «Arribarà a Júpiter» delante de Saturno y Tità, con neblina naranja. |
@@ -96,18 +97,44 @@ Incrusta los GLB como datos en el bundle, igual que las imágenes.
 - Detalle a tres distancias: silueta, piezas y superficie. Si de cerca parece de plástico, no está acabado.
 - Comparación al lado de una foto real antes de darlo por bueno.
 
-**Planetas y lunas:**
-
-- Europa: mosaico de más resolución (USGS) y un recorte en alta para el hemisferio que se ve de cerca.
-  Relieve con normal map derivado del mapa, avisando de que el relieve es una estimación.
-- Encèlad: mapa real de Cassini, con las «ratlles de tigre» en su sitio y no pintadas como ondas azules.
-- Saturno: sombra del planeta sobre los anillos y de los anillos sobre el planeta.
-- Tità: atmósfera con capas y borde visible, no un naranja uniforme.
-- Cielo: negro de verdad, con un mapa estelar real. El color de cada capítulo pasa a la tipografía y a la
-  luz de los objetos.
+**Planetas y lunas: rehazlos todos.** Llenan más pantalla que cualquier nave. Ver 3 bis.
 
 **Imagen:** añade antialiasing (`multisampling` en gama alta, SMAA en media, nada en baja) y mide cuánto
 cuesta. Mantén WebGL: no migres a WebGPU en este proyecto.
+
+### 3 bis. Los planetas
+
+**Cómo están hechos hoy** (`src/scenes/ch1-oceans.js`): esferas lisas con una textura encima. Encèlad y Tità ni
+siquiera usan un mapa: son **ruido inventado**. Ninguno tiene relieve, los anillos y Saturno no se hacen sombra, y
+todos comparten la misma función de luz, así que el hielo, el gas y la niebla brillan igual.
+
+**Para todos:**
+
+- **Mapa real** siempre que exista. El ruido solo añade detalle fino al acercarse, nunca inventa la geografía.
+- **Cada material responde distinto a la luz:** hielo con brillo rasante y algo de luz que lo atraviesa; gas suave,
+  más oscuro hacia el borde; niebla que dispersa la luz.
+- **Terminador creíble:** en lunas sin aire, corte duro y el relieve marcado por sombras largas; con atmósfera, suave.
+- **Nitidez según la distancia:** más geometría y textura en el astro que protagoniza el beat. Nunca borroso ni con
+  la silueta poligonal.
+- **Forma real:** Júpiter y Saturno están achatados por los polos (cerca de un 6 % y un 10 %). Que se note.
+- **Rotación lenta y con sentido**, con el eje bien inclinado.
+
+| Astro | Qué tiene que tener | Por qué |
+|---|---|---|
+| **Júpiter** | Mapa en 4K, bandas que se mueven a distinta velocidad, remolinos en los bordes de las bandas, Gran Mancha Roja que gira, borde oscurecido. Sombra de una luna cruzando el disco. | Es gas en rotación, no una bola pintada. |
+| **Europa** ★ | Mosaico USGS a más resolución y un recorte en alta del hemisferio visible. Crestas dobles y grietas con relieve, hielo que brilla a contraluz, manchas rojizas en su sitio. | Las grietas y el poco cráter son la pista de una superficie joven sobre un océano. |
+| **Io** | Mapa real de Galileo, amarillo y naranja, con penachos volcánicos en el borde. | Prueba del calor de marea. Ahora se nombra y no se ve. |
+| **Saturno** | Sombra de los anillos sobre el planeta y del planeta sobre los anillos. Anillos con miles de surcos, translúcidos a contraluz y con grano de hielo de cerca. | La sombra es lo que lo hace creíble de golpe. |
+| **Encèlad** ★ | Mapa global de Cassini: norte con cráteres, sur liso y las cuatro «ratlles de tigre» en su sitio, con los géiseres saliendo de ellas. | El sur sin cráteres delata que algo lo renueva. |
+| **Tità** | Atmósfera gruesa por capas, con una fina capa azulada separada en el borde. Barrido de luz visible a infrarrojo que deja ver el mapa real de la superficie. | En luz visible no se ve el suelo: por eso Cassini miró en infrarrojo. |
+| **La Terra** | Mapas de día y de noche, nubes aparte con su sombra, océano con reflejo del Sol y atmósfera fina. | Sale en `clipper` y en la escena estrella `eht`. |
+| **Cielo** | Negro de verdad, con un mapa estelar real. El color del capítulo pasa a la tipografía. | El degradado azul actual resta contraste. |
+
+El relieve sacado de una foto es una **estimación**: dilo en la etiqueta de la imagen («relleu estimat»). Exagerarlo
+un poco vale si se avisa.
+
+**Prueba de calidad:** pon cada astro con el mismo ángulo y la misma luz que una foto real de la misión y colócalos
+juntos en una captura (`docs/investigacion/capturas/planeta-<nombre>.jpg`). Si se nota al instante cuál es el render, sigue.
 
 ### 4. Escena por escena: la prueba en 3D
 
@@ -213,12 +240,14 @@ Commit y capturas antes/después al cerrar cada una. Sigue a la siguiente sin es
 que solo pueda decidir el grupo.
 
 1. **Base.** Antialiasing, cielo, maquetación, `hulse` y `clipper` corregidos, texto recortado.
-2. **Tubería de modelos** y Cassini en `gueisers`. No sigas hasta que esta escena sea excelente: marca el
+2. **Planetas y lunas** (3 bis), empezando por Europa. No pases a los demás hasta que aguante al lado de la foto
+   de Galileo.
+3. **Tubería de modelos** y Cassini en `gueisers`. No sigas hasta que esta escena sea excelente: marca el
    nivel de las demás.
-3. **Las otras cuatro escenas estrella:** `tita`, `ligo`, `gw170817` y `eht`.
-4. **Resto de escenas**, por capítulos.
-5. **Contenido:** revisión de fuentes, `PER-QUE.md`, guion a 19:30.
-6. **Pulido:** transiciones, sonido, gama baja, imágenes fijas, README y AUDITORIA.
+4. **Las otras cuatro escenas estrella:** `tita`, `ligo`, `gw170817` y `eht`.
+5. **Resto de escenas**, por capítulos.
+6. **Contenido:** revisión de fuentes, `PER-QUE.md`, guion a 19:30.
+7. **Pulido:** transiciones, sonido, gama baja, imágenes fijas, README y AUDITORIA.
 
 ### 9. Cuándo está acabado
 
@@ -229,7 +258,7 @@ creatividad 20 % y contenido 10 %. Un beat está acabado si:
 - [ ] Se puede decir en una frase por qué existe esa escena.
 - [ ] Lo que se ve es lo que dice el texto (nada de agujeros negros cuando se habla de estrellas de neutrones).
 - [ ] Se lee desde la última fila y nada se pisa ni se corta en los cuatro tamaños.
-- [ ] El modelo aguanta al lado de una foto real.
+- [ ] El modelo, sea nave o planeta, aguanta al lado de una foto real.
 - [ ] Sello, tipo de imagen y fuente son correctos.
 - [ ] Avanza, retrocede y se llega por salto de capítulo sin residuos ni errores en consola.
 
