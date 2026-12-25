@@ -133,6 +133,7 @@ export function createTaller(engine) {
       o.castShadow = o.receiveShadow = true;
       o.frustumCulled = true;
       const vell = o.material;
+      o.userData.nom = vell.name;
       const nou = refà(vell.name, vell, o);
       if (nou) o.material = nou;
     });

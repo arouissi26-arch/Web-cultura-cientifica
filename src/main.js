@@ -129,7 +129,7 @@ async function boot() {
       ch1: createOceans(engine, { onGra: (i) => audio.ping({ pan: 0.3, intensity: 0.35 + 0.1 * i }) }),
       ch2: createWaves(engine, { audio, fx, chirpCanvas, reducedMotion }),
       ch3: createBlackHole(engine, { reducedMotion, ull }),
-      ch4: createMysteries(engine, { audio, fx, reducedMotion }),
+      ch4: createMysteries(engine, { audio, reducedMotion }),
       edge: createEdge(),
     };
     engine.setBass(() => audio.bass());
@@ -138,6 +138,8 @@ async function boot() {
       audio.hardCut();
       document.body.classList.add('bh-inside');
     };
+    scenes.ch3.hooks.onCau = () => audio.whoosh({ dur: 0.9, intensity: 1 });
+    scenes.ch3.hooks.onEsclat = () => audio.impact({ intensity: 0.9, low: 28 });
     scenes.ch3.hooks.onExit = () => document.body.classList.remove('bh-inside');
     document.body.classList.add('has-bh');
     for (const s of Object.values(scenes)) engine.scene.add(s.group);
@@ -147,6 +149,10 @@ async function boot() {
   const bhState = has3D ? scenes.ch3.mstate : { blur: 0, real: 0 };
   const gwPlot = has3D ? scenes.ch2.plot : createGwPlot(chirpCanvas);
   const moments = createMoments({ BEATS, items, audio, bh: bhState, gwPlot, reducedMotion, ull });
+  if (has3D) {
+    scenes.ch4.punt.obert = () => moments.obert();
+    scenes.ch4.voyager.foto = () => moments.seqFor('terra') === 1;
+  }
   moments.extra.fusio = () => (has3D ? scenes.ch2.moment.seq : 1);
   const kindTag = createKindTag();
   pre.setProgress(0.45);
@@ -204,10 +210,7 @@ async function boot() {
   }
   function onCall(name) {
     if (name === 'dive') audio.whoosh({ dur: 3, intensity: 0.8 });
-    else if (name === 'frb') {
-      audio.ping({ pan: -0.3, intensity: 0.9 });
-      fx.flash(0.5);
-    } else if (name === 'bh') {
+    else if (name === 'bh') {
       audio.impact({ intensity: 0.8, low: 30 });
       audio.whoosh({ dur: 1.4, intensity: 1 });
     } else if (name === 'gw') {
@@ -315,8 +318,12 @@ async function boot() {
         ['encelad', scenes.ch1.encelad.anchors, () => P.enDos > 0.5],
         ['hulse', scenes.ch2.pulsar.anchors, () => P.ns > 0.02],
         ['ligo', scenes.ch2.ligo.anchors, () => P.ifo > 0.02],
+        ['ones-avui', scenes.ch2.cataleg.anchors, () => P.cat > 0.5, false, scenes.ch2.cataleg.vist],
+        ['frb', scenes.ch4.frb.anchors, () => P.frb > 0.5],
+        ['webb', scenes.ch4.webb.anchors, () => P.web > 0.5, false, scenes.ch4.webb.vist],
+        ['lrd', scenes.ch4.punt.anchors, () => P.lrdb > 0.5, false, scenes.ch4.punt.vist],
         ['eht', scenes.ch3.eht.anchors, () => P.eht > 0.02, false, scenes.ch3.eht.vist],
-      ].map(([id, pts, on, column, vist]) => ({ pts, on, column, vist, els: items.get(id).parts.callouts || [] }))
+      ].map(([id, pts, on, column, vist]) => ({ pts, on, column, vist, eht: id === 'eht', els: items.get(id).parts.callouts || [] }))
     : [];
   const anchors = { europa: null, bh: null, tita: null };
   let introOn = true;
@@ -433,9 +440,9 @@ async function boot() {
         const x = ((v.x + 1) / 2) * window.innerWidth;
         const y = ((1 - v.y) / 2) * window.innerHeight;
         // EHT: si el nom hauria de tapar la imatge del costat, va a l'esquerra de l'antena
-        const flip = !!c.vist && x + el.offsetWidth > window.innerWidth * 0.74;
-        if (c.vist) el.classList.toggle('is-flip', flip);
-        el.style.transform = `translate(${x}px, ${y}px) translate(${flip ? '-100%' : c.vist ? '0' : '-4.5px'}, -50%)`;
+        const flip = !!c.eht && x + el.offsetWidth > window.innerWidth * 0.74;
+        if (c.eht) el.classList.toggle('is-flip', flip);
+        el.style.transform = `translate(${x}px, ${y}px) translate(${flip ? '-100%' : c.eht ? '0' : '-4.5px'}, -50%)`;
         // Fora de la pantalla no hi ha etiqueta (mai un text tallat a la vora)
         el.style.visibility = (c.vist && c.vist[i] < 0.5) || x < 0 || x > window.innerWidth - el.offsetWidth || y < 20 || y > window.innerHeight - 20 ? 'hidden' : '';
         // Tall d'Europa: la línia surt de l'esfera i el text queda sobre negre
@@ -452,6 +459,7 @@ async function boot() {
     }
 
     anchors.bh = scenes.ch3.screen.on ? scenes.ch3.screen : null;
+    anchors.quiet = engine?.quiet === true;
     moments.frame(anchors);
     domFrame(st);
     engine.render(dt);

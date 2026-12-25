@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import m87Url from '../assets/media/eht-m87-square.jpg';
 import sgraUrl from '../assets/media/eht-sgra-square.jpg';
 import { NOISE } from './glsl.js';
+import { createCollapse } from './collapse.js';
 import { createEht } from './eht.js';
 import { W } from '../core/world.js';
 
@@ -650,7 +651,8 @@ export function createBlackHole(engine, { reducedMotion = false, ull } = {}) {
   }
 
   const eht = createEht(engine, ull);
-  group.add(eht.group);
+  const collapse = createCollapse(engine, hooks);
+  group.add(eht.group, collapse.group);
 
   return {
     group,
@@ -670,17 +672,19 @@ export function createBlackHole(engine, { reducedMotion = false, ull } = {}) {
     debug: { rayMesh, rayMat, cubeCam, bhRT, compMat },
     update(t, dt, P, camera) {
       eht.update(dt, P);
+      collapse.update(t, dt, P);
+      const fons = Math.max(P.bgStar, collapse.fons);
       clock += dt * (0.6 + P.fall * 1.2);
       diskMat.uniforms.uClock.value = clock;
       diskMat.uniforms.uPixel.value = engine.ratio;
       const dim = P.disk;
       diskMat.uniforms.uAlpha.value = dim;
-      diskGroup.visible = P.disk > 0.001 || P.bgStar > 0.001;
+      diskGroup.visible = P.disk > 0.001 || fons > 0.001;
       jet.visible = P.jet > 0.001 && diskGroup.visible;
       jetMat.uniforms.uAlpha.value = P.jet * dim;
       jetMat.uniforms.uTime.value = clock;
-      bgStar.visible = P.bgStar > 0.001;
-      starMat.opacity = P.bgStar;
+      bgStar.visible = fons > 0.001;
+      starMat.opacity = fons;
       rayMesh.visible = useRay && diskGroup.visible && P.fade < 0.985;
       disk.visible = !useRay && P.disk > 0.001;
       diskGroup.updateMatrixWorld();
@@ -700,7 +704,7 @@ export function createBlackHole(engine, { reducedMotion = false, ull } = {}) {
         rayMat.uniforms.uRot.value.setFromMatrix4(diskGroup.matrixWorld);
         rayMat.uniforms.uClock.value = clock;
         rayMat.uniforms.uDisk.value = dim;
-        rayMat.uniforms.uAlpha.value = Math.min(1, Math.max(P.disk, P.bgStar) * 1.2);
+        rayMat.uniforms.uAlpha.value = Math.min(1, Math.max(P.disk, fons) * 1.2);
         rayMat.uniforms.uFace.value = P.face;
         // Observador que cau des del repòs a l'infinit: β = √(rs/r) respecte de l'estàtic
         const rr = Math.max(rc, 1.0005);

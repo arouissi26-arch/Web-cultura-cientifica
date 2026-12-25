@@ -1,9 +1,15 @@
 import * as THREE from 'three';
-import { NOISE } from './glsl.js';
 import { W } from '../core/world.js';
+import { createFrb } from './frb.js';
+import { createMagnetar } from './magnetar.js';
+import { createMicroones } from './microones.js';
+import { createWebb } from './webb.js';
+import { createPuntVermell } from './punt-vermell.js';
+import { createOrc } from './orc.js';
+import { createVoyager } from './voyager.js';
 
 // Capítol 4: Misteris actuals. FRBs, camp profund, Little Red Dots, ORCs i el final.
-export function createMysteries(engine, { audio, fx, reducedMotion }) {
+export function createMysteries(engine, { audio, reducedMotion }) {
   const group = new THREE.Group();
   const D = W.D;
 
@@ -118,96 +124,14 @@ export function createMysteries(engine, { audio, fx, reducedMotion }) {
   lrds.frustumCulled = false;
   group.add(lrds);
 
-  // ── ORCs: anells de ràdio que es dibuixen ────────────────
-  const orcDefs = [
-    { p: [16, 10, -150], s: 36, rot: 0.4, delay: 0 },
-    { p: [62, -18, -215], s: 48, rot: -1.2, delay: 0.22 },
-    { p: [-20, -42, -280], s: 32, rot: 2.1, delay: 0.42 },
-  ];
-  const orcs = orcDefs.map((d) => {
-    const m = new THREE.ShaderMaterial({
-      transparent: true,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-      uniforms: { uDraw: { value: 0 }, uTime: { value: 0 }, uRot: { value: d.rot } },
-      vertexShader: /* glsl */ `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
-      fragmentShader: /* glsl */ `
-        ${NOISE}
-        uniform float uDraw; uniform float uTime; uniform float uRot;
-        varying vec2 vUv;
-        void main(){
-          vec2 p = vUv * 2.0 - 1.0;
-          float r = length(p);
-          float a = mod(atan(p.y, p.x) + uRot + 6.28318, 6.28318) / 6.28318;
-          float n = snoise(vec3(p * 4.0, uTime * 0.05));
-          // Closca vista de perfil: més brillant a la vora
-          float shell = exp(-pow((r - 0.7 - n * 0.04) / (0.075 + 0.03 * n), 2.0)) * (0.55 + 0.45 * snoise(vec3(p * 9.0, 2.0)));
-          float inner = smoothstep(0.7, 0.0, r) * 0.07;
-          float drawn = smoothstep(a - 0.02, a, uDraw);
-          float head = exp(-pow((a - uDraw) * 40.0, 2.0)) * step(uDraw, 0.999) * step(0.001, uDraw);
-          float host = exp(-r * r * 220.0) * 1.6;
-          vec3 col = vec3(1.0, 0.55, 0.62) * (shell * 0.42 * drawn + head * shell * 1.6) + vec3(1.0, 0.85, 0.7) * host * uDraw + vec3(0.9, 0.3, 0.35) * inner * uDraw;
-          gl_FragColor = vec4(col, 1.0);
-        }
-      `,
-    });
-    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(d.s, d.s), m);
-    mesh.position.set(D.x + d.p[0], D.y + d.p[1], D.z + d.p[2]);
-    mesh.userData = d;
-    group.add(mesh);
-    return mesh;
-  });
-
-  // ── FRBs: destells anamòrfics ────────────────────────────
-  const flareMat = () =>
-    new THREE.ShaderMaterial({
-      transparent: true,
-      depthWrite: false,
-      depthTest: false,
-      blending: THREE.AdditiveBlending,
-      uniforms: { uI: { value: 0 } },
-      vertexShader: /* glsl */ `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
-      fragmentShader: /* glsl */ `
-        uniform float uI;
-        varying vec2 vUv;
-        void main(){
-          vec2 p = vUv * 2.0 - 1.0;
-          float core = exp(-dot(p, p) * 60.0) * 4.0;
-          float streak = exp(-p.y * p.y * 900.0) * exp(-abs(p.x) * 2.6) * 1.6;
-          float vstreak = exp(-p.x * p.x * 1400.0) * exp(-abs(p.y) * 5.0) * 0.5;
-          float glow = exp(-dot(p, p) * 7.0) * 0.5;
-          vec3 col = vec3(1.0, 0.9, 0.92) * core + vec3(1.0, 0.35, 0.42) * (streak + glow) + vec3(0.8, 0.85, 1.0) * vstreak;
-          gl_FragColor = vec4(col * uI, 1.0);
-        }
-      `,
-    });
-  const flares = Array.from({ length: 6 }, () => {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), flareMat());
-    m.visible = false;
-    m.renderOrder = 5;
-    m.userData = { t: -1, peak: 1 };
-    group.add(m);
-    return m;
-  });
-  let nextFlare = 0.6;
-  const ndc = new THREE.Vector3();
-  function fireFlare(camera, strong = false) {
-    const f = flares.find((m) => m.userData.t < 0) || flares[0];
-    const x = strong ? (Math.random() - 0.5) * 0.3 : (Math.random() * 2 - 1) * 0.85;
-    const y = strong ? (Math.random() - 0.5) * 0.2 : (Math.random() * 2 - 1) * 0.6;
-    ndc.set(x, y, 0.5).unproject(camera);
-    const dir = ndc.sub(camera.position).normalize();
-    const dist = 60 + Math.random() * 90;
-    f.position.copy(camera.position).addScaledVector(dir, dist);
-    f.quaternion.copy(camera.quaternion);
-    const s = dist * (strong ? 0.9 : 0.45 + Math.random() * 0.35);
-    f.scale.set(s * 1.8, s, 1);
-    f.userData.t = 0;
-    f.userData.peak = (strong ? 1.6 : 0.7 + Math.random() * 0.6) * (reducedMotion ? 0.4 : 1);
-    f.visible = true;
-    audio.ping({ pan: x, intensity: strong ? 1.4 : 0.6 + Math.random() * 0.5 });
-    fx.kick(strong ? 1 : 0.5);
-  }
+  // ── Una escena per beat ───────────────────────────────────
+  const hooks = {
+    onEsclat: () => { audio.ping({ pan: 0.4, intensity: 1.2 }); audio.impact({ intensity: 0.35, low: 40 }); },
+    onPic: () => audio.ping({ pan: 0.3, intensity: 0.8 }),
+  };
+  const frb = createFrb(engine), magnetar = createMagnetar(engine, hooks, reducedMotion), microones = createMicroones(engine, hooks);
+  const webb = createWebb(engine), punt = createPuntVermell(engine), orc = createOrc(engine), voyager = createVoyager(engine);
+  for (const o of [frb, magnetar, microones, webb, punt, orc, voyager]) group.add(o.group);
 
   // ── El punt final ─────────────────────────────────────────
   const dotMat = new THREE.ShaderMaterial({
@@ -228,7 +152,7 @@ export function createMysteries(engine, { audio, fx, reducedMotion }) {
   group.add(dot);
 
   return {
-    group,
+    group, frb, microones, webb, punt, voyager,
     update(t, dt, P, camera) {
       fieldMat.uniforms.uCamZ.value = camera.position.z;
       fieldMat.uniforms.uAlpha.value = P.deep;
@@ -242,37 +166,14 @@ export function createMysteries(engine, { audio, fx, reducedMotion }) {
       lrdMat.uniforms.uCollapse.value = P.collapse;
       lrds.visible = P.lrd > 0.001;
 
-      for (const o of orcs) {
-        const d = o.userData;
-        const k = Math.min(Math.max((P.orc - d.delay) / (1 - d.delay * 0.9), 0), 1);
-        o.material.uniforms.uDraw.value = k;
-        o.material.uniforms.uTime.value = t;
-        o.visible = k > 0.001 && P.collapse < 0.6;
-        o.quaternion.copy(camera.quaternion);
-      }
-
-      // Esclats: només mentre el beat dels FRB és actiu
-      if (P.frb > 0.5) {
-        nextFlare -= dt;
-        if (nextFlare <= 0) {
-          fireFlare(camera, Math.random() < 0.12);
-          // Mai més de ~2 destells per segon (seguretat per fotosensibilitat)
-          nextFlare = reducedMotion ? 1.4 + Math.random() * 1.4 : 0.5 + Math.random() * 0.9;
-        }
-      } else {
-        nextFlare = 0.35;
-      }
-      for (const f of flares) {
-        const u = f.userData;
-        if (u.t < 0) continue;
-        u.t += dt;
-        const env = u.t < 0.035 ? u.t / 0.035 : Math.exp(-(u.t - 0.035) / 0.16);
-        f.material.uniforms.uI.value = env * u.peak;
-        if (u.t > 1.2) {
-          u.t = -1;
-          f.visible = false;
-        }
-      }
+      frb.update(t, dt, P);
+      magnetar.update(t, dt, P);
+      microones.update(t, dt, P);
+      webb.update(t, dt, P);
+      punt.update(t, P, camera);
+      if (punt.obert()) field.visible = lrds.visible = false; // al forat de la foto, només el tall
+      orc.update(t, dt, P, camera);
+      voyager.update(t, dt, P);
 
       // Tot l'univers convergeix en un punt
       const s = camera.position.distanceTo(D) * 0.06;

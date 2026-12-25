@@ -1,6 +1,7 @@
 import gsap from 'gsap';
 import { MEDIA } from '../content/media.js';
 import { kindHTML } from './marks.js';
+import { DISPAR } from '../scenes/voyager.js';
 
 // ─────────────────────────────────────────────────────────────
 //  Moments en temps real (no depenen del capçal del timeline):
@@ -83,6 +84,8 @@ function wipe(layer, beat, { full = false, align = null, zoom = null, to = null 
         tl.fromTo(m.el.querySelectorAll('.wipe__lab'), { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.3 }, 4.4);
         tl.fromTo(st, { z: 0 }, { z: imgs.length - 1, duration: 6, ease: 'power1.inOut' }, 5.2);
         tl.fromTo(m.el.querySelector('.wipe__mark'), { autoAlpha: 0, scale: 1.6 }, { autoAlpha: 1, scale: 1, duration: 0.8, ease: 'back.out(1.6)' }, 11.4);
+        // El punt s'obre: a través de la foto es veu el tall de la hipòtesi
+        tl.set(m, { seq: 2 }, 14);
       }
       m.tl = tl;
     },
@@ -131,15 +134,18 @@ function paleDot(layer, beat, items) {
         crop.style.opacity = gsap.utils.clamp(0, 1, (st.z - 0.62) / 0.25).toFixed(3);
       };
       m.apply = apply;
+      const D0 = DISPAR + 0.5; // primer la nau es gira i dispara; després, la foto
       const tl = gsap.timeline({ paused: true, onUpdate: apply, onStart: apply });
       const fig = m.el.querySelector('.pale');
       const item = items.get(beat.id);
       tl.call(() => item?.el.classList.remove('is-shown'), null, 0);
-      tl.fromTo(fig, { autoAlpha: 0 }, { autoAlpha: 1, duration: 1.4, ease: 'power2.out' }, 0.2);
-      tl.fromTo(st, { z: 0 }, { z: 1, duration: 4.6, ease: 'power2.inOut' }, 1.8);
-      tl.fromTo(m.el.querySelector('.pale__ring'), { autoAlpha: 0, scale: 3 }, { autoAlpha: 1, scale: 1, duration: 1, ease: 'expo.out' }, 6.4);
-      tl.fromTo(m.el.querySelector('.pale__lab'), { autoAlpha: 0, x: -10 }, { autoAlpha: 1, x: 0, duration: 0.6 }, 6.8);
-      tl.call(() => item?.el.classList.add('is-shown'), null, 7.2);
+      tl.set(m, { seq: 0 }, 0);
+      tl.set(m, { seq: 1 }, D0);
+      tl.fromTo(fig, { autoAlpha: 0 }, { autoAlpha: 1, duration: 1.4, ease: 'power2.out' }, D0 + 0.2);
+      tl.fromTo(st, { z: 0 }, { z: 1, duration: 4.6, ease: 'power2.inOut' }, D0 + 1.8);
+      tl.fromTo(m.el.querySelector('.pale__ring'), { autoAlpha: 0, scale: 3 }, { autoAlpha: 1, scale: 1, duration: 1, ease: 'expo.out' }, D0 + 6.4);
+      tl.fromTo(m.el.querySelector('.pale__lab'), { autoAlpha: 0, x: -10 }, { autoAlpha: 1, x: 0, duration: 0.6 }, D0 + 6.8);
+      tl.call(() => item?.el.classList.add('is-shown'), null, D0 + 7.2);
       m.tl = tl;
       window.addEventListener('resize', () => m.on && apply());
     },
@@ -242,8 +248,7 @@ function frb(layer, beat, audio) {
     layer,
     build(m) {
       m.el.innerHTML =
-        `<figure class="frbplot"><canvas></canvas><figcaption>${kindHTML('sim', 'Simulació amb la dispersió real de FRB 20200428 (DM = 332,7)')}</figcaption></figure>` +
-        `<figure class="frbchime"><img src="${MEDIA.chime.src}" alt="${esc(MEDIA.chime.caption)}" draggable="false"><figcaption>${kindHTML('real', 'CHIME (Canadà), 2019')} <span>${esc(MEDIA.chime.credit)}</span></figcaption></figure>`;
+        `<figure class="frbplot"><canvas></canvas><figcaption>${kindHTML('sim', 'Simulació amb la dispersió real de FRB 20200428 (DM = 332,7)')}</figcaption></figure>`;
       const cv = m.el.querySelector('canvas');
       const st = { p: 0 };
       m.draw = () => {
@@ -308,8 +313,6 @@ function frb(layer, beat, audio) {
       tl.fromTo(m.el.querySelector('.frbplot'), { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'power2.out' }, 1.6);
       tl.call(() => !m.fastEnter && audio.dispersion?.({ duration: TMAX }), null, 2.6);
       tl.fromTo(st, { p: 0 }, { p: 1, duration: 7, ease: 'none' }, 2.6);
-      // Quan se'n parla: la foto real del radiotelescopi
-      tl.fromTo(m.el.querySelector('.frbchime'), { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'power2.out' }, 10.2);
       m.tl = tl;
     },
     onEnter(m, fast) {
@@ -410,10 +413,23 @@ export function createMoments({ BEATS, items, audio, bh, gwPlot, reducedMotion, 
       const m = list.find((x) => x.on && x.from === id);
       return m ? m.seq : 0;
     },
+    // El forat de la foto del Webb està obert? (tall del punt vermell)
+    obert: () => list.some((m) => m.id === 'wipe-lrd' && m.on && (m.forat || 0) > 0.01),
     // Cada frame: alinea les imatges reals amb l'objecte 3D
     frame(anchors) {
       for (const m of list) {
         if (!m.on) continue;
+        if (m.id === 'wipe-lrd') {
+          // S'obre al beat 'lrd' després del zoom; al beat següent es tanca
+          const vol = cur === m.i0 && m.seq === 2 ? 1 : 0;
+          m.forat = (m.forat || 0) + (vol - (m.forat || 0)) * (m.tl.progress() === 1 && anchors.quiet ? 1 : 0.07);
+          if (Math.abs(vol - m.forat) < 0.004) m.forat = vol;
+          const k = m.forat, s = m.el.style;
+          s.setProperty('--forat', k > 0 ? `${(5.5 + 35.5 * k).toFixed(2)}vh` : '0px');
+          s.setProperty('--fx', `${50 + 18 * k}%`);
+          s.setProperty('--fy', `${50 - 3 * k}%`);
+          m.el.classList.toggle('is-obert', k > 0.02);
+        }
         if (m.align && anchors.europa) {
           const a = anchors.europa;
           const w = (2 * a.r) / (2 * m.align.r); // amplada de la foto en px perquè el disc coincideixi

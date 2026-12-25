@@ -48,6 +48,11 @@ export const P0 = {
   frb: 0,
   deep: 0,
   lrd: 0,
+  lrdb: 0, // tall d'un punt vermell
+  mag: 0, // magnetar
+  per: 0, // microones de Parkes
+  web: 0, // el Webb que es desplega
+  voy: 0, // la Voyager 1
   orc: 0,
   collapse: 0,
   pointFade: 0,
@@ -59,6 +64,9 @@ export const P0 = {
   dim: 0, // enfosqueix l'escena darrere textos llargs (llegenda, mites)
   ifo: 0, // LIGO en 3D: visible
   kn: 0, // kilonova
+  mites: 0, // el cilindre de Weber i la pols
+  cat: 0, // catàleg de fusions
+  estel: 0, // l'estrella que s'enfonsa
   eht: 0, // la Terra amb els observatoris de l'EHT
   li: 0, // LIGO: viatge amb la llum (0 → 1)
   blur: 0, // forat negre a la resolució de l'EHT
@@ -103,7 +111,7 @@ export const STORY = {
   },
   encelad: {
     dur: 5.2, audio: 'ice', ease: 'expo.inOut', whoosh: true,
-    cam: { via: at(W.EN, 40, 14, 120), p: at(W.EN, -2.05, 1.1, 15), l: W.EN.toArray(), fov: 38, s: [0.7, 0.04] },
+    cam: { via: at(W.EN, 40, 14, 120), p: at(W.EN, -2.2, 1.15, 16.6), l: W.EN.toArray(), fov: 38, s: [0.63, 0.04] },
     params: { sat: 1, co2: 0, enDos: 1 },
   },
   gueisers: {
@@ -157,7 +165,6 @@ export const STORY = {
     params: { ns: 1, skyI: 0.8 },
     track: [{ at: 0, d: 0.45, p: { grid: 0 }, ease: 'power1.out' }],
   },
-  weber: { dur: 2.4, cam: { p: at(W.G, 30, 30, 60), l: at(W.G, 0, -5, 0), fov: 44 }, params: { dim: DIM, ns: 0, grid: 0.6 } },
   // La càmera viatja amb la llum: làser, divisor, 4 km de tub, mirall, tornada i la L sencera
   ligo: {
     dur: 15, seg: 'ligo', ease: 'none', jumpIn: true,
@@ -171,7 +178,7 @@ export const STORY = {
       p: at(W.LI, 14.5, 11.5, 19), l: at(W.LI, 2.4, 0, -0.6), fov: 40, s: [0.4, -0.2],
     },
     params: { li: 1 },
-    track: [{ at: 0, d: 0.002, p: { ifo: 1, dim: 0, grid: 0, bloom: 0.5, skyI: 0, stars: 0, chroma: 0.05 }, ease: 'none' }],
+    track: [{ at: 0, d: 0.002, p: { ifo: 1, ns: 0, dim: 0, grid: 0, bloom: 0.5, skyI: 0, stars: 0, chroma: 0.05 }, ease: 'none' }],
     calls: [[0.02, 'laser'], [0.2, 'laser'], [0.55, 'mirall']],
   },
   fusio: {
@@ -185,28 +192,41 @@ export const STORY = {
     cam: { p: at(W.KN, 2.6, 4.4, 20), l: W.KN.toArray(), fov: 42, s: [0.42, 0] },
     params: { chirp: 0, dim: 0, grid: 0, kn: 1, skyI: 0.6, bloom: 0.8 },
   },
-  bicep2: { dur: 2.4, cam: { p: at(W.KN, 2.6, 4.4, 20), l: W.KN.toArray(), fov: 44 }, params: { dim: DIM } },
-  'ones-avui': { dur: 3.4, cam: { p: at(W.G, 32, 24, 52), l: at(W.G, 0, -6, 0), fov: 44, s: [0.42, 0] }, params: { dim: 0, kn: 0, grid: 1 } },
+  // Dos anuncis que no ho eren: el cilindre de Weber, davant, i la pols de la galàxia, al fons
+  'mites-ones': {
+    dur: 3.2, jump: true, fadeIn: true,
+    cam: { p: at(W.MT, 2.5, 0.55, 5.6), l: at(W.MT, 0, 0.12, 0), fov: 36, s: [0.44, 0.02] },
+    params: { kn: 0, mites: 1, skyI: 0, stars: 0.5, bloom: 0.3, chroma: 0.05 },
+  },
+  // Comença amb GW150914, sola, i s'allunya fins que hi caben totes
+  'ones-avui': {
+    dur: 8, jump: true, fadeIn: true, ease: 'power2.inOut',
+    cam: {
+      shots: [{ at: 0, p0: at(W.CT, 0.4, 0.8, 5), p1: at(W.CT, 0, 6, 64), l0: W.CT.toArray(), l1: W.CT.toArray(), f0: 40, f1: 42, s: [0.45, 0], ease: 'power2.inOut' }],
+      p: at(W.CT, 0, 6, 64), l: W.CT.toArray(), fov: 42, s: [0.45, 0],
+    },
+    params: { mites: 0, cat: 1, skyI: 0.15, stars: 0.25, bloom: 0.5 },
+  },
 
   // ── Capítol 3 ──
   // Arribada: primer només una estrella de fons deformada (no hi ha disc: «no es veu»)
   c3: {
     dur: 8.0, card: true, audio: 'blackhole', seg: 'arrive',
     cam: { via: at(W.B, 0, 30, 640), p: at(W.B, 0, 3.5, 160), l: W.B.toArray(), fov: 34, s: [0.42, 0.44] },
-    params: { grid: 0, disk: 0, bgStar: 1, lens: 1, pal: 3, skyI: 0.22, stars: 0.75, chroma: 0.12, grain: 0, bloom: 0.3 },
+    params: { cat: 0, grid: 0, disk: 0, bgStar: 1, lens: 1, pal: 3, skyI: 0.22, stars: 0.75, chroma: 0.12, grain: 0, bloom: 0.3 },
   },
   // Què és: encara sense disc, ens acostem una mica a l'estrella deformada
   'que-es': {
     dur: 4.0, ease: 'power1.inOut',
     cam: { p: at(W.B, 0, 3.0, 120), l: W.B.toArray(), fov: 34, s: [0.42, 0] },
-    params: {},
+    params: { bgStar: 0, estel: 1 },
   },
   // El disc s'encén mentre ens hi acostem, gairebé de cantell (el «plec» d'Interstellar)
   disc: {
     dur: 6.0, ease: 'power2.inOut',
     cam: { p: at(W.B, 3, 2.4, 40), l: at(W.B, -7, 0.2, 0), fov: 40 },
     params: { jet: 1 },
-    track: [{ at: 0.05, d: 0.7, p: { disk: 1 }, ease: 'power2.inOut' }],
+    track: [{ at: 0.05, d: 0.7, p: { disk: 1 }, ease: 'power2.inOut' }, { at: 0, d: 0.12, p: { bgStar: 1 }, ease: 'none' }, { at: 0.12, d: 0.2, p: { estel: 0 }, ease: 'none' }],
   },
   // Caiguda (inspirada en la visualització de NASA Goddard, 2024): aberració, blueshift, l'horitzó
   caiguda: {
@@ -251,22 +271,42 @@ export const STORY = {
     cam: { via: at(W.D, 0, 10, 760), p: at(W.D, 0, 0, 260), l: W.D.toArray(), fov: 42 },
     params: { ring: 0, sgra: 0, deep: 1, pal: 4, skyI: 0.25, stars: 0.8, grain: 1, bloom: 1.1 },
   },
-  frb: { dur: 3.0, cam: { p: at(W.D, 0, 0, 150), l: W.D.toArray(), fov: 46 }, params: { frb: 1 } },
-  magnetar: { dur: 2.8, cam: { p: at(W.D, 8, 3, 112), l: W.D.toArray(), fov: 46, s: [0.42, 0] }, params: {} },
-  peryton: { dur: 2.4, cam: { p: at(W.D, 14, 6, 100), l: W.D.toArray(), fov: 46 }, params: { dim: DIM } },
-  // Per a què serveix el Webb: entrem al camp profund (encara sense els punts vermells)
+  // El pols travessa el gas i en surt separat, al mateix temps que el gràfic i el so
+  frb: {
+    dur: 3.2, jump: true, fadeIn: true,
+    cam: { p: at(W.FR, 0, 0, 20), l: W.FR.toArray(), fov: 40 },
+    params: { deep: 0, frb: 0.6, skyI: 0.1, stars: 0.5, bloom: 0.5, chroma: 0.05 },
+    track: [{ at: 0.95, d: 0.05, p: { frb: 1 }, ease: 'none' }],
+  },
+  magnetar: {
+    dur: 3.0, jump: true, fadeIn: true,
+    cam: { p: at(W.MG, 0, 1.5, 24), l: W.MG.toArray(), fov: 40, s: [0.5, 0] },
+    params: { frb: 0, mag: 1, bloom: 0.6 },
+  },
+  // Primer, només el senyal. Després s'encén el llum… i és el microones de la cuina
+  peryton: {
+    dur: 2.8, jump: true, fadeIn: true,
+    cam: { p: at(W.MW, 0.4, 2.2, 15), l: at(W.MW, 0, 0.9, 0), fov: 40, s: [0.46, 0] },
+    params: { mag: 0, per: 1, skyI: 0, stars: 0.35, bloom: 0.35 },
+  },
+  // La porta del microones es tanca i tot queda negre: s'hi desplega el Webb
   webb: {
-    dur: 3.6, ease: 'power2.inOut',
-    cam: { p: at(W.D, 0, 0, 70), l: W.D.toArray(), fov: 46 },
-    params: { frb: 0, dim: 0.25 },
+    dur: 3.2, jump: true, fadeIn: true,
+    cam: { p: at(W.WB, 0, 0, 20), l: W.WB.toArray(), fov: 40 },
+    params: { per: 0, web: 1, dim: 0, skyI: 0.1, stars: 0.6, bloom: 0.35 },
   },
   lrd: {
-    dur: 4.2, audio: 'deeper',
-    cam: { p: at(W.D, 0, 0, 30), l: at(W.D, 0, 0, -200), fov: 46 },
-    params: { frb: 0, lrd: 1, skyI: 0.15, dim: 0 },
+    dur: 4.2, audio: 'deeper', jump: true, fadeIn: true,
+    cam: { p: at(W.D, 0, 0, 30), l: at(W.D, 0, 0, -200), fov: 46, s: [0.36, 0.06] },
+    params: { web: 0, deep: 1, lrd: 1, skyI: 0.15, stars: 0.8, dim: 0, bloom: 0.5 },
+    track: [{ at: 0.9, d: 0.1, p: { lrdb: 1 }, ease: 'none' }],
   },
-  'lrd-mites': { dur: 2.2, cam: { p: at(W.D, 2, 1, 22), l: at(W.D, 0, 0, -200), fov: 46 }, params: { dim: DIM } },
-  orc: { dur: 3.8, cam: { p: at(W.D, -6, 4, -30), l: at(W.D, 0, 2, -220), fov: 46 }, params: { orc: 1, dim: 0 } },
+  'lrd-mites': { dur: 2.2, cam: { p: at(W.D, 0, 0, 29), l: at(W.D, 0, 0, -200), fov: 46, s: [0.36, 0.06] }, params: { dim: DIM } },
+  orc: {
+    dur: 3.6, jump: true, fadeIn: true,
+    cam: { p: at(W.OR, 0, 2, 34), l: W.OR.toArray(), fov: 46, s: [0.42, 0] },
+    params: { orc: 1, dim: 0, lrd: 0, lrdb: 0, deep: 0.5, bloom: 0.4, chroma: 0.05 },
+  },
   // ── Final: fins a la vora i tornada ──
   // 1. Ens allunyem fins que l'univers observable és una esfera amb el mapa real de Planck
   vora: {
@@ -276,8 +316,9 @@ export const STORY = {
       lpts: [W.D.toArray(), [1600, 0, -2000]],
       p: [0, 1900, -11800], l: [2700, 0, -1600], fov: 46, fovs: [46, 50, 46],
     },
-    params: { orc: 0, lrd: 0, frb: 0, grain: 0, chroma: 0.1, bloom: 0.9 },
+    params: { lrd: 0, grain: 0, chroma: 0.1, bloom: 0.9 },
     track: [
+      { at: 0, d: 0.3, p: { orc: 0 }, ease: 'power1.in' },
       { at: 0.15, d: 0.4, p: { cmb: 1 }, ease: 'power2.inOut' },
       { at: 0.4, d: 0.4, p: { stars: 0, skyI: 0, deep: 0 }, ease: 'power1.inOut' },
     ],
@@ -289,7 +330,7 @@ export const STORY = {
       shots: [
         // Capbussada cap a l'esfera: es dissol quan hi entrem
         { at: 0.0, p0: [0, 1900, -11800], p1: [0, 260, -5000], l0: [2700, 0, -1600], l1: [0, 0, -3000], f0: 46, f1: 62, ease: 'power2.in' },
-        // Camp profund del Webb (i el FRB)
+        // Camp profund del Webb
         { at: 0.15, p0: at(W.D, 0, 5, 330), p1: at(W.D, 0, 1, 80), l0: W.D.toArray(), f0: 46, f1: 42 },
         // El forat negre, gairebé de cantell
         { at: 0.32, p0: at(W.B, -16, 3.2, 46), p1: at(W.B, -3, 1.7, 21), l0: W.B.toArray(), l1: at(W.B, -1, 0, 0), f0: 40, f1: 46 },
@@ -304,27 +345,26 @@ export const STORY = {
     },
     params: { pal: 0, jup: 1 },
     track: [
-      { at: 0.15, d: 0.01, p: { cmb: 0, stars: 1, skyI: 0.5, deep: 1, lrd: 0, frb: 0 }, ease: 'none' },
-      { at: 0.26, d: 0.02, p: { frb: 1 }, ease: 'none' },
-      { at: 0.32, d: 0.01, p: { deep: 0, lrd: 0, frb: 0, disk: 1, lens: 1, jet: 0.6, skyI: 0.3 }, ease: 'none' },
+      { at: 0.15, d: 0.01, p: { cmb: 0, stars: 1, skyI: 0.5, deep: 1, lrd: 0 }, ease: 'none' },
+      { at: 0.32, d: 0.01, p: { deep: 0, lrd: 0, disk: 1, lens: 1, jet: 0.6, skyI: 0.3 }, ease: 'none' },
       { at: 0.5, d: 0.01, p: { disk: 0, jet: 0, grid: 1, skyI: 0.6 }, ease: 'none' },
       { at: 0.64, d: 0.01, p: { grid: 0, geyser: 1, bloom: 0.08 }, ease: 'none' },
       { at: 0.77, d: 0.01, p: { geyser: 0 }, ease: 'none' },
       { at: 0.2, d: 0.6, p: { trauma: 0.55 }, ease: 'power1.in' },
       { at: 0.95, d: 0.05, p: { fade: 1, trauma: 0 }, ease: 'power2.in' },
     ],
-    calls: [[0.01, 'dive'], [0.27, 'frb'], [0.32, 'bh'], [0.5, 'gw'], [0.64, 'geyser'], [0.77, 'jupiter'], [0.97, 'brake']],
+    calls: [[0.01, 'dive'], [0.32, 'bh'], [0.5, 'gw'], [0.64, 'geyser'], [0.77, 'jupiter'], [0.97, 'brake']],
   },
-  // 3. Frenada: silenci i la foto real de la Voyager. «Som aquí.»
+  // 3. Frenada: silenci. La Voyager 1 es gira cap a casa i dispara; després, la foto real. «Som aquí.»
   terra: {
-    dur: 2.0, audio: 'silence', ease: 'none',
-    cam: { p: at(W.JUP, 180, 18, 160), l: at(W.JUP, -46, 0, 52), fov: 50 },
-    params: { fade: 1, stars: 0, skyI: 0, pal: 4 },
+    dur: 2.4, audio: 'silence', ease: 'none', jump: true, fadeIn: true,
+    cam: { p: at(W.VY, 0, 0.3, 7.5), l: W.VY.toArray(), fov: 40, s: [0.18, -0.1] },
+    params: { voy: 1, jup: 0, stars: 0.8, skyI: 0.25, pal: 4, chroma: 0.05, bloom: 0.3 },
   },
   outro: {
     dur: 3.0, audio: 'end', cue: 'resolve', ease: 'power2.out',
     cam: { p: [0, 0, 200], l: [0, 0, -400], fov: 50, path: 'line' },
-    params: { fade: 0, stars: 1, skyI: 0, pulse: 1, deep: 0, lrd: 0, geyser: 0, grid: 0, disk: 0, lens: 0, jet: 0 },
+    params: { voy: 0, fade: 0, stars: 1, skyI: 0, pulse: 1, deep: 0, lrd: 0, geyser: 0, grid: 0, disk: 0, lens: 0, jet: 0 },
     path: 'line', jump: true,
   },
   roll: { dur: 1.6, audio: 'end', ease: 'none', cam: { p: [0, 0, 200], l: [0, 0, -400], fov: 50 }, params: { pulse: 0.5 } },
@@ -335,6 +375,6 @@ export const SCENE_RANGES = {
   ch1: ['titol', 'c2'],
   ch2: ['tita', 'c3'],
   ch3: ['ones-avui', 'c4'],
-  ch4: ['eht-avui', 'vora'],
+  ch4: ['eht-avui', 'outro'],
   edge: ['orc', 'tornada'],
 };

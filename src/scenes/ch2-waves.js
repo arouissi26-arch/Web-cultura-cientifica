@@ -3,6 +3,8 @@ import { W } from '../core/world.js';
 import { createGwPlot } from '../ui/gwplot.js';
 import { createPulsar } from './pulsar.js';
 import { createLigo } from './ligo.js';
+import { createMites } from './mites-ones.js';
+import { createCataleg } from './cataleg.js';
 import { createKilonova } from './kilonova.js';
 
 // Capítol 2: Ones gravitacionals. Malla de l'espai-temps, dos forats negres i la fusió.
@@ -219,8 +221,11 @@ export function createWaves(engine, { audio, fx, chirpCanvas, reducedMotion }) {
     onXoc: () => audio.impact({ intensity: 0.9 }),
     onGamma: () => { audio.ping({ pan: 0.3, intensity: 1.3 }); fx.flash(reducedMotion ? 0.15 : 0.4); },
   });
-  kilo.group.position.sub(W.G);
-  group.add(kilo.group);
+  const mites = createMites(engine), cataleg = createCataleg(engine);
+  for (const o of [kilo, mites, cataleg]) {
+    o.group.position.sub(W.G);
+    group.add(o.group);
+  }
 
   // ── Lent gravitacional dels forats negres (ombres, no boles brillants) ──
   const lens = { on: 0, a: { cx: 0.5, cy: 0.5, rS: 0.02 }, b: { cx: 0.5, cy: 0.5, rS: 0.02, on: 0 } };
@@ -246,6 +251,7 @@ export function createWaves(engine, { audio, fx, chirpCanvas, reducedMotion }) {
     pulsar,
     ligo,
     kilo,
+    cataleg,
     get seq() {
       return M.state === 'ring' || M.state === 'done' ? 1 : 0;
     },
@@ -257,6 +263,8 @@ export function createWaves(engine, { audio, fx, chirpCanvas, reducedMotion }) {
       bhF.visible = holes && (M.state === 'ring' || M.state === 'done');
       ligo.update(t, dt, P, camera);
       kilo.update(t, dt, P, camera);
+      mites.update(t, P);
+      cataleg.update(t, dt, P);
       // Lents: un forat (després de la fusió) o dos (abans)
       lens.on = 0;
       lens.b.on = 0;

@@ -1031,6 +1031,16 @@ body.photo-zoom #kindtag { opacity: 0 !important; }
 .claims--myth { margin: 1.6em auto 0; max-width: 40ch; text-align: left; }
 .myth .t-src { text-align: center; }
 
+/* Els dos mites de les ones: el text a l'esquerra i la prova a la dreta */
+.beat-peryton .myth,
+.beat-mites-ones .myth { left: calc(var(--pad) - 3.5rem); transform: translateY(-50%); width: 47vw; text-align: left; }
+.beat-peryton .myth__kicker,
+.beat-mites-ones .myth__kicker { margin-left: 0; }
+.beat-peryton .claims--myth,
+.beat-mites-ones .claims--myth { margin-left: 0; }
+.beat-peryton .myth .t-src,
+.beat-mites-ones .myth .t-src { text-align: left; }
+
 /* ══ Barrid recreació ↔ imatge real ══════════════════════════ */
 #wipes { position: fixed; inset: 0; z-index: 9; pointer-events: none; }
 .wipe {
@@ -1122,7 +1132,9 @@ body.photo-zoom #kindtag { opacity: 0 !important; }
   font-weight: 700;
   font-size: calc(1.75 * var(--u));
   text-shadow: 0 0 10px #000, 0 1px 3px #000;
-}
+}.moment--wipe-lrd.is-obert .wipe__real { -webkit-mask-image: radial-gradient(circle at var(--fx) var(--fy), transparent calc(var(--forat) - 1px), #000 var(--forat)); mask-image: radial-gradient(circle at var(--fx) var(--fy), transparent calc(var(--forat) - 1px), #000 var(--forat)); }
+.moment--wipe-lrd.is-obert .wipe__mark { opacity: 0 !important; }
+.moment--wipe-lrd.is-obert::after { content: ''; position: absolute; left: var(--fx); top: var(--fy); width: calc(var(--forat) * 2); height: calc(var(--forat) * 2); transform: translate(-50%, -50%); border: 2.5px solid #fff; border-radius: 50%; box-sizing: border-box; }
 .pale {
   position: absolute;
   margin: 0;
@@ -1197,26 +1209,12 @@ body.photo-zoom #kindtag { opacity: 0 !important; }
   right: 4vw;
   top: 16vh;
   width: 48vw;
-  height: 44vh;
+  height: 42vh;
   visibility: hidden;
   opacity: 0;
 }
 .frbplot canvas { width: 100%; height: 100%; display: block; border: 1px solid rgba(255, 255, 255, 0.25); }
 .frbplot figcaption { display: none; } /* ja ho diu l'etiqueta de dalt */
-.frbchime {
-  position: absolute;
-  margin: 0;
-  right: 4vw;
-  bottom: 7vh;
-  width: 48vw;
-  display: flex;
-  align-items: flex-end;
-  gap: 1.2vw;
-  visibility: hidden;
-  opacity: 0;
-}
-.frbchime img { height: 24vh; width: auto; display: block; border: 1px solid rgba(255, 255, 255, 0.25); }
-.frbchime figcaption { font-size: calc(1.2 * var(--u)); color: #c9d2d8; display: grid; gap: 0.5em; justify-items: start; }
 
 /* Mite amb foto al costat: el bloc va a l'esquerra */
 .beat--myth.has-media .myth { left: calc(var(--pad) - 3.5rem); transform: translateY(-50%); width: 47vw; text-align: left; }

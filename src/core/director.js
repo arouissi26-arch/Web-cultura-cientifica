@@ -86,15 +86,22 @@ export function createDirector({ engine, P, items, audio, moments, onBeatChange,
         const shots = s.cam.shots;
         const pr = { u: 0 };
         const v = new THREE.Vector3();
+        const abans = camVals(STORY[BEATS[i - 1].id].cam);
+        // Amb fosa a negre, el muntatge comença quan la pantalla ja és negra
+        const t0 = s.jump ? dur * 0.37 : 0;
         tl.fromTo(
           pr,
           { u: 0 },
           {
             u: 1,
-            duration: dur,
+            duration: dur - t0,
             ease: 'none',
             immediateRender: false,
             onUpdate: () => {
+              if (pr.u <= 0) { // encara som al beat anterior: la càmera no es mou
+                Object.assign(rig, abans);
+                return;
+              }
               let k = 0;
               while (k < shots.length - 1 && pr.u >= shots[k + 1].at) k++;
               const sh = shots[k];
@@ -109,7 +116,7 @@ export function createDirector({ engine, P, items, audio, moments, onBeatChange,
               rig.sy = sh.s?.[1] ?? 0;
             },
           },
-          start,
+          start + t0,
         );
       } else if (s.cam.pts) {
         // Trajectòria per diversos punts (corba de Catmull-Rom): caiguda, viatge de tornada

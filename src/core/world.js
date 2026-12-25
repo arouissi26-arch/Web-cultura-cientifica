@@ -27,6 +27,15 @@ export const W = {
   G: new Vector3(0, -12, -1650), // malla de l'espai-temps
   LI: new Vector3(1500, 0, -1650), // LIGO, en una sala a part
   EH: new Vector3(-1600, 0, -2650), // la Terra amb els observatoris de l'EHT
+  MT: new Vector3(-3000, 0, -1650), // els dos mites: el cilindre de Weber i la pols
+  CT: new Vector3(3000, 0, -1650), // catàleg de fusions
+  FR: new Vector3(-1500, 0, -3900), // l'esclat de ràdio i el gas
+  MG: new Vector3(1500, 0, -3900), // magnetar
+  MW: new Vector3(3000, 0, -3900), // el microones de Parkes
+  WB: new Vector3(-3000, 0, -3900), // el Webb que es desplega
+  LR: new Vector3(0, 0, -3888), // tall d'un punt vermell, davant de la càmera del beat
+  OR: new Vector3(0, 0, -4150), // ORC
+  VY: new Vector3(6000, 0, -3900), // la Voyager 1
   KN: new Vector3(-1500, 0, -1650), // kilonova GW170817
   B: new Vector3(0, 0, -2650),   // forat negre amb disc
   R: new Vector3(0, 0, -3000),   // anells de M87* i Sgr A*
