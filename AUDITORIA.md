@@ -288,3 +288,72 @@ Antes/después: `docs/investigacion/capturas/fase2-abans-despres.jpg`. Cada astr
 - Las alturas de Pele (300 km) y Prometheus (80 km) varían según la fecha y la fuente; son valores típicos, no de un día concreto.
 - La posición exacta de los 36 puntos de salida de los géiseres: reparten las cuatro rayas, no copian el catálogo publicado.
 - Los mapas vienen de copias (npm, Commons), no de las páginas de NASA/USGS, bloqueadas en esta sesión.
+
+## 9. Superprompt 3 · Fases 4 a 7
+
+Antes/después: `docs/investigacion/capturas/fase4-abans-despres.jpg` y `fase5-abans-despres.jpg`.
+Ahora son 46 beats: `weber` y `bicep2` se han unido en `mites-ones`, y hay uno nuevo, `huygens`.
+
+### Notas por beat (0–10, criterio propio, mirando capturas; no en un proyector ni con público)
+
+| Beat | Antes | Después | Qué se ve ahora | Por qué no llega a más |
+|---|:-:|:-:|---|---|
+| europa-tall | 7 | 8 | El campo de Júpiter barre la luna y el océano responde | Las líneas son esquemáticas |
+| marees | 7 | 8 | Europa recorre una órbita ovalada y se estira más cuando está cerca | |
+| europa-co2 | 7 | 8 | La luz entra en el Webb, se abre y falta la del CO₂ | El espectro es esquemático, no los datos publicados |
+| encelad | 8 | 9 | Dos lunas cortadas: la del hielo pegado casi no se mueve | |
+| tita / huygens | 8 | 9 | La sonda baja y el último fotograma coincide con la foto real | |
+| clipper | 8 | 8 | Nave completa delante de la Tierra | Nave modelada por código, sin planos: proporciones aproximadas |
+| ligo | 5 | 8 | Se viaja con la luz por el brazo de 4 km | La instalación real es mucho más compleja |
+| gw170817 | 3 | 8 | Dos estrellas de neutrones, 1,7 s y la nube que cambia de color | Es una recreación, no una simulación hidrodinámica |
+| mites-ones | 4 | 8 | El cilindro de Weber y el polvo | Soporte y sensores, según descripciones publicadas |
+| ones-avui | 4 | 9 | 350 fusiones con su masa real | |
+| que-es | 6 | 8 | El núcleo se hunde y la estrella estalla | Tiempo y tamaños, muy lejos de la escala; lo dice |
+| eht | 5 | 9 | La imagen se calcula con las posiciones reales de las antenas | Cálculo simplificado: parte de la imagen publicada, no de las medidas |
+| frb | 6 | 9 | El pulso se separa en el gas, a la vez que el gráfico y el sonido | |
+| magnetar | 3 | 8 | El campo se retuerce y la corteza se agrieta | Es el modelo más aceptado, no una observación |
+| peryton | 4 | 9 | El microondas | |
+| webb | 4 | 8 | Se despliega y recibe una onda estirada | Despliegue simplificado |
+| lrd | 7 | 9 | El punto se abre dentro de la foto real y se ve la hipótesis cortada | |
+| orc | 5 | 8 | Esfera hueca que se abre | Que sean cáscaras es una hipótesis; el título lleva interrogante |
+| terra | 8 | 9 | La Voyager gira y dispara; después, la foto real | |
+| mite-vida, mites-fn, lrd-mites | 7 | 7 | Sin cambios | Son diapositivas de texto: el fondo acompaña, no demuestra |
+
+### Contenido
+- `hulse`: el rótulo «1974» daba a entender que la pérdida de energía se vio ese año. Costó años de medidas; corregido.
+- `disc`: «milions de graus» ya no está ni en pantalla ni en el guion (solo vale para discos de agujeros estelares).
+- `europa-tall`: se mantiene «15–30 km». La Juno da 29 ± 10 km en la zona que sobrevoló; el guion lo cuenta.
+- `ones-avui`: GWTC-6.0 (diciembre de 2026), 490 señales. Se dibujan solo las 350 que GWOSC publica con las dos masas.
+- `que-es`: el origen de los agujeros gigantes sigue abierto; se dice.
+- `eht-avui`: primera pista del origen del chorro de M87\* (2026), con sello de hipótesis. Sale la frase del cambio del campo magnético.
+- `frb`: FRB 20250316A, a unos 130 millones de años luz. No he metido el doble ORC de 2025: solo cabía una novedad por capítulo.
+- Guion: **19:29**, a unas 130 palabras por minuto. Está calculado, **no cronometrado con personas**, y no deja margen.
+
+### Fallos propios encontrados al comprobar
+- En `mites-ones` y `peryton` el veredicto se quedaba a medio aparecer: la animación del texto acababa después que la transición.
+  Lo comprueba ahora `scripts/text-sencer.cjs`, que falla con la versión de antes y pasa con la actual.
+- Los montajes de cámara movían la escena anterior. Corregido.
+- `huygens` tenía poco contraste a 1024×768, y la etiqueta de `lrd` salía cortada al empezar el barrido. Corregido.
+- El modelo del Webb tenía 81.000 triángulos; ahora, 53.000.
+
+### Comprobado
+- `npm run maquetacio` en los cinco tamaños, `npm run revisa` y `text-sencer`: ningún problema.
+- Adelante, atrás y a saltos por todos los capítulos: el mismo estado en cada beat, sin objetos olvidados y 0 errores de consola.
+- Gama baja y modo seguro mirados en capturas: ninguna escena vacía. Imágenes fijas regeneradas.
+- Archivo final: 15,0 MB (límite 25). Un solo HTML que se abre con doble clic.
+
+**Coste** (ms por fotograma, 960×540, **sin GPU**, versión original `c3b6d2b` → ahora):
+
+| Gama | espaitemps | gw170817 | ligo | ones-avui | que-es | disc | frb | magnetar | peryton | webb | lrd | orc |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| Alta | 85 → 168 | 84 → 130 | 99 → 168 | 95 → 165 | 196 → 106 | 195 → 243 | 111 → 145 | 73 → 115 | 74 → 133 | 72 → 140 | 77 → 119 | 84 → sin medir |
+| Baja | 57 → 56 | 55 → 54 | 62 → 71 | 57 → 60 | 89 → 51 | 82 → 102 | 56 → 73 | 46 → 58 | 50 → 57 | 44 → 58 | 43 → 55 | 46 → 89 |
+
+En alta cuesta más en casi todo, hasta el doble. En baja, parecido, menos `orc`, que casi se dobla. Son medidas por software,
+con dos procesos a la vez: comparan versiones, no dicen los fps de un portátil.
+
+### No comprobado
+- Fluidez con una tarjeta gráfica real, aspecto en un proyector y sonido en altavoces. Hay que probarlo en el ordenador de clase.
+- Un pase entero en tiempo real, con las cuatro personas.
+- Júpiter y Tità siguen sin compararse con una foto real (Commons no las sirvió).
+- Las naves y aparatos hechos por código (Clipper, LIGO, cilindro de Weber, microondas, antenas) no se han medido contra planos.

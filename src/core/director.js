@@ -56,6 +56,9 @@ function makePath(A, B) {
   };
 }
 
+// Tall a negre: el text entra quan la imatge torna, però sempre amb temps d'acabar d'aparèixer abans que el beat s'aturi
+const textTall = (start, end, dur) => Math.max(start + dur * 0.4, Math.min(start + dur * 0.62, end - 1.95));
+
 export function createDirector({ engine, P, items, audio, moments, onBeatChange, onSegStart, onDepart, onCall, reducedMotion, hooks = [] }) {
   const rig = engine.rig;
   const tl = gsap.timeline({ paused: true });
@@ -203,7 +206,7 @@ export function createDirector({ engine, P, items, audio, moments, onBeatChange,
       } else if (b.layout !== 'void') {
         let at;
         if (s.card) at = start + dur * 0.5;
-        else if (s.jump) at = start + dur * 0.62;
+        else if (s.jump) at = textTall(start, end, dur);
         else at = Math.max(start + dur * 0.25, end - 1.7);
         addIn(tl, item, at, s.card ? 2.2 : 1.6);
       }
@@ -213,7 +216,7 @@ export function createDirector({ engine, P, items, audio, moments, onBeatChange,
       let textAt = start;
       if (i > 0) {
         if (s.card) textAt = start + dur * 0.5;
-        else if (s.jump) textAt = start + dur * 0.62;
+        else if (s.jump) textAt = textTall(start, end, dur);
         else textAt = Math.max(start + dur * 0.25, end - 1.7);
       }
       for (const h of hooks) h(tl, { i, b, s, start, end, dur, textAt });
@@ -222,7 +225,7 @@ export function createDirector({ engine, P, items, audio, moments, onBeatChange,
     let textAt = start;
     if (i > 0) {
       if (s.card) textAt = start + dur * 0.5;
-      else if (s.jump) textAt = start + dur * 0.62;
+      else if (s.jump) textAt = textTall(start, end, dur);
       else textAt = Math.max(start + dur * 0.25, end - 1.7);
     }
     beats.push({ id: b.id, i, start, time: end, textAt, chapter: b.chapter, story: s, audio: lastAudio, beat: b });

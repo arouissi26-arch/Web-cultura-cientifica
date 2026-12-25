@@ -4,7 +4,7 @@
 
 - [ ] Cambiar `[Nom 1]`…`[Nom 4]` en `src/content/ca.js` (`PRESENTERS`), ejecutar `npm run build` y después `npm run guio`.
 - [ ] Repartir el guion (`GUIO.md`): cada presentador ensaya su capítulo **en voz alta y con cronómetro**. Objetivo: el capítulo 1 en unos 4:15, el 2 en 4:40, el 3 en 3:40 y el 4 en 3:55. Si alguien va más lento, recortad texto suyo, no el de los demás.
-- [ ] Ensayo general completo con la vista del presentador (`P`): 18–19 minutos como máximo, para que quede margen para las preguntas.
+- [ ] Ensayo general completo con la vista del presentador (`P`): 19:30 como máximo (el guion está calculado en 19:29, sin margen), para que quede margen para las preguntas.
 - [ ] Abrir los enlaces de las fuentes de `GUIO.md` que os toquen y comprobar que dicen lo que decimos (en `AUDITORIA.md` está la lista de las que no he podido contrastar con la fuente primaria).
 - [ ] Preparar la respuesta a las 10 preguntas probables del profesor (final de `GUIO.md`).
 
@@ -16,8 +16,8 @@
   - **Alta o media**: perfecto.
   - **Baja**: va bien, pero con menos efectos.
   - **Modo segur**: el 3D no funciona en ese ordenador. La presentación funciona igual con imágenes fijas.
-- [ ] Recorrer todos los beats con `→` y fijarse en los fragmentos pesados: el agujero negro (capítulo 3, beats 24–31), la vuelta rápida del final (beat 43) y la intro. Si alguno va a tirones, probad `ULTIMA-HORA.html?gamma=baixa` (o pulsad `S` para el modo seguro).
-- [ ] Probar el **sonido** con los altavoces del aula: el chirp de LIGO (beat 19), la sonificación real de Perseo al llegar al agujero negro (beat 24), el retumbo de la caída y el corte a silencio (beats 28–29), la dispersión del FRB (beat 35) y el acorde final (beat 45). Volumen alto pero sin distorsión.
+- [ ] Recorrer todos los beats con `→` y fijarse en los fragmentos pesados: el agujero negro (capítulo 3), la vuelta rápida del final (beat 43) y la intro. Si alguno va a tirones, probad `ULTIMA-HORA.html?gamma=baixa` (o pulsad `S` para el modo seguro).
+- [ ] Probar el **sonido** con los altavoces del aula: el chirp de LIGO, la sonificación real de Perseo al llegar al agujero negro (beat 24), el retumbo de la caída y el corte a silencio (beats 28–29), la dispersión del FRB (beat 35) y el acorde final (beat 45). Volumen alto pero sin distorsión.
 - [ ] Probar la tecla `O` en el agujero negro (beat 26 o 27): arrastrar con el ratón lo hace girar y `→` sigue. Si alguien del público se marea con las sacudidas, abrid `ULTIMA-HORA.html?noshake`.
 - [ ] Probar el proyector: pantalla completa (`F`), que se vean bien los colores de los sellos y que el texto pequeño (fuentes, etiquetas) se pueda leer desde el fondo de la clase.
 

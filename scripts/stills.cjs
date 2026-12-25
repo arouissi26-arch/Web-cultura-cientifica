@@ -12,6 +12,7 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 const OUT = path.join(ROOT, 'src/assets/stills');
+const [FROM, TO] = (process.argv[2] || '').split('-').map(Number); // opcional: només un tros (0-15), per fer-ho en paral·lel
 const W = 1280;
 const H = 720;
 const Q = 0.55;
@@ -30,10 +31,13 @@ const Q = 0.55;
   // Només el 3D (i les etiquetes lligades al 3D): fora textos, fotos, HUD…
   await page.addStyleTag({ content: '#stage,#wipes,#photos,#kindtag,.hud-layer,#cursor,#chirp,#safe-toast,#flash,#sweep,#curtain{visibility:hidden!important}' });
   const n = await page.evaluate(() => window.__ULTIMA.director.count);
-  for (const f of fs.readdirSync(OUT)) if (f.endsWith('.webp')) fs.unlinkSync(path.join(OUT, f));
+  const parcial = Number.isFinite(TO);
+  if (!parcial) for (const f of fs.readdirSync(OUT)) if (f.endsWith('.webp')) fs.unlinkSync(path.join(OUT, f));
   const anchors = {};
   let bytes = 0;
-  for (let i = 0; i < n; i++) {
+  for (let i = parcial ? FROM : 0; i < (parcial ? Math.min(TO + 1, n) : n); i++) {
+    // 'que-es': el moment de l'esclat explica més que l'anell que queda al final
+    await page.evaluate((i) => { const U = window.__ULTIMA; U.engine.quiet = U.director.beats[i].id === 'que-es' ? 5 : true; }, i);
     await page.evaluate((i) => window.__ULTIMA.director.goTo(i, 'jump'), i);
     await page.waitForFunction((i) => { const d = window.__ULTIMA.director; return Math.abs(d.tl.time() - d.beats[i].time) < 0.01; }, i, { timeout: 120000 });
     await page.waitForTimeout(1200);
@@ -73,7 +77,7 @@ const Q = 0.55;
     });
     process.stdout.write(`${i} ${id}  `);
   }
-  fs.writeFileSync(path.join(OUT, 'anchors.json'), JSON.stringify(anchors) + '\n');
+  fs.writeFileSync(path.join(OUT, parcial ? `anchors-${FROM}.json` : 'anchors.json'), JSON.stringify(anchors) + '\n');
   console.log(`\n${n} imatges, ${(bytes / 1024).toFixed(0)} kB en total`);
   await browser.close();
 })();

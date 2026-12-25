@@ -194,7 +194,7 @@ export const STORY = {
   },
   // Dos anuncis que no ho eren: el cilindre de Weber, davant, i la pols de la galàxia, al fons
   'mites-ones': {
-    dur: 3.2, jump: true, fadeIn: true,
+    dur: 3.4, jump: true, fadeIn: true,
     cam: { p: at(W.MT, 2.5, 0.55, 5.6), l: at(W.MT, 0, 0.12, 0), fov: 36, s: [0.44, 0.02] },
     params: { kn: 0, mites: 1, skyI: 0, stars: 0.5, bloom: 0.3, chroma: 0.05 },
   },
@@ -285,8 +285,8 @@ export const STORY = {
   },
   // Primer, només el senyal. Després s'encén el llum… i és el microones de la cuina
   peryton: {
-    dur: 2.8, jump: true, fadeIn: true,
-    cam: { p: at(W.MW, 0.4, 2.2, 15), l: at(W.MW, 0, 0.9, 0), fov: 40, s: [0.46, 0] },
+    dur: 3.3, jump: true, fadeIn: true,
+    cam: { p: at(W.MW, 0.4, 2.2, 15), l: at(W.MW, 0, 0.9, 0), fov: 41, s: [0.51, 0] },
     params: { mag: 0, per: 1, skyI: 0, stars: 0.35, bloom: 0.35 },
   },
   // La porta del microones es tanca i tot queda negre: s'hi desplega el Webb
@@ -357,7 +357,7 @@ export const STORY = {
   },
   // 3. Frenada: silenci. La Voyager 1 es gira cap a casa i dispara; després, la foto real. «Som aquí.»
   terra: {
-    dur: 2.4, audio: 'silence', ease: 'none', jump: true, fadeIn: true,
+    dur: 3.3, audio: 'silence', ease: 'none', jump: true, fadeIn: true,
     cam: { p: at(W.VY, 0, 0.3, 7.5), l: W.VY.toArray(), fov: 40, s: [0.18, -0.1] },
     params: { voy: 1, jup: 0, stars: 0.8, skyI: 0.25, pal: 4, chroma: 0.05, bloom: 0.3 },
   },

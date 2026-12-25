@@ -63,6 +63,7 @@ function wipe(layer, beat, { full = false, align = null, zoom = null, to = null 
       m.st = st;
       const apply = () => {
         m.el.style.setProperty('--x', `${st.x}%`);
+        if (zoom) m.el.style.setProperty('--lab', gsap.utils.clamp(0, 1, (66 - st.x) / 12).toFixed(3)); // l'etiqueta, quan ja hi cap
         if (zoom) {
           // Zoom exponencial: cada nivell és 4 vegades més a prop que l'anterior
           const zz = Math.pow(4, st.z);

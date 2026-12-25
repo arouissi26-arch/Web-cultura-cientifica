@@ -70,7 +70,8 @@ Cada fila s'escriu **abans** de programar el beat. Columna «Estat»:
 ## Comptes
 
 - **Balanceig d'Encèlad** (`encelad`): el real és de 0,120° (Thomas et al., 2016). A l'equador (radi 252 km) són
-  252 km · 0,120 · π/180 ≈ 0,53 km a cada banda. A la pantalla es mouen 6°: 6 / 0,120 = **50 vegades més**.
+  252 km · 0,120 · π/180 ≈ 0,53 km a cada banda. A la pantalla es mouen 7,2°: 7,2 / 0,120 = **60 vegades més**.
+  Si el gel estigués enganxat a la roca, el model de l'article dona 0,032°; amb el mateix augment, 1,9°. És la lluna de l'esquerra.
 - **Òrbita de Hulse-Taylor** (`hulse`): excentricitat 0,617 i període de 7,75 h. S'escurça uns 3,2 mm per volta;
   365,25 · 24 / 7,75 ≈ 1.130 voltes l'any → 1.130 · 3,2 mm ≈ **3,6 m l'any**. A la pantalla es veu milions de cops accelerat.
 - **Mida de les estrelles de neutrons** (`hulse`): uns 20 km de diàmetre en una òrbita de gairebé 2 milions de km
@@ -80,3 +81,11 @@ Cada fila s'escriu **abans** de programar el beat. Columna «Estat»:
 - **Plomalls d'Io** (`marees`): Tvashtar 290 km, Pele 300 km i Prometheus 80 km, sobre un radi de 1.821 km: 16 %, 16 % i 4 %.
   Sense exagerar.
 - **Llum a Saturn**: el Sol és 22° per sobre del pla dels anells. A la realitat no passa mai de 26,7° (la inclinació de l'eix).
+- **Catàleg de fusions** (`ones-avui`): el diàmetre d'un forat negre és proporcional a la massa (2 · 2GM/c²), i el de cada bola també.
+  El catàleg GWTC-6.0 recull 490 senyals; se'n dibuixen 350, els que GWOSC publica amb les dues masses. La més gran: 137 i 101 sols.
+- **Retard de l'esclat** (`frb`): 4,149 ms · DM · (1/ν² − 1/0,8²), amb DM = 332,7 i ν en GHz. A 400 MHz: 4,149 · 332,7 · (6,25 − 1,5625) ≈ 6.470 ms = **6,5 s**.
+  És el mateix nombre per al gràfic, el so i els discos de colors. Les distàncies no són a escala.
+- **Panells de la Clipper** (`clipper`): 30,5 m de punta a punta, una mica més que una pista de bàsquet (28 m).
+- **La Terra feta forat negre** (`que-es`): 2GM/c² = 8,9 mm de radi, gairebé 2 cm de diàmetre.
+- **Braç de LIGO** (`dades`): 10⁻²¹ · 4.000 m = 4 · 10⁻¹⁸ m; un protó fa 1,7 · 10⁻¹⁵ m → unes **400 vegades menys**.
+- **Distància de FRB 20250316A** (`frb`): galàxia NGC 4141, uns 130 milions d'anys llum (NRAO, 2025).

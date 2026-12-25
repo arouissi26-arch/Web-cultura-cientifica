@@ -179,7 +179,7 @@ export function addIn(tl, item, at, dur = 1.6) {
       const isFalse = beat.claims?.[0]?.l === 'fals';
       if (isFalse) tl.fromTo(parts.big, { '--strike': '0%' }, { '--strike': '100%', duration: 0.5, ease: 'power3.in' }, at + 0.9 * k);
       tl.fromTo(parts.claimEls, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.5 * k, stagger: 0.2 * k, ease: 'back.out(1.6)' }, at + 1.05 * k);
-      tl.fromTo(parts.src, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5 }, at + 1.3 * k);
+      tl.fromTo(parts.src, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.45 }, at + 1.15 * k);
       break;
     }
     case 'outro':

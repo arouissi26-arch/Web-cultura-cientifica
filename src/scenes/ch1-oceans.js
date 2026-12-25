@@ -125,7 +125,7 @@ export function createOceans(engine, { onGra } = {}) {
   // Òrbita d'Europa vista des d'un punt que gira amb ella: una el·lipse petita (epicicle). Excentricitat, molt exagerada
   const EXC = 3;
   const aJ = W.JUP.clone().sub(W.EU).normalize(), deC = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), aJ).normalize().add(new THREE.Vector3(0, 0.55, 0)).normalize(); // inclinada, perquè es vegi l'oval
-  const orb = createFils(1, 97, { gruix: 0.05 });
+  const orb = createFils(1, 97, { gruix: 0.09 });
   orb.mat.uniforms.uK.value = 0;
   for (let i = 0; i < 97; i++) {
     const a = (i / 96) * Math.PI * 2;
@@ -174,7 +174,7 @@ export function createOceans(engine, { onGra } = {}) {
       const M = t * 0.85;
       europa.position.copy(W.EU).addScaledVector(aJ, P.tide * EXC * Math.cos(M)).addScaledVector(deC, P.tide * 2 * EXC * Math.sin(M));
       orb.mesh.visible = P.tide > 0.02;
-      orb.mat.uniforms.uK.value = P.tide * 0.5;
+      orb.mat.uniforms.uK.value = P.tide * 1.3;
       const st = 1 + P.tide * 0.2 * (0.5 + 0.5 * Math.cos(M));
       tideG.scale.set(st, 1 / Math.sqrt(st), 1 / Math.sqrt(st));
       // El pla avança des de fora (d = 1) fins al centre (d = 0)

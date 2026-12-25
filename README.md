@@ -55,7 +55,7 @@ Playwright con Chromium; después hay que volver a hacer `npm run build`).
 | `M` | Silenciar / activar el sonido |
 | `S` | Modo seguro (imágenes fijas) / volver al 3D |
 | `R` | Ampliar / cerrar la foto real del beat (`Esc` también la cierra) |
-| `O` | En el agujero negro (beats c3, disc, eht, m87 y mites-fn): girarlo con el ratón (arrastrar) y acercarse con la rueda. `→` continúa la presentación |
+| `O` | En el agujero negro (beats c3, disc, m87 y mites-fn): girarlo con el ratón (arrastrar) y acercarse con la rueda. `→` continúa la presentación |
 | `P` | Vista del presentador: quién habla, guion, sellos, tipo de imagen, fuente, siguiente beat y cronómetros (`0` los reinicia) |
 | Clic, rueda, deslizar o flechas en pantalla | Siguiente / anterior |
 
@@ -65,7 +65,7 @@ la intro se reproduce entera y las teclas no la saltan.
 
 Cronómetros de la vista del presentador: el del beat se pone ámbar al pasar del
 tiempo objetivo y rojo al pasar del 125 %; el total se pone ámbar si vais más de
-30 s por detrás y rojo si pasáis del tiempo total del guion (ahora 20:34; ver `GUIO.md`).
+30 s por detrás y rojo si pasáis del tiempo total del guion (ahora 19:29; ver `GUIO.md`).
 
 ## Calidad gráfica y modo seguro
 
@@ -111,6 +111,13 @@ src/
   scenes/              cosmos (cielo real), un archivo por capítulo, terra.js, pulsar.js y edge.js (esfera de Planck)
   scenes/planeta.js    base común de los astros: mapas, orientación, luz sin aire y corrección de tono
   scenes/europa.js     Europa · gegants.js: Júpiter y Saturno · llunes.js: Io, Encèlad y Tità
+  scenes/huygens.js, ligo.js, kilonova.js, eht.js          las cuatro escenas estrella
+  scenes/europa-camp.js, espectre.js, clipper.js           capítulo 1
+  scenes/mites-ones.js, cataleg.js, collapse.js            Weber y BICEP2, catálogo de fusiones, nacimiento de un agujero negro
+  scenes/frb.js, magnetar.js, microones.js, webb.js, punt-vermell.js, orc.js, voyager.js   capítulo 4
+  content/fusions.js   masas reales de 350 fusiones (GWOSC)
+  core/models.js       modelos 3D de la NASA, materiales y las dos luces · core/ull.js: cálculo de la imagen del EHT
+  core/fils.js, ndc.js, crono.js   líneas de campo, colocar objetos en pantalla y reloj de cada escena
   fx/CinemaEffect.js   lente gravitacional, onda de choque, neblina y aberración
   audio/engine.js      sonido sintetizado (drones, chirp de LIGO, dispersión de un FRB…)
   ui/intro.js          introducción (teletipo, destellos, colapso, título)
@@ -124,8 +131,11 @@ src/
 scripts/guio.mjs       genera GUIO.md
 scripts/stills.cjs     captura las imágenes fijas
 scripts/revisa.mjs     cuenta palabras y sellos por beat (`npm run revisa`)
+scripts/text-sencer.cjs comprueba que el texto termina de aparecer antes de que el beat se pare
 scripts/maquetacio.cjs comprueba que nada se corta, se pisa o se lee mal en 5 tamaños (`npm run maquetacio`)
 scripts/tex/           genera las texturas a partir de los mapas originales (registra.py averigua el ángulo de una foto)
+scripts/models.mjs     prepara los modelos de la NASA · webb-lleuger.mjs aligera el del Webb
+scripts/instant.cjs    captura un beat congelado en un segundo concreto
 scripts/planetes.cjs   dibuja cada astro con el ángulo y la luz de una foto real, para compararlos
 PER-QUE.md             qué enseña cada beat, por qué importa y a dónde lleva la mirada
 ```

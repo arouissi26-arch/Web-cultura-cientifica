@@ -12,7 +12,7 @@ export function createOrc(engine) {
   g.position.copy(W.OR);
   const u = { uT: { value: 0 }, uK: { value: 0 }, uC: { value: 0 }, uR: { value: 1 }, uO: { value: new THREE.Vector3() } };
   const bola = new THREE.Mesh(new THREE.SphereGeometry(1.12, 48, 32), new THREE.ShaderMaterial({
-    side: THREE.BackSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: u, defines: { PASSOS: engine.lowQuality ? 22 : engine.tier.aa === 'msaa' ? 60 : 40 },
+    side: THREE.BackSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: u, defines: { PASSOS: engine.lowQuality ? 13 : engine.tier.aa === 'msaa' ? 60 : 40 },
     vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: /* glsl */ `
       ${NOISE}
