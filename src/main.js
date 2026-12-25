@@ -1,5 +1,6 @@
 import './styles/main.css';
 import gsap from 'gsap';
+import { createTaller } from './core/models.js';
 import * as THREE from 'three';
 import archivoUrl from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
 import newsUrl from '@fontsource-variable/newsreader/files/newsreader-latin-opsz-normal.woff2?url';
@@ -120,8 +121,9 @@ async function boot() {
     engine.scene.add(sky.mesh, stars.mesh);
     sky.mesh.layers.enable(1); // capa 1: el que veu la captura del cel del forat negre
     stars.mesh.layers.enable(1);
+    engine.taller = await createTaller(engine).prepara();
     scenes = {
-      ch1: createOceans(engine),
+      ch1: createOceans(engine, { onGra: (i) => audio.ping({ pan: 0.3, intensity: 0.35 + 0.1 * i }) }),
       ch2: createWaves(engine, { audio, fx, chirpCanvas, reducedMotion }),
       ch3: createBlackHole(engine, { reducedMotion }),
       ch4: createMysteries(engine, { audio, fx, reducedMotion }),
@@ -313,6 +315,13 @@ async function boot() {
   // Gamma baixa: tot (3D, textos i introducció) a 30 fps: ritme constant i menys calor
   if (has3D && engine.tier.fpsCap) gsap.ticker.fps(engine.tier.fpsCap);
 
+  // Guèisers: cada substància s'encén quan els grans toquen el detector de Cassini
+  const detEls = items.get('gueisers').parts.detector || [];
+  function detector() {
+    const n = scenes.ch1.group.visible ? scenes.ch1.nau.n : 4;
+    detEls.forEach((el, i) => el.classList.toggle('is-off', i >= n));
+  }
+
   function onFrame(time, deltaMs) {
     const dt = Math.min(deltaMs / 1000, 0.05);
     const st = director.tick();
@@ -341,6 +350,8 @@ async function boot() {
       if (vis) s.update(time, dt, P, cam);
     }
 
+    engine.taller.llums.frame();
+    detector();
     if (scenes.ch3.group.visible) scenes.ch3.captureSky(engine.renderer, engine.scene, cam, [], stars);
 
     // Postprocessat

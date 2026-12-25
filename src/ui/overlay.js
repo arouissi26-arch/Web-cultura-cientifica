@@ -73,6 +73,11 @@ export function buildOverlay(stage, calloutLayer) {
       if (b.kicker) block.append((parts.kicker = h('p', 't-kicker', esc(b.kicker))));
       if (b.big) block.append((parts.big = h('h2', 't-line', esc(b.big))));
       if (b.claims?.length) block.append((parts.claims = h('ul', 'claims', claimsHTML(b.claims))));
+      if (b.detector) {
+        const d = h('ul', 'detector', b.detector.map((t) => `<li><i></i>${esc(t)}</li>`).join(''));
+        block.append(d);
+        parts.detector = [...d.children];
+      }
       if (b.src) block.append((parts.src = h('p', 't-src', `Font: ${esc(b.src)}`)));
       parts.block = block;
       if (b.layout === 'compare') {

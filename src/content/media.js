@@ -214,5 +214,7 @@ export const TEXTURE_CREDITS = [
   // https://science.nasa.gov/photojournal/color-maps-of-enceladus-2014/
   'Encèlad: mapa global de Cassini PIA18435 (NASA/JPL-Caltech/Space Science Institute/Lunar and Planetary Institute). Relleu estimat.',
   // https://science.nasa.gov/photojournal/titan-global-map-june-2015/
+  // https://github.com/nasa/NASA-3D-Resources · refets a scripts/models.mjs i src/core/models.js
+  'Models 3D de Cassini, Huygens, Voyager i James Webb: NASA 3D Resources (domini públic). Materials i llum, refets.',
   'Tità: mapa infraroig de Cassini PIA19658 (NASA/JPL-Caltech/Space Science Institute).',
 ];

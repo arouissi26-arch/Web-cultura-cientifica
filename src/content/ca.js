@@ -159,13 +159,13 @@ export const BEATS = [
     kicker: 'Pol sud d\'Encèlad',
     big: 'Dispara aigua a l\'espai.',
     claims: [
-      { l: 'fet', t: 'Cassini va travessar els dolls: aigua, sals i molècules orgàniques.' },
-      { l: 'fet', t: 'El 2023 s\'hi van trobar fosfats.' },
+      { l: 'fet', t: 'Cassini va travessar els dolls i en va tastar els grans.' },
     ],
+    detector: ['Aigua', 'Sals', 'Orgànics', 'Fosfats (2023)'],
     src: 'Porco et al., Science (2006) · Postberg et al., Nature (2023)',
     media: ['enceladus-geysers'],
-    img: { k: 'sim', t: 'Mapa real de Cassini. Ratlles remarcades i dolls recreats' },
-    say: 'I a més, aquest oceà s\'escapa. Pel pol sud surten guèisers que llancen aigua a l\'espai; a l\'esquerra en teniu la foto real de Cassini. La sonda hi va passar pel mig i en va tastar el contingut: vapor d\'aigua, gel, sals i molècules orgàniques. I el 2023 s\'hi van trobar fosfats, una peça del nostre ADN. Tot això està mesurat.',
+    img: { k: 'sim', t: 'Mapa i nau de la NASA. Dolls recreats, no a escala' },
+    say: 'I a més, aquest oceà s\'escapa. Pel pol sud surten guèisers que llancen aigua a l\'espai; a sota en teniu la foto real. I mireu qui passa: la sonda Cassini, que els va travessar i en va tastar els grans. Primer, aigua. Després, sals, com les del mar. Després, molècules orgàniques. I el 2023, repassant aquelles dades, fosfats: una peça del nostre ADN. Tot això està mesurat.',
   },
   {
     id: 'mite-vida', chapter: 0, layout: 'myth', who: PRESENTERS[0], sec: 28,

@@ -10,7 +10,7 @@ for (const b of BEATS) {
   // La llegenda és l'única excepció: explica vuit etiquetes. Els crèdits finals són fonts.
   if (['roll', 'legend'].includes(b.layout)) continue;
   const side = [b.left, b.right].filter(Boolean).flatMap((x) => [x.name, ...x.lines]);
-  const parts = [b.kicker, b.big, b.small, b.question, ...(b.claims || []).map((c) => c.t), ...(b.labels || []), ...side];
+  const parts = [b.kicker, b.big, b.small, b.question, ...(b.claims || []).map((c) => c.t), ...(b.labels || []), ...(b.detector || []), ...side];
   const w = parts.reduce((a, t) => a + n(t), 0);
   const seals = (b.claims || []).filter((c) => c.l).length;
   const ko = w > 30 || seals > 2;

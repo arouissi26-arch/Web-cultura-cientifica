@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { NOISE } from './glsl.js';
 import { W } from '../core/world.js';
 import { GLOBUS_VS, LLUM, VEU, globus, loadMap } from './planeta.js';
-import jupiterUrl from '../assets/tex/jupiter.jpg';
+import jupiterUrl from '../assets/tex/jupiter.webp';
 import saturnUrl from '../assets/tex/saturn.webp';
 import ringUrl from '../assets/tex/anells.webp';
 

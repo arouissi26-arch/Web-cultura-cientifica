@@ -4,6 +4,7 @@ import { W } from '../core/world.js';
 import { createTerra } from './terra.js';
 import { createEuropa } from './europa.js';
 import { createJupiter, createSaturn } from './gegants.js';
+import { createCassini } from './cassini.js';
 import { createEncelad, createIo, createTita } from './llunes.js';
 
 // Capítol 1: Llunes amb oceans. Cada astre té el seu fitxer; aquí hi ha el tall d'Europa i la marea.
@@ -11,7 +12,7 @@ const SUN = new THREE.Vector3(1, 0.28, 0.55).normalize();
 
 const SRGB = /* glsl */ `vec3 srgb(vec3 c){ return pow(c, vec3(2.2)); }`;
 
-export function createOceans(engine) {
+export function createOceans(engine, { onGra } = {}) {
   const group = new THREE.Group();
 
   const jupiter = createJupiter(engine, SUN);
@@ -109,7 +110,8 @@ export function createOceans(engine) {
   const saturn = createSaturn(engine, SUN);
   const encelad = createEncelad(engine, SUN);
   const tita = createTita(engine, SUN);
-  group.add(io.group, saturn.sys, encelad.group, tita.group);
+  const nau = createCassini(engine, encelad.solSud, onGra);
+  group.add(io.group, saturn.sys, encelad.group, tita.group, nau.group);
 
   // ── La Terra i el pas d'Europa Clipper ────────────────────
   const terra = createTerra(engine, SUN);
@@ -119,6 +121,7 @@ export function createOceans(engine) {
     group,
     anchors,
     terra,
+    nau,
     // quiet: imatge final sense animació (captures del mode segur)
     quiet: false,
     // per a scripts/planetes.cjs: cada astre amb l'angle i la llum d'una foto real
@@ -129,6 +132,7 @@ export function createOceans(engine) {
       saturn.update(t, P, camera);
       io.update(t, P);
       encelad.update(t, P);
+      nau.update(t, dt, P);
       tita.update(t, dt, P, camera, this.quiet);
       capMat.uniforms.uTime.value = t;
 

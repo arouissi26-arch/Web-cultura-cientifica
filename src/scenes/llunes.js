@@ -268,6 +268,7 @@ export function createEncelad(engine, SUN) {
   const q = new THREE.Quaternion(), bal = new THREE.Quaternion(), EIX = new THREE.Vector3(0, 1, 0);
   return {
     group: g,
+    solSud,
     update(t, P) {
       q.slerpQuaternions(qCara, qSud, P.enSud);
       // Balanceig: ±0,120° reals (Thomas et al., 2016), exagerat 50 vegades → ±6°

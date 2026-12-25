@@ -26,7 +26,7 @@ const Q = 0.55;
   await page.keyboard.press('Enter');
   await page.waitForFunction(() => window.__ULTIMA && window.__ULTIMA.scenes, null, { timeout: 180000 });
   // Escenes amb animació d'arribada (escombrat de Tità): directament a l'estat final
-  await page.evaluate(() => { window.__ULTIMA.scenes.ch1.quiet = true; });
+  await page.evaluate(() => { window.__ULTIMA.scenes.ch1.quiet = window.__ULTIMA.engine.quiet = true; });
   // Només el 3D (i les etiquetes lligades al 3D): fora textos, fotos, HUD…
   await page.addStyleTag({ content: '#stage,#wipes,#photos,#kindtag,.hud-layer,#cursor,#chirp,#safe-toast,#flash,#sweep,#curtain{visibility:hidden!important}' });
   const n = await page.evaluate(() => window.__ULTIMA.director.count);

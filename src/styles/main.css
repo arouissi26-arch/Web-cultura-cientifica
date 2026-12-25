@@ -873,6 +873,29 @@ body.photo-zoom::before { opacity: 1; }
 .claim--none { color: #d5dde2; font-style: italic; font-family: var(--f-serif); }
 .claim__t { text-wrap: pretty; }
 
+/* Detector de Cassini: cada substància s'encén quan arriba el gra */
+.detector {
+  list-style: none;
+  margin: 1em 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: max-content max-content;
+  gap: 0.5em 1.6em;
+  font-size: calc(1.8 * var(--u));
+  font-weight: 600;
+}
+.detector li { display: flex; align-items: center; gap: 0.55em; color: #fff; transition: color 0.5s; }
+.detector i {
+  width: 0.62em;
+  height: 0.62em;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0.9em var(--accent);
+  transition: background 0.4s, box-shadow 0.4s;
+}
+.detector .is-off { color: #7d8792; }
+.detector .is-off i { background: #3a424a; box-shadow: none; }
+
 /* ══ Etiqueta del tipus d'imatge (rectangle monocrom, mai es confon amb un segell) ══ */
 .kind {
   display: inline-flex;
