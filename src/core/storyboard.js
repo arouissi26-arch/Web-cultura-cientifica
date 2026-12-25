@@ -17,14 +17,20 @@ export const P0 = {
   skyI: 1,
   stars: 1,
   europaCut: 0,
-  europaSpin: 1,
+  euFoto: 0, // Europa amb la llum de la foto de la Galileo (per al barrid)
+  euTara: 0, // Europa girada amb Tara Regio al centre
   tide: 0, // marea d'Europa: estirament exagerat cap a Júpiter (metàfora)
+  io: 0, // Io i els seus volcans
+  enSud: 0, // Encèlad vist des del pol sud, a contrallum
+  ti: 1, // Tità, visible
+  tiIR: 0, // Tità: engega l'escombrat de llum visible a infraroig
   geyser: 0,
   haze: 0,
   hazeHue: 0,
   grid: 0,
   jup: 1, // Júpiter i Saturn: només quan tenen un paper a l'escena (mai darrere d'un text)
   sat: 1,
+  satEn: 0, // 1: Saturn darrere d'Encèlad
   earth: 0, // la Terra i el pas d'Europa Clipper
   ns: 0, // les dues estrelles de neutrons de Hulse i Taylor
   disk: 0,
@@ -42,8 +48,8 @@ export const P0 = {
   pointFade: 0,
   dof: 0,
   focus: 18,
-  chroma: 0.3,
-  bloom: 1.1,
+  chroma: 0,
+  bloom: 0.1,
   chirp: 0,
   dim: 0, // enfosqueix l'escena darrere textos llargs (llegenda, mites)
   ifo: 0, // interferòmetre de LIGO (vista zenital)
@@ -66,59 +72,60 @@ export const STORY = {
   // ── Capítol 1 ──
   c1: {
     dur: 5.6, card: true, audio: 'ice',
-    cam: { via: [18, 4, 80], p: [10, -2, 45], l: [0, 0, 0], fov: 40, s: [0.62, 0.36] },
-    params: { dim: 0 },
+    cam: { via: [18, 4, 80], p: [10, -2, 45], l: [0, 0, 0], fov: 40, s: [0.5, 0.34] },
+    params: { dim: 0, bloom: 0.06, chroma: 0, sat: 0, ti: 0 },
   },
-  europa: { dur: 3.0, cam: { p: [-10.6, 1.2, 17], l: [0, 0, 0], fov: 38, s: [0.45, 0] }, params: { europaSpin: 1, jup: 0, sat: 0 } },
+  // De lluny i amb teleobjectiu, com la Galileo: així el disc es veu igual que a la foto
+  europa: { dur: 3.0, cam: { p: [-39.6, 4.5, 63.5], l: [0, 0, 0], fov: 10.6, s: [0.45, 0] }, params: { euFoto: 1, jup: 0, sat: 0, ti: 0, skyI: 0.4 } },
   'europa-tall': {
     dur: 3.8, audio: 'ocean',
     cam: { p: [19.6, 4.4, 16.2], l: [0, 0, 0], fov: 40, s: [0.26, 0] },
-    params: { europaCut: 1, europaSpin: 0, bloom: 0.45 },
+    params: { europaCut: 1, euFoto: 0, skyI: 1, satEn: 1 },
   },
   // Per què no es glaça: Europa davant, Júpiter darrere; l'esfera s'estira cap a Júpiter (exagerat)
   marees: {
     dur: 4.0, ease: 'power2.inOut',
     cam: { p: [36, 1.6, 21], l: [-2, -0.75, 3], fov: 46, s: [0.12, 0.1] },
-    params: { europaCut: 0, europaSpin: 0, bloom: 0.7, tide: 1, jup: 1 },
+    params: { europaCut: 0, tide: 1, jup: 1, io: 1, euTara: 1 },
   },
   'europa-co2': {
     dur: 3.4,
-    cam: { p: [11.4, -1.6, 18], l: [0, 0, 0], fov: 38, s: [0.45, 0] },
-    params: { europaCut: 0, europaSpin: 1, bloom: 0.7, tide: 0, jup: 0 },
+    cam: { p: [-4.2, 1.4, 20.9], l: [0, 0, 0], fov: 38, s: [0.45, 0] },
+    params: { tide: 0, jup: 0, io: 0 },
   },
   encelad: {
     dur: 5.2, audio: 'ice', ease: 'expo.inOut', whoosh: true,
-    cam: { via: at(W.EN, 40, 14, 120), p: at(W.EN, 9.4, 1.6, 5.9), l: W.EN.toArray(), fov: 38, s: [0.4, 0] },
+    cam: { via: at(W.EN, 40, 14, 120), p: at(W.EN, -1.5, 0.8, 11), l: W.EN.toArray(), fov: 38, s: [0.4, 0] },
     params: { sat: 1 },
   },
   gueisers: {
     dur: 3.4, audio: 'geyser', cue: 'geyser',
-    cam: { p: at(W.EN, 1.4, -8.6, 4.6), l: at(W.EN, 0, -2.2, 0), fov: 52, s: [0.42, 0.1] },
-    params: { geyser: 1 },
+    cam: { p: at(W.EN, 1.2, -1.0, 10.6), l: at(W.EN, 0, -1.3, 0), fov: 38, s: [0.42, 0] },
+    params: { geyser: 1, enSud: 1, sat: 0 },
   },
   'mite-vida': {
     dur: 2.6,
-    cam: { p: at(W.EN, 4, -10, 9), l: at(W.EN, 0, -2.6, 0), fov: 50 },
+    cam: { p: at(W.EN, 4, -1.2, 19), l: at(W.EN, 0, -2.4, 0), fov: 40 },
     params: { dim: DIM },
   },
   // Descens a Tità: de lluny, a través de la boira, fins a tocar l'atmosfera (com la Huygens el 2005)
   tita: {
     dur: 6.0, audio: 'titan', whoosh: true, ease: 'power2.inOut',
-    cam: { via: at(W.TI, 18, 7, 36), p: at(W.TI, 31, 3.0, 1.2), l: W.TI.toArray(), fov: 40, s: [0.44, 0] },
-    params: { geyser: 0, pal: 1, skyI: 0.9, dim: 0, sat: 0 },
+    cam: { via: at(W.TI, 18, 7, 36), p: at(W.TI, 1.5, 3.0, 31), l: W.TI.toArray(), fov: 40, s: [0.44, 0] },
+    params: { geyser: 0, pal: 1, skyI: 0.9, dim: 0, ti: 1, tiIR: 1 },
   },
   clipper: {
     // Un altre lloc i un altre dia: tall net, sense travessar Saturn. Al cel, només la Terra
     dur: 4.2, jump: true, fadeIn: true,
     cam: { p: at(W.EA, 12.8, 6, 74), l: W.EA.toArray(), fov: 40, s: [0.44, -0.2] },
-    params: { earth: 1, haze: 0, skyI: 1 },
+    params: { earth: 1, haze: 0, skyI: 1, ti: 0, tiIR: 0 },
   },
 
   // ── Capítol 2 ──
   c2: {
     dur: 6.2, card: true, audio: 'spacetime',
     cam: { via: at(W.G, 0, 90, 320), p: at(W.G, 0, 42, 120), l: at(W.G, 0, 0, -30), fov: 42 },
-    params: { pal: 2, grid: 1, skyI: 0.7, earth: 0, bloom: 1.1 },
+    params: { pal: 2, grid: 1, skyI: 0.7, earth: 0, bloom: 1.1, chroma: 0.3 },
     hazeOut: true,
   },
   espaitemps: { dur: 3.2, cam: { p: at(W.G, 0, 24, 58), l: at(W.G, 0, -5, 0), fov: 42, s: [0.4, 0] } },
@@ -249,9 +256,9 @@ export const STORY = {
         // Encèlad i els guèisers
         { at: 0.64, p0: at(W.EN, 22, 6, 36), p1: at(W.EN, 6, 2.4, 10), l0: at(W.EN, -1.6, -0.4, 0), f0: 40, f1: 44 },
         // Júpiter
-        { at: 0.77, p0: at(W.JUP, 300, 46, 340), p1: at(W.JUP, 140, 14, 124), l0: W.JUP.toArray(), f0: 46, f1: 50, ease: 'power2.out' },
+        { at: 0.77, p0: at(W.JUP, 300, 46, 340), p1: at(W.JUP, 180, 18, 160), l0: at(W.JUP, -46, 0, 52), f0: 46, f1: 50, ease: 'power2.out' },
       ],
-      p: at(W.JUP, 140, 14, 124), l: W.JUP.toArray(), fov: 50,
+      p: at(W.JUP, 180, 18, 160), l: at(W.JUP, -46, 0, 52), fov: 50,
     },
     params: { pal: 0, jup: 1 },
     track: [
@@ -259,7 +266,7 @@ export const STORY = {
       { at: 0.26, d: 0.02, p: { frb: 1 }, ease: 'none' },
       { at: 0.32, d: 0.01, p: { deep: 0, lrd: 0, frb: 0, disk: 1, lens: 1, jet: 0.6, skyI: 0.3 }, ease: 'none' },
       { at: 0.5, d: 0.01, p: { disk: 0, jet: 0, grid: 1, skyI: 0.6 }, ease: 'none' },
-      { at: 0.64, d: 0.01, p: { grid: 0, geyser: 1 }, ease: 'none' },
+      { at: 0.64, d: 0.01, p: { grid: 0, geyser: 1, bloom: 0.08 }, ease: 'none' },
       { at: 0.77, d: 0.01, p: { geyser: 0 }, ease: 'none' },
       { at: 0.2, d: 0.6, p: { trauma: 0.55 }, ease: 'power1.in' },
       { at: 0.95, d: 0.05, p: { fade: 1, trauma: 0 }, ease: 'power2.in' },
@@ -269,7 +276,7 @@ export const STORY = {
   // 3. Frenada: silenci i la foto real de la Voyager. «Som aquí.»
   terra: {
     dur: 2.0, audio: 'silence', ease: 'none',
-    cam: { p: at(W.JUP, 140, 14, 124), l: W.JUP.toArray(), fov: 50 },
+    cam: { p: at(W.JUP, 180, 18, 160), l: at(W.JUP, -46, 0, 52), fov: 50 },
     params: { fade: 1, stars: 0, skyI: 0, pal: 4 },
   },
   outro: {

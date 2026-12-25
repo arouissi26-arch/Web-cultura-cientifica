@@ -204,6 +204,15 @@ export const TEXTURE_CREDITS = [
   'Cel: 9.931 estrelles reals (Hipparcos i XHIP, via d3-celestial, © Olaf Frohn, BSD-3). Via Làctia: mapa de Tycho, NASA/Goddard SVS.',
   'La Terra: Blue Marble, núvols, llums nocturnes i màscara d\'oceans de la NASA (domini públic), via el paquet earth-visualization.',
   'Fons de microones: mapa SMICA de Planck (PR3, 2018), ESA i Planck Collaboration, via IRSA/IPAC. Reprojectat a equirectangular i recolorit (escala per rang, no en µK).',
-  'Textures de Júpiter i Saturn: Solar System Scope (CC BY 4.0), basades en dades de NASA.',
-  'Mapa d\'Europa: mosaic global de Voyager i Galileo (USGS Astrogeology / NASA, domini públic).',
+  // https://www.solarsystemscope.com/textures/ · https://commons.wikimedia.org/wiki/File:Solarsystemscope_texture_8k_saturn.jpg
+  'Júpiter, Saturn i els anells: Solar System Scope (CC BY 4.0), a partir de dades de la NASA.',
+  // https://astrogeology.usgs.gov/search/map/europa_voyager_galileo_ssi_global_mosaic_500m
+  // https://photojournal.jpl.nasa.gov/catalog/PIA19048 · còpia del mosaic: npm astraeus-data 0.15.2
+  'Europa: mosaic de Voyager i Galileo (USGS Astrogeology / NASA, domini públic) i foto PIA19048 (NASA/JPL-Caltech/SETI Institute). Relleu i part del color, estimats.',
+  // https://astrogeology.usgs.gov/search/map/io_galileo_ssi_global_color_merge_mosaic_1km
+  'Io: mosaic en color de la Galileo (USGS Astrogeology / NASA, domini públic). Color ajustat amb una foto de la Galileo (NASA/JPL).',
+  // https://science.nasa.gov/photojournal/color-maps-of-enceladus-2014/
+  'Encèlad: mapa global de Cassini PIA18435 (NASA/JPL-Caltech/Space Science Institute/Lunar and Planetary Institute). Relleu estimat.',
+  // https://science.nasa.gov/photojournal/titan-global-map-june-2015/
+  'Tità: mapa infraroig de Cassini PIA19658 (NASA/JPL-Caltech/Space Science Institute).',
 ];

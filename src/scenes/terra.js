@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { W } from '../core/world.js';
+import { VEU } from './planeta.js';
 import diaUrl from '../assets/tex/terra-dia.webp';
 import capesUrl from '../assets/tex/terra-capes.webp';
 
@@ -48,6 +49,7 @@ export function createTerra(engine, SUN) {
     uniforms: { uSun: { value: SUN }, uDia: { value: tex(diaUrl) }, uCapes: { value: tex(capesUrl) }, uCloud: { value: 0 }, uK: { value: 0 } },
     vertexShader: VS,
     fragmentShader: /* glsl */ `
+      ${VEU}
       uniform vec3 uSun; uniform sampler2D uDia; uniform sampler2D uCapes; uniform float uCloud; uniform float uK;
       varying vec2 vUv; varying vec3 vN; varying vec3 vWorld;
       void main(){
@@ -63,19 +65,20 @@ export function createTerra(engine, SUN) {
         vec2 off = vec2(dot(uSun, east), dot(uSun, north)) * 0.0022 / max(d, 0.25);
         float shade = texture2D(uCapes, vUv + vec2(uCloud, 0.0) + off).r;
         float day = smoothstep(-0.08, 0.16, d); // terminador suau: hi ha aire
-        vec3 col = dia * 1.25 * (1.0 - 0.6 * shade);
+        vec3 col = dia * 1.15 * (1.0 - 0.6 * shade);
         // Reflex del Sol a l'oceà (només on hi ha aigua i no hi ha núvols)
         vec3 h = normalize(uSun + v);
-        float spec = pow(max(dot(n, h), 0.0), 90.0) * 1.1 + pow(max(dot(n, h), 0.0), 14.0) * 0.12;
+        float spec = pow(max(dot(n, h), 0.0), 260.0) * 0.25 + pow(max(dot(n, h), 0.0), 40.0) * 0.02;
         col += vec3(1.0, 0.92, 0.78) * spec * smoothstep(0.4, 0.9, capes.y) * (1.0 - cloud);
-        col = mix(col, vec3(0.92, 0.95, 1.0), smoothstep(0.08, 0.85, cloud) * 0.95);
-        col *= max(d, 0.0) * 1.05 * day;
+        col = mix(col, vec3(0.86, 0.89, 0.93), smoothstep(0.05, 0.8, cloud) * 0.95);
+        col += vec3(0.018, 0.031, 0.066); // l'aire escampa llum blava per tot el disc: des de l'espai, el mar mai no és negre
+        col *= max(d, 0.0) * 1.3 * day;
         // Dispersió: vora blava de dia i ataronjada al terminador
         float rim = pow(1.0 - max(dot(n, v), 0.0), 2.6);
-        col += mix(vec3(0.9, 0.35, 0.12), vec3(0.16, 0.42, 1.0), smoothstep(0.0, 0.3, d)) * rim * day * 0.75;
+        col += mix(vec3(0.4, 0.17, 0.07), vec3(0.13, 0.26, 0.55), smoothstep(0.0, 0.3, d)) * rim * day * 0.75;
         // Llums de nit
         col += vec3(1.0, 0.72, 0.38) * capes.x * (1.0 - smoothstep(-0.14, 0.02, d)) * 0.5 * (1.0 - cloud * 0.8);
-        gl_FragColor = vec4(col * uK, 1.0);
+        gl_FragColor = vec4(veu(col * uK), 1.0);
       }
     `,
   });
@@ -158,6 +161,8 @@ export function createTerra(engine, SUN) {
   let clock = 0;
   return {
     group,
+    earth,
+    tilt,
     anchors,
     update(dt, P) {
       const on = P.earth > 0.002;

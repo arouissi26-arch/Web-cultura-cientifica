@@ -80,7 +80,7 @@ export const BEATS = [
     id: 'credits', chapter: -1, layout: 'credits', who: PRESENTERS[0], sec: 20,
     kicker: 'Una presentació de Cultura Científica',
     names: PRESENTERS,
-    img: { k: 'sim', t: 'Amb el mapa real de Júpiter (NASA)' },
+    img: { k: 'sim', t: 'Mapes reals, no a escala' },
     say: 'Bon dia a tothom. Som [Nom 1], [Nom 2], [Nom 3] i [Nom 4]. Avui us expliquem quatre notícies de l\'univers que encara són d\'última hora: algunes s\'han publicat aquest mateix any.',
   },
   {
@@ -92,7 +92,7 @@ export const BEATS = [
   // ── CAPÍTOL 1 ───────────────────────────────────────────
   {
     id: 'c1', chapter: 0, layout: 'card', who: PRESENTERS[0], sec: 6,
-    img: { k: 'sim', t: 'Amb mapes reals. Distàncies no a escala' },
+    img: { k: 'sim', t: 'Mapes reals, no a escala' },
     say: 'Primera notícia, amb interrogant: hi ha llunes amb oceans?',
   },
   {
@@ -104,9 +104,9 @@ export const BEATS = [
       { l: 'fet', t: 'Gairebé no té cràters: és una superfície jove.' },
     ],
     src: 'NASA · Galileo i Voyager',
-    img: { k: 'sim', t: 'Mapa real (Galileo i Voyager). Relleu estimat' },
+    img: { k: 'sim', t: 'Mapa i foto reals. Relleu estimat' },
     wipe: { media: 'europa-galileo', a: '', b: 'Galileo' },
-    say: 'Això és Europa, una lluna de Júpiter una mica més petita que la nostra. Aquesta esfera és una recreació en 3D, però la pell és el mapa real que van fer les sondes Voyager i Galileo. I ara compareu-la amb la foto de veritat, de la sonda Galileo: encaixen. Tota la superfície és gel d\'aigua, ple d\'esquerdes vermelloses de centenars de quilòmetres. Això és un fet provat.',
+    say: 'Això és Europa, una lluna de Júpiter una mica més petita que la nostra. Aquesta esfera és una recreació en 3D, però la pell és real: són els mapes i les fotos de les sondes Voyager i Galileo. I aquesta n\'és la foto original, sense retocar. Tota la superfície és gel d\'aigua, ple d\'esquerdes vermelloses de centenars de quilòmetres. Això és un fet provat.',
   },
   {
     id: 'europa-tall', chapter: 0, layout: 'callouts', who: PRESENTERS[0], sec: 38,
@@ -129,7 +129,7 @@ export const BEATS = [
     ],
     src: 'NASA, europa.nasa.gov («Ingredients for Life») · NASA, Io',
     img: { k: 'fant', t: 'L\'estirament està exagerat milers de vegades' },
-    say: 'Però si Europa és tan lluny del Sol, per què aquesta aigua no es glaça? Per Júpiter. A cada volta, la seva gravetat estira la lluna i l\'afluixa, i aquest estira-i-arronsa l\'escalfa per dins, com un clip que doblegueu moltes vegades. A Io, la lluna veïna, aquesta calor fa centenars de volcans. A Europa, els models diuen que basta per mantenir l\'oceà líquid: hipòtesi. I per què hi busquem vida? Perquè la vida que coneixem necessita aigua líquida, química i energia.',
+    say: 'Però si Europa és tan lluny del Sol, per què aquesta aigua no es glaça? Per Júpiter. A cada volta, la seva gravetat estira la lluna i l\'afluixa, i aquest estira-i-arronsa l\'escalfa per dins, com un clip que doblegueu moltes vegades. A Io, la lluna groga, aquesta calor fa centenars de volcans: a la vora en veieu els plomalls. A Europa, els models diuen que basta per mantenir l\'oceà líquid: hipòtesi. I per què hi busquem vida? Perquè la vida que coneixem necessita aigua líquida, química i energia.',
   },
   {
     id: 'europa-co2', chapter: 0, layout: 'line', pos: 'bl', who: PRESENTERS[0], sec: 27,
@@ -140,7 +140,7 @@ export const BEATS = [
       { l: 'hip', t: 'Probablement ve de l\'oceà de sota.' },
     ],
     src: 'Villanueva et al. i Trumbo i Brown, Science (2023) · ESA/Webb',
-    img: { k: 'sim', t: 'Mapa real, centrat a Tara Regio. Relleu estimat' },
+    img: { k: 'sim', t: 'Tara Regio, mapa real. Relleu i color estimats' },
     say: 'El 2023, el telescopi James Webb hi va detectar diòxid de carboni, en una zona de gel jove. Com, des de tan lluny? Descompon la llum en colors, i cada molècula s\'hi «menja» uns colors concrets: és la seva empremta dactilar. Que hi ha CO₂ és un fet. Que vingui de l\'oceà de sota, de moment, una hipòtesi.',
   },
   {
@@ -151,7 +151,7 @@ export const BEATS = [
       { l: 'fet', t: 'Si el gel estigués enganxat a la roca, gairebé no es mouria.' },
     ],
     src: 'Thomas et al., Icarus (2016) · Cassini',
-    img: { k: 'sim', t: 'Mapa real de Cassini. Balanceig exagerat 50 vegades' },
+    img: { k: 'sim', t: 'Mapa real, relleu estimat. Balanceig exagerat 50 vegades' },
     say: 'Ara anem fins a Saturn. Aquesta boleta és Encèlad, una lluna de només 500 quilòmetres: més o menys la distància de Barcelona a Madrid. La sonda Cassini va mesurar que, quan gira, es balanceja massa. I això només s\'explica si la closca de gel no està enganxada a la roca, sinó que sura sobre un oceà global. Aquí sí: fet provat.',
   },
   {
@@ -164,7 +164,7 @@ export const BEATS = [
     ],
     src: 'Porco et al., Science (2006) · Postberg et al., Nature (2023)',
     media: ['enceladus-geysers'],
-    img: { k: 'sim', t: 'Mapa real de Cassini. Dolls recreats' },
+    img: { k: 'sim', t: 'Mapa real de Cassini. Ratlles remarcades i dolls recreats' },
     say: 'I a més, aquest oceà s\'escapa. Pel pol sud surten guèisers que llancen aigua a l\'espai; a l\'esquerra en teniu la foto real de Cassini. La sonda hi va passar pel mig i en va tastar el contingut: vapor d\'aigua, gel, sals i molècules orgàniques. I el 2023 s\'hi van trobar fosfats, una peça del nostre ADN. Tot això està mesurat.',
   },
   {
@@ -190,7 +190,7 @@ export const BEATS = [
     src: 'Iess et al., Science (2012) · Petricca et al., Nature (2025)',
     media: ['titan-huygens'],
     img: { k: 'sim', t: 'Boira recreada; a sota, el mapa infraroig real' },
-    say: 'L\'última lluna, Tità, és la més estranya. Té rius, llacs i mars, però no d\'aigua: són de metà i età líquids, a 179 graus sota zero. La sonda Huygens hi va aterrar el 2005, i aquesta és la seva foto: les pedres són de gel. I ciència en directe: el 2012 es va proposar un oceà d\'aigua a sota, i un estudi del 2025 diu que potser només és fang de gel. Hipòtesi en revisió.',
+    say: 'L\'última lluna, Tità, és la més estranya. A simple vista només hi veiem boira; amb infraroig, apareix el terra. Té rius, llacs i mars de metà i età líquids, a 179 graus sota zero. La sonda Huygens hi va aterrar el 2005, i aquesta és la seva foto: les pedres són de gel. I ciència en directe: el 2012 es va proposar un oceà d\'aigua a sota, i un estudi del 2025 diu que potser només és fang de gel. Hipòtesi en revisió.',
   },
   {
     id: 'clipper', chapter: 0, layout: 'line', pos: 'bl', who: PRESENTERS[0], sec: 27,

@@ -24,11 +24,11 @@ Cada fila s'escriu **abans** de programar el beat. Columna «Estat»:
 | `credits` | 3 · Qui parla? | Els mateixos móns, apartats i foscos | Gir lent: passa el focus als noms | Dron del títol | Planetes darrere dels noms | fet |
 | `llegenda` | 1 · Com sabré si és segur? | Els quatre segells i els quatre tipus d'imatge | Cap moviment: es llegeix | Dron baix | La meitat del text; ja no es talla a 1120×630 | fet |
 | `c1` | 2 · Hi ha oceans fora de la Terra? | Europa davant de Júpiter, i la seva ombra al disc | Arribada: de lluny a la lluna | Dron «gel», greu | Saturn darrere d'Europa (no hi és) | fet |
-| `europa` | 1 · Com és de debò? | El mapa real, orientat com la foto de Galileo: el barrid **encaixa** | S'acosta fins a la mida de la foto | El mateix dron | Recreació que no coincidia amb la foto | fet |
+| `europa` | 1 · Com és de debò? | El mapa real, amb l'angle i la llum de la foto de Galileo; el barrid ensenya la foto original | S'acosta fins a la mida de la foto | El mateix dron | Recreació que no coincidia amb la foto | fet |
 | `europa-tall` | 1 · Què hi ha a sota? | El tall per capes | Gira per ensenyar la cara del tall | Remor d'aigua, quan apareix l'oceà | «El doble d'aigua» passa al guió | base (camp magnètic: fase 5) |
-| `marees` | 1 · Per què no es glaça? | Io amb els volcans al costat d'Europa, i Júpiter que estira | De costat: es veu l'eix de l'estirament | Continuïtat | Una frase sobre la vida (al guió) | base (òrbita ovalada: fase 5) |
+| `marees` | 1 · Per què no es glaça? | Io, groga de sofre i amb els plomalls dels volcans, al costat d'Europa, i Júpiter que estira | De costat: es veu l'eix de l'estirament | Continuïtat | Una frase sobre la vida (al guió) | base (òrbita ovalada: fase 5) |
 | `europa-co2` | 1 · Com ho sabem des de tan lluny? | Tara Regio, la zona on el Webb va trobar el CO₂, al centre del disc | Pla curt i lent: el relleu surt amb llum rasant | Continuïtat | Dues frases | base (espectre: fase 5) |
-| `encelad` | 1 · Com sabem que hi ha oceà? | La lluna es **balanceja** (exagerat i avisat) sobre el mapa real de Cassini | Quieta: només es mou la lluna | Dron «gel» | Foto dels dolls (no provava el balanceig) | base (dues llunes tallades: fase 5) |
+| `encelad` | 1 · Com sabem que hi ha oceà? | La lluna es **balanceja** (exagerat i avisat) sobre el mapa real de Cassini; Saturn, darrere, diu on som | Quieta: només es mou la lluna | Dron «gel» | Foto dels dolls (no provava el balanceig) | base (dues llunes tallades: fase 5) |
 | `gueisers` | 1 · Què hi ha dins l'oceà? | Dolls que surten de les quatre «ratlles de tigre» al seu lloc real | Baixa al pol sud, a contrallum: així els va veure Cassini | Xiulet de gas, sincronitzat amb els dolls | Ratlles pintades en blau brillant | base (Cassini: fase 3) |
 | `mite-vida` | 2 · Hi ha vida? | La mateixa lluna, apartada i fosca | Es reposa després dels dolls | Baixa | Lluna darrere del text | fet |
 | `tita` | 1 · Com es mira sota la boira? | Un escombrat de llum visible a infraroig que destapa el mapa real | S'atura abans d'entrar a la boira | Vent greu | Pantalla sencera de boira que tapava la lluna | base (Huygens: fase 4) |
@@ -62,7 +62,7 @@ Cada fila s'escriu **abans** de programar el beat. Columna «Estat»:
 | `lrd-mites` | 2 · Refuta el Big Bang? | Sis punts vermells confirmats | Quieta | Baixa | Segon mite (al guió) | fet |
 | `orc` | 1 · Què són? | Recreació dels anells | S'acosta | Dron | Els forats de cuc (al guió) | base (esfera: fase 5) |
 | `vora` | 2 · Fins on hi veiem? | Mapa real de Planck | S'allunya fins a tenir-ho tot | Col·lapse | — | fet |
-| `tornada` | 3 · Tornem a casa | Els mateixos móns, enrere | Talls cada cop més curts | Cada tall, el so del seu món | — | fet |
+| `tornada` | 3 · Tornem a casa | Els mateixos móns, enrere; Júpiter acaba a la dreta, lluny de l'etiqueta | Talls cada cop més curts | Cada tall, el so del seu món | — | fet |
 | `terra` | 2 · On som? | Foto real de la Voyager 1 | Zoom fins al punt | Silenci | — | base (Voyager: fase 5) |
 | `outro` | 3 · Us toca | Cel real | Quieta | Acord de resolució | — | fet |
 | `roll` | 1 · D'on surt tot? | Fonts | Cap | Baixa | — | fet |
@@ -77,3 +77,6 @@ Cada fila s'escriu **abans** de programar el beat. Columna «Estat»:
   (semieix major). A escala serien invisibles: van exagerades i s'avisa.
 - **Aplatament** (radi polar respecte de l'equatorial): Júpiter 66.854 / 71.492 = 0,935 (6,5 %);
   Saturn 54.364 / 60.268 = 0,902 (9,8 %). S'apliquen tal qual.
+- **Plomalls d'Io** (`marees`): Tvashtar 290 km, Pele 300 km i Prometheus 80 km, sobre un radi de 1.821 km: 16 %, 16 % i 4 %.
+  Sense exagerar.
+- **Llum a Saturn**: el Sol és 22° per sobre del pla dels anells. A la realitat no passa mai de 26,7° (la inclinació de l'eix).

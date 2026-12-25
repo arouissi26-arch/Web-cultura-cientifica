@@ -7,10 +7,14 @@ export const W = {
   JUP: new Vector3(-170, 28, -360),
   JUP_R: 84,
 
+  IO: new Vector3(-9.6, 10.3, -22.7), // només a «marees»: entre Europa i Júpiter
+  IO_R: 7, // 1.821 km davant dels 1.561 d'Europa
+
   EN: new Vector3(120, 8, -560),
   EN_R: 2.5,
   SAT: new Vector3(-50, -50, -790),
   SAT_R: 58,
+  SAT_EN: new Vector3(281, 64, -1060), // el mateix Saturn, col·locat darrere d'Encèlad (beat «encelad»)
   TI: new Vector3(36, 30, -700),
   TI_R: 9,
 

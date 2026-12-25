@@ -109,6 +109,8 @@ src/
   core/storyboard.js   cámara y parámetros de cada beat
   content/estrelles.js catálogo de estrellas reales (Hipparcos), en binario compacto
   scenes/              cosmos (cielo real), un archivo por capítulo, terra.js, pulsar.js y edge.js (esfera de Planck)
+  scenes/planeta.js    base común de los astros: mapas, orientación, luz sin aire y corrección de tono
+  scenes/europa.js     Europa · gegants.js: Júpiter y Saturno · llunes.js: Io, Encèlad y Tità
   fx/CinemaEffect.js   lente gravitacional, onda de choque, neblina y aberración
   audio/engine.js      sonido sintetizado (drones, chirp de LIGO, dispersión de un FRB…)
   ui/intro.js          introducción (teletipo, destellos, colapso, título)
@@ -123,7 +125,8 @@ scripts/guio.mjs       genera GUIO.md
 scripts/stills.cjs     captura las imágenes fijas
 scripts/revisa.mjs     cuenta palabras y sellos por beat (`npm run revisa`)
 scripts/maquetacio.cjs comprueba que nada se corta, se pisa o se lee mal en 5 tamaños (`npm run maquetacio`)
-scripts/tex/           genera las texturas a partir de los mapas originales
+scripts/tex/           genera las texturas a partir de los mapas originales (registra.py averigua el ángulo de una foto)
+scripts/planetes.cjs   dibuja cada astro con el ángulo y la luz de una foto real, para compararlos
 PER-QUE.md             qué enseña cada beat, por qué importa y a dónde lleva la mirada
 ```
 

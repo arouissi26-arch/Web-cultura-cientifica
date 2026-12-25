@@ -9,12 +9,12 @@ Ritme de referència: 130 paraules per minut. Els noms `[Nom 1]`…`[Nom 4]` es 
 | Part | Qui | Paraules | Temps objectiu |
 |---|---|---:|---:|
 | Introducció, crèdits i llegenda | [Nom 1] (i tots) | 117 | 1:41 |
-| Capítol 01. Llunes amb oceans? | [Nom 1] | 609 | 4:46 |
+| Capítol 01. Llunes amb oceans? | [Nom 1] | 621 | 4:46 |
 | Capítol 02. Ones gravitacionals | [Nom 2] | 618 | 4:44 |
 | Capítol 03. Les primeres fotos de forats negres | [Nom 3] | 543 | 4:12 |
 | Capítol 04. Misteris actuals | [Nom 4] | 623 | 5:03 |
 | Final | Tots | 11 | 0:08 |
-| **Total** | | **2521** | **20:34** |
+| **Total** | | **2533** | **20:34** |
 
 La introducció (42 s) i el silenci del forat negre (6 s) no tenen text. El torn de preguntes no compta.
 
@@ -36,7 +36,7 @@ La introducció (42 s) i el silenci del forat negre (6 s) no tenen text. El torn
 ### 02 · Una presentació de Cultura Científica
 
 - **Qui parla:** [Nom 1] · **Temps:** 20 s · **Paraules:** 32
-- **Imatge:** Simulació (Amb el mapa real de Júpiter (NASA))
+- **Imatge:** Simulació (Mapes reals, no a escala)
 
 > Bon dia a tothom. Som [Nom 1], [Nom 2], [Nom 3] i [Nom 4]. Avui us expliquem quatre notícies de l'univers que encara són d'última hora: algunes s'han publicat aquest mateix any.
 
@@ -53,14 +53,14 @@ La introducció (42 s) i el silenci del forat negre (6 s) no tenen text. El torn
 ### 04 · 01 Llunes amb oceans?
 
 - **Qui parla:** [Nom 1] · **Temps:** 6 s · **Paraules:** 9
-- **Imatge:** Simulació (Amb mapes reals. Distàncies no a escala)
+- **Imatge:** Simulació (Mapes reals, no a escala)
 
 > Primera notícia, amb interrogant: hi ha llunes amb oceans?
 
 ### 05 · Una lluna coberta de gel.
 
-- **Qui parla:** [Nom 1] · **Temps:** 31 s · **Paraules:** 67
-- **Imatge:** Simulació (Mapa real (Galileo i Voyager). Relleu estimat)
+- **Qui parla:** [Nom 1] · **Temps:** 31 s · **Paraules:** 64
+- **Imatge:** Simulació (Mapa i foto reals. Relleu estimat)
 - **Frases a la pantalla:**
   - [FET PROVAT] Gel d'aigua, amb esquerdes de centenars de quilòmetres.
   - [FET PROVAT] Gairebé no té cràters: és una superfície jove.
@@ -69,7 +69,7 @@ La introducció (42 s) i el silenci del forat negre (6 s) no tenen text. El torn
   - NASA, Europa Clipper: https://science.nasa.gov/mission/europa-clipper/
   - Imatge PIA19048: https://photojournal.jpl.nasa.gov/catalog/PIA19048
 
-> Això és Europa, una lluna de Júpiter una mica més petita que la nostra. Aquesta esfera és una recreació en 3D, però la pell és el mapa real que van fer les sondes Voyager i Galileo. I ara compareu-la amb la foto de veritat, de la sonda Galileo: encaixen. Tota la superfície és gel d'aigua, ple d'esquerdes vermelloses de centenars de quilòmetres. Això és un fet provat.
+> Això és Europa, una lluna de Júpiter una mica més petita que la nostra. Aquesta esfera és una recreació en 3D, però la pell és real: són els mapes i les fotos de les sondes Voyager i Galileo. I aquesta n'és la foto original, sense retocar. Tota la superfície és gel d'aigua, ple d'esquerdes vermelloses de centenars de quilòmetres. Això és un fet provat.
 
 ### 06 · Sota el gel, probablement un oceà.
 
@@ -86,7 +86,7 @@ La introducció (42 s) i el silenci del forat negre (6 s) no tenen text. El torn
 
 ### 07 · Júpiter l'estira i l'arronsa.
 
-- **Qui parla:** [Nom 1] · **Temps:** 37 s · **Paraules:** 81
+- **Qui parla:** [Nom 1] · **Temps:** 37 s · **Paraules:** 88
 - **Imatge:** Metàfora (L'estirament està exagerat milers de vegades)
 - **Frases a la pantalla:**
   - [FET PROVAT] A Io, la lluna veïna, aquesta calor fa centenars de volcans.
@@ -97,12 +97,12 @@ La introducció (42 s) i el silenci del forat negre (6 s) no tenen text. El torn
   - NASA, Evidence for an Ocean: https://europa.nasa.gov/why-europa/evidence-for-an-ocean/
   - NASA, Io: https://science.nasa.gov/jupiter/jupiter-moons/io/
 
-> Però si Europa és tan lluny del Sol, per què aquesta aigua no es glaça? Per Júpiter. A cada volta, la seva gravetat estira la lluna i l'afluixa, i aquest estira-i-arronsa l'escalfa per dins, com un clip que doblegueu moltes vegades. A Io, la lluna veïna, aquesta calor fa centenars de volcans. A Europa, els models diuen que basta per mantenir l'oceà líquid: hipòtesi. I per què hi busquem vida? Perquè la vida que coneixem necessita aigua líquida, química i energia.
+> Però si Europa és tan lluny del Sol, per què aquesta aigua no es glaça? Per Júpiter. A cada volta, la seva gravetat estira la lluna i l'afluixa, i aquest estira-i-arronsa l'escalfa per dins, com un clip que doblegueu moltes vegades. A Io, la lluna groga, aquesta calor fa centenars de volcans: a la vora en veieu els plomalls. A Europa, els models diuen que basta per mantenir l'oceà líquid: hipòtesi. I per què hi busquem vida? Perquè la vida que coneixem necessita aigua líquida, química i energia.
 
 ### 08 · El Webb hi troba diòxid de carboni.
 
 - **Qui parla:** [Nom 1] · **Temps:** 27 s · **Paraules:** 58
-- **Imatge:** Simulació (Mapa real, centrat a Tara Regio. Relleu estimat)
+- **Imatge:** Simulació (Tara Regio, mapa real. Relleu i color estimats)
 - **Frases a la pantalla:**
   - [FET PROVAT] Cada molècula deixa la seva empremta en la llum.
   - [HIPÒTESI] Probablement ve de l'oceà de sota.
@@ -117,7 +117,7 @@ La introducció (42 s) i el silenci del forat negre (6 s) no tenen text. El torn
 ### 09 · Es balanceja massa: hi ha un oceà.
 
 - **Qui parla:** [Nom 1] · **Temps:** 28 s · **Paraules:** 61
-- **Imatge:** Simulació (Mapa real de Cassini. Balanceig exagerat 50 vegades)
+- **Imatge:** Simulació (Mapa real, relleu estimat. Balanceig exagerat 50 vegades)
 - **Frases a la pantalla:**
   - [FET PROVAT] Si el gel estigués enganxat a la roca, gairebé no es mouria.
 - **Font a la pantalla:** Thomas et al., Icarus (2016) · Cassini
@@ -129,7 +129,7 @@ La introducció (42 s) i el silenci del forat negre (6 s) no tenen text. El torn
 ### 10 · Dispara aigua a l'espai.
 
 - **Qui parla:** [Nom 1] · **Temps:** 29 s · **Paraules:** 61
-- **Imatge:** Simulació (Mapa real de Cassini. Dolls recreats)
+- **Imatge:** Simulació (Mapa real de Cassini. Ratlles remarcades i dolls recreats)
 - **Frases a la pantalla:**
   - [FET PROVAT] Cassini va travessar els dolls: aigua, sals i molècules orgàniques.
   - [FET PROVAT] El 2023 s'hi van trobar fosfats.
@@ -155,7 +155,7 @@ La introducció (42 s) i el silenci del forat negre (6 s) no tenen text. El torn
 
 ### 12 · Rius i mars. Però no d'aigua.
 
-- **Qui parla:** [Nom 1] · **Temps:** 35 s · **Paraules:** 75
+- **Qui parla:** [Nom 1] · **Temps:** 35 s · **Paraules:** 83
 - **Imatge:** Simulació (Boira recreada; a sota, el mapa infraroig real)
 - **Frases a la pantalla:**
   - [FET PROVAT] Són de metà i età líquids, a −179 °C.
@@ -166,7 +166,7 @@ La introducció (42 s) i el silenci del forat negre (6 s) no tenen text. El torn
   - Petricca et al., Nature 648, 556 (2025)
   - Huygens, PIA07232: https://photojournal.jpl.nasa.gov/catalog/PIA07232
 
-> L'última lluna, Tità, és la més estranya. Té rius, llacs i mars, però no d'aigua: són de metà i età líquids, a 179 graus sota zero. La sonda Huygens hi va aterrar el 2005, i aquesta és la seva foto: les pedres són de gel. I ciència en directe: el 2012 es va proposar un oceà d'aigua a sota, i un estudi del 2025 diu que potser només és fang de gel. Hipòtesi en revisió.
+> L'última lluna, Tità, és la més estranya. A simple vista només hi veiem boira; amb infraroig, apareix el terra. Té rius, llacs i mars de metà i età líquids, a 179 graus sota zero. La sonda Huygens hi va aterrar el 2005, i aquesta és la seva foto: les pedres són de gel. I ciència en directe: el 2012 es va proposar un oceà d'aigua a sota, i un estudi del 2025 diu que potser només és fang de gel. Hipòtesi en revisió.
 
 ### 13 · Arribarà a Júpiter l'11 d'abril de 2030.
 

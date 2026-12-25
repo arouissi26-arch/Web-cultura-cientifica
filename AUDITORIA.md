@@ -228,3 +228,63 @@ La red: esta sesión arrancó en el entorno «Default», sin acceso a NASA, USGS
 pasar al entorno «Web-cultura-cientifica» («the summary of this move is too long for the approval prompt»).
 Commons respondía 429 (demasiadas peticiones) casi siempre. Los mapas salen de paquetes de npm que redistribuyen los originales;
 la procedencia de cada uno está en `src/content/media.js`.
+
+## 8. Superprompt 3 · Fase 2 (planetas y lunas)
+
+Antes/después: `docs/investigacion/capturas/fase2-abans-despres.jpg`. Cada astro junto a una foto real, con el mismo
+ángulo y luz parecida: `planeta-europa.jpg`, `-io`, `-encelad`, `-saturn` y `-terra` (se repiten con `scripts/planetes.cjs`).
+
+| Astro | Qué es real | Qué es estimado o inventado | Al lado de la foto |
+|---|---|---|---|
+| Europa | Mosaico USGS (Voyager/Galileo) y foto PIA19048 de la Galileo, colocada sobre el mapa por correlación (0,88) | Relieve en todo el disco; color fuera de la zona de la foto (incluida Tara Regio, y la etiqueta lo dice) | Casi igual. **No es una prueba independiente: esa foto forma parte del mapa.** El guion ya no dice que «encaixen» |
+| Io | Mosaico USGS; tres penachos en las coordenadas de su volcán | Color corregido con una matriz ajustada a una foto en color natural de la Galileo; forma de los penachos | Muy parecido, algo menos saturado. El color tampoco es independiente |
+| Encèlad | Mapa de Cassini PIA18435. Orientación comprobada con otra foto (PIA17202) que **no** se usa en el modelo | Relieve deducido de las sombras del mapa; rayas de tigre trazadas a mano sobre el mapa; géiseres recreados | Coinciden cráteres, fracturas y lisos. Junto a la sombra el relieve sale más áspero que en la foto |
+| Júpiter | Mapa real, achatamiento 0,935 | Velocidad de las bandas y remolinos, aproximados; la sombra es la de una luna genérica | **Sin comparar**: no conseguí una foto con licencia. El mapa sigue a 2048×1024, no a 4K |
+| Saturno | Mapa, perfil de los anillos a 4096 muestras, achatamiento 0,902, sombras calculadas | Surcos más finos que el perfil; tono de los anillos | Bien, con menos detalle de nubes que la foto. La luz no es idéntica (el Sol está al otro lado del plano) |
+| Tità | Mapa infrarrojo PIA19658 | Niebla y capa azulada: modelo sencillo | **Sin comparar**: Commons no la sirvió |
+| Tierra | Mapas de la NASA | Dispersión del aire, simplificada | Muy parecida al Apollo 17; las nubes son de otro día |
+
+### Errores propios encontrados al comprobar
+- Tara Regio estaba a 85° O; es 75° O (arXiv:2309.11684). Corregido.
+- El penacho de Tvashtar estaba a 330 km; la NASA da 290 km (New Horizons). Corregido.
+- El Sol estaba 40° por encima de los anillos de Saturno; el máximo real es 26,7°. Ahora 22°.
+- Había texto sobre Júpiter al final de `tornada`, y etiquetas que rozaban el planeta en `credits`, `c1` y `europa`. Corregido.
+
+### Notas por beat (0–10, criterio propio, mirando capturas; no en un proyector)
+
+| Beat | Antes | Después | Por qué no llega a más |
+|---|:-:|:-:|---|
+| titol | 7 | 8 | El trozo de anillo iluminado tras la sombra es correcto, pero puede extrañar |
+| credits | 7 | 8 | |
+| c1 | 6 | 9 | |
+| europa | 6 | 9 | El relieve en la línea día/noche se nota algo más que en la foto |
+| europa-tall | 7 | 7 | No se ha tocado el corte: falta el campo magnético (fase 5) |
+| marees | 5 | 7 | Io ayuda, pero sin la órbita ovalada no se ve **por qué** hay tirón (fase 5). Los penachos son pequeños: están a escala |
+| europa-co2 | 4 | 7 | Falta el espectro, que es la prueba (fase 5) |
+| encelad | 5 | 8 | El balanceo se entiende con la explicación, no solo; faltan las dos lunas cortadas (fase 5) |
+| gueisers | 3 | 9 | |
+| mite-vida | 6 | 7 | Es una diapositiva de texto; el fondo solo acompaña |
+| tita | 3 | 8 | Falta la Huygens (fase 4) |
+| clipper | 7 | 8 | La nave es un punto (fase 5) |
+| tornada | 6 | 8 | |
+
+### Comprobado
+- `npm run maquetacio`: ningún problema en los cinco tamaños. `npm run revisa`: máximo 30 palabras y 2 sellos. Duración: 20:34, **igual que antes**;
+  el límite de 19:30 es de la fase 6. En `marees` y `tita` el guion ha cambiado un poco y los segundos asignados no: hay que cronometrarlos.
+- Capítulo 1 hacia delante, hacia atrás y a saltos: los mismos astros visibles en cada beat y 0 errores de consola.
+- Archivo final: 11,6 MB (límite 25).
+- Coste por fotograma, sin GPU, 960×540, fase 1 → fase 2:
+
+| Gama | credits | europa | marees | encelad | gueisers | tita | clipper |
+|---|--:|--:|--:|--:|--:|--:|--:|
+| Alta (ms) | 103 → 154 | 100 → 192 | 89 → 169 | 107 → 167 | 96 → 225 | 95 → 106 | 116 → 119 |
+| Baja (ms) | 32 → 34 | 33 → 41 | 28 → 37 | 33 → 37 | 29 → 45 | 29 → 30 | 34 → 34 |
+
+  **Es más caro**: hasta 2,3 veces en alta y 1,6 en baja. Son cifras por software y no predicen los fps de un portátil.
+  Hay que probarlo en el ordenador de clase; si no llega, la resolución baja sola y existen `?gamma=baixa` y el modo seguro.
+
+### No comprobado
+- Rendimiento con una tarjeta gráfica real, y aspecto en un proyector.
+- Las alturas de Pele (300 km) y Prometheus (80 km) varían según la fecha y la fuente; son valores típicos, no de un día concreto.
+- La posición exacta de los 36 puntos de salida de los géiseres: reparten las cuatro rayas, no copian el catálogo publicado.
+- Los mapas vienen de copias (npm, Commons), no de las páginas de NASA/USGS, bloqueadas en esta sesión.
