@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { W } from '../core/world.js';
 import { createGwPlot } from '../ui/gwplot.js';
+import { createPulsar } from './pulsar.js';
 
 // Capítol 2: Ones gravitacionals. Malla de l'espai-temps, dos forats negres i la fusió.
 //
@@ -128,6 +129,10 @@ export function createWaves(engine, { audio, fx, chirpCanvas, reducedMotion }) {
   bhF.visible = false;
   group.add(bh1, bh2, bhF);
 
+  // ── Hulse i Taylor: dues estrelles de neutrons (cap forat negre, cap malla) ──
+  const pulsar = createPulsar(engine, { onPulse: () => audio.ping({ pan: 0.35, intensity: 0.12 }) });
+  group.add(pulsar.group);
+
   // ── Estat del moment "fusió" ─────────────────────────────
   const M = { state: 'idle', t: 0, ringT: -1, phase: 0 };
   const shockDur = reducedMotion ? 0 : 1;
@@ -216,98 +221,93 @@ export function createWaves(engine, { audio, fx, chirpCanvas, reducedMotion }) {
   const ifo = { visible: false };
   let ifoClock = 0;
 
+  // Lletra: 60 px aquí són uns 22 px en una pantalla de 720 línies
+  const F = (w, px) => `${w} ${px}px Archivo, sans-serif`;
   function drawIfo(time) {
     const c = ictx;
     c.clearRect(0, 0, IFO_W, IFO_H);
     // Cicle de 9 s: 3 s en calma (les llums s'anul·len) i 6 s amb una ona passant
     const cyc = time % 9;
     const on = cyc > 3 ? Math.sin(Math.min(1, (cyc - 3) / 0.8) * Math.PI * 0.5) * Math.min(1, (9 - cyc) / 0.8) : 0;
-    const h = on * Math.sin((cyc - 3) * Math.PI * 2 * 0.9) * 0.1; // ±10 % (exageradíssim)
-    const BS = { x: 760, y: 760 }; // divisor de feix
-    const LX = 900 * (1 + h); // braç X (cap a la dreta)
-    const LY = 560 * (1 - h); // braç Y (cap amunt)
+    const h = on * Math.sin((cyc - 3) * Math.PI * 2 * 0.45) * 0.1; // ±10 % (exageradíssim)
+    const BS = { x: 560, y: 740 }; // divisor de feix
+    const LX = 1080 * (1 + h); // braç X (cap a la dreta)
+    const LY = 500 * (1 - h); // braç Y (cap amunt)
     const mx = BS.x + LX;
     const my = BS.y - LY;
+    // Llargada en repòs, com a referència
+    c.setLineDash([10, 12]);
+    c.strokeStyle = 'rgba(255,255,255,0.4)';
+    c.lineWidth = 3;
+    c.beginPath();
+    c.moveTo(BS.x + 1080 + 8, BS.y - 60);
+    c.lineTo(BS.x + 1080 + 8, BS.y + 60);
+    c.moveTo(BS.x - 60, BS.y - 500 - 8);
+    c.lineTo(BS.x + 60, BS.y - 500 - 8);
+    c.stroke();
+    c.setLineDash([]);
     // Tubs dels braços
-    c.lineCap = 'round';
-    c.strokeStyle = 'rgba(220,228,236,0.85)';
-    c.lineWidth = 34;
-    c.beginPath();
-    c.moveTo(BS.x, BS.y);
-    c.lineTo(mx + 20, BS.y);
-    c.moveTo(BS.x, BS.y);
-    c.lineTo(BS.x, my - 20);
-    c.stroke();
-    c.strokeStyle = 'rgba(18,22,28,1)';
-    c.lineWidth = 26;
-    c.stroke();
+    c.lineCap = 'butt';
+    for (const [col, w] of [['rgba(150,160,172,0.9)', 40], ['#0a0c10', 32]]) {
+      c.strokeStyle = col;
+      c.lineWidth = w;
+      c.beginPath();
+      c.moveTo(BS.x - 20, BS.y);
+      c.lineTo(mx, BS.y);
+      c.moveTo(BS.x, BS.y + 20);
+      c.lineTo(BS.x, my);
+      c.stroke();
+    }
+    // Detector: fosc si les llums s'anul·len; s'encén quan els braços canvien
+    const bright = Math.pow(Math.sin(h * 15.7), 2);
     // Feixos làser (vermell per veure'l: el de LIGO és infraroig, 1064 nm)
-    c.strokeStyle = '#ff3b3b';
-    c.shadowColor = '#ff3b3b';
-    c.shadowBlur = 18;
-    c.lineWidth = 5;
+    c.strokeStyle = '#ff4438';
+    c.lineWidth = 8;
     c.beginPath();
-    c.moveTo(BS.x - 330, BS.y);
+    c.moveTo(BS.x - 260, BS.y);
     c.lineTo(mx, BS.y);
     c.moveTo(BS.x, BS.y);
     c.lineTo(BS.x, my);
+    c.stroke();
+    c.globalAlpha = 0.12 + 0.88 * bright;
+    c.beginPath();
     c.moveTo(BS.x, BS.y);
     c.lineTo(BS.x, BS.y + 150);
     c.stroke();
-    c.shadowBlur = 0;
+    c.globalAlpha = 1;
     // Làser
-    c.fillStyle = '#d9dee3';
-    c.fillRect(BS.x - 420, BS.y - 26, 90, 52);
+    c.fillStyle = '#cfd6dc';
+    c.fillRect(BS.x - 400, BS.y - 38, 150, 76);
     // Divisor de feix
     c.save();
     c.translate(BS.x, BS.y);
     c.rotate(-Math.PI / 4);
-    c.fillStyle = '#8fd3ff';
-    c.fillRect(-36, -6, 72, 12);
+    c.fillStyle = '#a9dcff';
+    c.fillRect(-46, -7, 92, 14);
     c.restore();
     // Miralls (40 kg)
     c.fillStyle = '#ffffff';
-    c.fillRect(mx, BS.y - 30, 16, 60);
-    c.fillRect(BS.x - 30, my - 16, 60, 16);
-    // Detector: fosc si les llums s'anul·len; s'encén quan els braços canvien
-    const bright = Math.pow(Math.sin(h * 40), 2);
-    const D = { x: BS.x, y: BS.y + 170 };
-    c.fillStyle = `rgb(${Math.round(40 + 215 * bright)}, ${Math.round(40 + 200 * bright)}, ${Math.round(46 + 120 * bright)})`;
-    c.shadowColor = '#fff6b0';
-    c.shadowBlur = 60 * bright;
+    c.fillRect(mx, BS.y - 44, 22, 88);
+    c.fillRect(BS.x - 44, my - 22, 88, 22);
+    const D = { x: BS.x, y: BS.y + 196 };
+    c.fillStyle = `rgb(${Math.round(30 + 225 * bright)}, ${Math.round(32 + 200 * bright)}, ${Math.round(38 + 110 * bright)})`;
+    c.strokeStyle = '#cfd6dc';
+    c.lineWidth = 5;
     c.beginPath();
-    c.arc(D.x, D.y, 34, 0, Math.PI * 2);
+    c.arc(D.x, D.y, 46, 0, Math.PI * 2);
     c.fill();
-    c.shadowBlur = 0;
-    // Etiquetes
+    c.stroke();
+    // Etiquetes: només els noms de les peces (el que passa ja ho diu el text)
     c.fillStyle = '#ffffff';
-    c.font = '600 40px Archivo, sans-serif';
     c.textBaseline = 'middle';
-    c.textAlign = 'right';
-    c.fillText('Làser', BS.x - 440, BS.y);
-    c.textAlign = 'left';
-    c.fillText('Divisor de feix', BS.x + 40, BS.y + 56);
-    c.fillText(`Detector: ${bright > 0.25 ? 'S\'ENCÉN' : 'fosc'}`, D.x + 56, D.y);
+    c.font = F(600, 60);
     c.textAlign = 'center';
-    c.fillText('Mirall (40 kg)', mx, BS.y - 70);
-    c.fillText('Mirall (40 kg)', BS.x, my - 52);
-    c.font = '500 36px Archivo, sans-serif';
-    c.fillStyle = '#c9d2d8';
-    c.fillText('Braç de 4 km', BS.x + LX / 2, BS.y + 52);
-    c.save();
-    c.translate(BS.x - 52, BS.y - LY / 2);
-    c.rotate(-Math.PI / 2);
-    c.fillText('Braç de 4 km', 0, 0);
-    c.restore();
-    // Avís d'exageració, sempre visible (a baix, lluny de les etiquetes)
+    c.fillText('Làser', BS.x - 325, BS.y - 84);
+    c.fillText('Mirall', Math.min(mx + 11, 1800), BS.y - 100);
     c.textAlign = 'left';
-    c.font = '700 40px Archivo, sans-serif';
-    c.fillStyle = on > 0.05 ? '#ffc23d' : '#e6ecf0';
-    c.fillText(on > 0.05 ? `Passa una ona: un braç s'allarga i l'altre s'escurça` : 'Sense ona: les dues llums s\'anul·len', 880, 330);
-    c.font = '600 34px Archivo, sans-serif';
-    c.fillStyle = '#ffc23d';
-    c.fillText('Moviment EXAGERAT. El real: 0,000000000000000004 m,', 880, 390);
-    c.fillText('unes 400 vegades menys que un protó.', 880, 434);
+    c.fillText('Mirall', BS.x + 76, my - 8);
+    c.fillText('Braç de 4 km', BS.x + 250, BS.y + 76);
+    c.fillText('Detector', D.x + 80, D.y);
   }
 
   // ── Lent gravitacional dels forats negres (ombres, no boles brillants) ──
@@ -331,11 +331,22 @@ export function createWaves(engine, { audio, fx, chirpCanvas, reducedMotion }) {
     moment: { play, finish, reset, get state() { return M.state; }, get seq() { return M.state === 'ring' || M.state === 'done' ? 1 : 0; } },
     plot,
     lens,
+    pulsar,
+    // L'esquema és un canvas del DOM: quan el capítol surt de rang (un salt) s'ha d'apagar a mà
+    off() {
+      ifoClock = 0;
+      ifoCanvas.style.opacity = '0';
+      ifoCanvas.style.visibility = 'hidden';
+    },
     get seq() {
       return M.state === 'ring' || M.state === 'done' ? 1 : 0;
     },
     update(t, dt, P, camera) {
       gridMat.uniforms.uAlpha.value = P.grid;
+      pulsar.update(t, dt, P, camera);
+      const holes = P.grid > 0.02; // sense malla no hi ha forats negres
+      bh1.visible = bh2.visible = holes && (M.state === 'idle' || M.state === 'inspiral');
+      bhF.visible = holes && (M.state === 'ring' || M.state === 'done');
       ifo.visible = P.ifo > 0.01;
       ifoCanvas.style.opacity = P.ifo.toFixed(3);
       ifoCanvas.style.visibility = ifo.visible ? 'visible' : 'hidden';

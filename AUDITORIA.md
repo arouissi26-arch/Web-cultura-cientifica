@@ -198,3 +198,33 @@ eliminada; només frases dites). Resultat: **2.516 paraules, 20:34 de temps obje
 No comprovat: els números de volum i pàgina de Watson i Macquart (s'han posat els DOI, que sí que
 s'han comprovat a arXiv); la data exacta de la foto del Webb (ESA/Webb només diu que és de proves a
 terra, abans del llançament).
+
+## 7. Superprompt 3 · Fase 1 (base)
+
+Capturas antes/después de los 46 beats: `docs/investigacion/capturas/fase1-abans-despres-1.jpg` y `-2.jpg`.
+«Antes» = commit `c3b6d2b`.
+
+| Fallo | Causa encontrada | Arreglo | Cómo se ha comprobado |
+|---|---|---|---|
+| Bordes dentados | El compositor de postproceso no tenía multimuestreo | Alta: MSAA ×4. Media: SMAA. Baja: nada | Capturas |
+| Cielo azul marino y estrellas inventadas | Degradado y puntos aleatorios | Negro real, 9.931 estrellas de Hipparcos en su sitio y Vía Láctea muy tenue. El color de capítulo, solo en la tipografía | Orientación contrastada con el catálogo (correlación 195,9 frente a 41,9 de la siguiente opción) |
+| Texto sobre objetos claros, etiqueta pegada al título, leyenda cortada | Sin zonas reservadas | Columna de texto a la izquierda y objeto a la derecha (desplazamiento óptico `s` en el storyboard); una sola unidad de texto proporcional a la pantalla, con mínimo de 22 px a 720p | `npm run maquetacio`: cortes, solapes, tamaño y contraste ≥ 7:1 en 1280×720, 1920×1080, 1280×800, 1024×768 y 1120×630 |
+| Anillo grande de M87* sobre Sagitari A* | La foto real solo se retiraba al **terminar** la transición: la tapaba durante todo el paso | Se retira al empezar a salir del beat | Reproducido en la versión antigua y repetido en la nueva, a 300, 1000, 1700, 2400, 3300 y 4100 ms |
+| Esquema de LIGO pegado en capítulos posteriores (no estaba en la lista) | Al saltar por encima, la escena dejaba de actualizarse antes de apagar su canvas | Cada escena apaga lo suyo al salir | Prueba de saltos |
+| `hulse` con agujeros negros | Reutilizaba la escena de LIGO | Dos estrellas de neutrones: órbita con e = 0,617 y masas 1,44/1,39 reales; tamaños, ritmo y encogimiento exagerados, y lo dice | Captura |
+| `clipper` delante de Saturno | Reutilizaba la escena de Tità | La Tierra con mapas de la NASA, trayectoria hiperbólica a 1,5 radios (3.200 km de altura) y Júpiter como punto | Captura |
+| Demasiado texto | — | 30 palabras y 2 sellos como máximo por beat | `npm run revisa` |
+
+**Coste del antialiasing** (alta, 960×540, sin GPU, mediana de 16 fotogramas; incluye también el cielo nuevo y el resto
+de cambios): `europa` 93 → 104 ms, `espaitemps` 77 → 108 ms, `orc` 66 → 87 ms. Es entre un 12 % y un 40 % más
+**por software**, donde el multimuestreo sale especialmente caro. En una tarjeta gráfica real no lo he podido medir;
+si no llega, la resolución baja sola como antes.
+
+**No comprobado en esta fase:** la fecha y la altura del paso de Clipper por la Tierra salen de fuentes secundarias (no pude
+abrir la nota de la NASA). La excentricidad de la trayectoria es ilustrativa. `gw170817` sigue enseñando un
+agujero negro donde deberían chocar dos estrellas de neutrones, y `magnetar` y `webb` siguen casi vacíos: son de las fases 4 y 5.
+
+La red: esta sesión arrancó en el entorno «Default», sin acceso a NASA, USGS ni Solar System Scope, y no se dejó
+pasar al entorno «Web-cultura-cientifica» («the summary of this move is too long for the approval prompt»).
+Commons respondía 429 (demasiadas peticiones) casi siempre. Los mapas salen de paquetes de npm que redistribuyen los originales;
+la procedencia de cada uno está en `src/content/media.js`.

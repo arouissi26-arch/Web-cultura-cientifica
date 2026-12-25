@@ -36,6 +36,9 @@ export function createGwPlot(canvas) {
     draw(st);
   });
 
+  // Mateixa unitat de text que el CSS (--u): 12,8 px a 1280 × 720
+  const U = () => Math.min(window.innerWidth * 0.0112, window.innerHeight * 0.01778);
+
   function trace(arr, tA, tB, x0, x1, mid, amp, color, width, glow, dt = 0, sign = 1) {
     ctx.strokeStyle = color;
     ctx.lineWidth = width * dpr;
@@ -64,7 +67,7 @@ export function createGwPlot(canvas) {
     ctx.lineWidth = 1 * dpr;
     ctx.strokeRect(0.5, 0.5, W - 1, H - 1);
     ctx.fillStyle = '#c9d2d8';
-    ctx.font = `${14 * dpr}px Archivo, sans-serif`;
+    ctx.font = `${1.45 * U() * dpr}px Archivo, sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
     for (let s = 0.25; s <= 0.4501; s += 0.05) {
@@ -79,7 +82,7 @@ export function createGwPlot(canvas) {
   }
 
   function label(text, x, y, color) {
-    ctx.font = `600 ${17 * dpr}px Archivo, sans-serif`;
+    ctx.font = `600 ${1.72 * U() * dpr}px Archivo, sans-serif`;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
     ctx.fillStyle = color;
@@ -91,8 +94,8 @@ export function createGwPlot(canvas) {
     ctx.clearRect(0, 0, W, H);
     const x0 = 18 * dpr;
     const x1 = W - 18 * dpr;
-    const top = (st.mode === 'dades' ? 56 : 32) * dpr;
-    const bot = H - 26 * dpr;
+    const top = (st.mode === 'dades' ? 5.4 : 3.2) * U() * dpr;
+    const bot = H - 2.6 * U() * dpr;
     axes(x0, x1, top, bot);
     if (st.mode === 'fusio') {
       const mid = (top + bot) / 2;
@@ -105,10 +108,10 @@ export function createGwPlot(canvas) {
         trace(GW.H, T0, T1, x0, x1, mid, amp, '#ff9a3c', 2.2, 6);
         ctx.globalAlpha = 1;
       }
-      label('Simulació (relativitat numèrica)', x0 + 8 * dpr, 8 * dpr, '#eef2ff');
+      label('Simulació', x0 + 8 * dpr, 8 * dpr, '#eef2ff');
       if (st.real > 0.05) {
         ctx.globalAlpha = st.real;
-        label('Dades reals · LIGO Hanford', x0 + 290 * dpr, 8 * dpr, '#ff9a3c');
+        label('Dades reals · LIGO Hanford', x0 + 11 * U() * dpr, 8 * dpr, '#ff9a3c');
         ctx.globalAlpha = 1;
       }
       if (st.u < 1) {
@@ -129,8 +132,8 @@ export function createGwPlot(canvas) {
       trace(GW.H, T0, T1, x0, x1, midH, amp, '#ff9a3c', 2.4, 6);
       trace(GW.L, T0, T1, x0, x1, midL, amp, '#5fb6ff', 2.4, 6, dt, 1 - 2 * k);
       // Etiquetes sempre a dalt, en dues línies: no trepitgen mai les corbes
-      label('Hanford (Washington)', x0 + 8 * dpr, 8 * dpr, '#ff9a3c');
-      label(k > 0.5 ? 'Livingston (Louisiana), desplaçat 6,9 ms i invertit: encaixen' : 'Livingston (Louisiana): va arribar ~7 ms abans', x0 + 8 * dpr, 30 * dpr, '#5fb6ff');
+      label('Hanford', x0 + 8 * dpr, 8 * dpr, '#ff9a3c');
+      label(k > 0.5 ? 'Livingston, desplaçat 6,9 ms i invertit: encaixen' : 'Livingston: arriba 6,9 ms abans', x0 + 8 * dpr, 2.8 * U() * dpr, '#5fb6ff');
     }
   }
   return { draw, state: st };

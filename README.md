@@ -74,9 +74,9 @@ Durante la carga se hace una prueba de unos 250 ms con la tarjeta gráfica
 
 | Gama | Qué cambia |
 |---|---|
-| **Alta** | Resolución nativa (hasta ×2), todos los efectos. |
-| **Media** | Resolución hasta ×1,25 y un nivel menos de bloom. |
-| **Baja** | Resolución interna al 75 %, pixel ratio ≤ 1, la mitad de partículas, menos pasos de trazado de rayos en el agujero negro, sin profundidad de campo, sin aberración cromática, sin grano, bloom reducido y un máximo de 30 fps. |
+| **Alta** | Resolución nativa (hasta ×2), antialiasing por multimuestreo (×4), todos los efectos. |
+| **Media** | Antialiasing SMAA, resolución hasta ×1,25 y un nivel menos de bloom. |
+| **Baja** | Sin antialiasing, resolución interna al 75 %, pixel ratio ≤ 1, la mitad de partículas, menos pasos de trazado de rayos en el agujero negro, sin profundidad de campo, sin aberración cromática, sin grano, bloom reducido y un máximo de 30 fps. |
 | **Modo seguro** | Sin 3D: una imagen fija por beat (renders de la misma presentación) con todo lo demás igual (textos, sellos, fotos, gráficos y sonido). |
 
 - El modo seguro se activa solo si no hay WebGL 2, si se pierde el contexto
@@ -107,7 +107,8 @@ src/
   core/engine.js       renderer, cámara, postprocesado y calidad adaptativa
   core/director.js     línea de tiempo maestra y navegación por beats
   core/storyboard.js   cámara y parámetros de cada beat
-  scenes/              cosmos, un archivo por capítulo y edge.js (esfera de Planck del final)
+  content/estrelles.js catálogo de estrellas reales (Hipparcos), en binario compacto
+  scenes/              cosmos (cielo real), un archivo por capítulo, terra.js, pulsar.js y edge.js (esfera de Planck)
   fx/CinemaEffect.js   lente gravitacional, onda de choque, neblina y aberración
   audio/engine.js      sonido sintetizado (drones, chirp de LIGO, dispersión de un FRB…)
   ui/intro.js          introducción (teletipo, destellos, colapso, título)
@@ -120,12 +121,16 @@ src/
   assets/stills/       imágenes fijas del modo seguro (WebP, `npm run stills`)
 scripts/guio.mjs       genera GUIO.md
 scripts/stills.cjs     captura las imágenes fijas
+scripts/revisa.mjs     cuenta palabras y sellos por beat (`npm run revisa`)
+scripts/maquetacio.cjs comprueba que nada se corta, se pisa o se lee mal en 5 tamaños (`npm run maquetacio`)
+scripts/tex/           genera las texturas a partir de los mapas originales
+PER-QUE.md             qué enseña cada beat, por qué importa y a dónde lleva la mirada
 ```
 
 ## Honestidad científica
 
-- **Sellos de certeza** en cada frase: FET PROVAT (círculo lleno), HIPÒTESI
-  PLAUSIBLE (medio círculo), ESPECULACIÓ (círculo discontinuo) y FALS (cruz).
+- **Sellos de certeza** en cada frase: Fet provat (círculo lleno), Hipòtesi
+  (medio círculo), Especulació (círculo discontinuo) y Fals (cruz).
   Se distinguen por la forma, no solo por el color.
 - **Etiqueta de tipo de imagen** permanente: imagen real (con su color: real,
   falso o infrarrojo), reconstrucción a partir de datos, simulación o metáfora.

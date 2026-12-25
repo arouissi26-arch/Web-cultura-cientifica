@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { NOISE } from './glsl.js';
 import { W } from '../core/world.js';
+import { createTerra } from './terra.js';
 import jupiterUrl from '../assets/tex/jupiter.jpg';
 import saturnUrl from '../assets/tex/saturn.jpg';
 import ringUrl from '../assets/tex/saturn_ring_alpha.png';
@@ -45,13 +46,13 @@ function lit(extra = '') {
 
 function gasGiant({ radius, colors, spot = false, contrast = 1, map = null }) {
   const mat = new THREE.ShaderMaterial({
-    uniforms: { uSun: { value: SUN }, uTime: { value: 0 }, uMap: { value: map } },
+    uniforms: { uSun: { value: SUN }, uTime: { value: 0 }, uMap: { value: map }, uK: { value: 1 } },
     vertexShader: PLANET_VS,
     fragmentShader: /* glsl */ `
       ${NOISE}
       ${SRGB}
       ${lit()}
-      uniform float uTime;
+      uniform float uTime; uniform float uK;
       uniform sampler2D uMap;
       varying vec2 vUv;
       varying vec3 vN; varying vec3 vObj; varying vec3 vWorld;
@@ -79,7 +80,7 @@ function gasGiant({ radius, colors, spot = false, contrast = 1, map = null }) {
         float l = light(vN);
         col *= l;
         col += srgb(vec3(0.9, 0.8, 0.65)) * rim(vN, vWorld) * 0.12 * smoothstep(-0.3, 0.4, dot(vN, uSun));
-        gl_FragColor = vec4(col, 1.0);
+        gl_FragColor = vec4(col * uK, 1.0);
       }
     `,
   });
@@ -307,7 +308,7 @@ export function createOceans(engine) {
     side: THREE.DoubleSide,
     transparent: true,
     depthWrite: false,
-    uniforms: { uSun: { value: SUN }, uInner: { value: W.SAT_R * 1.24 }, uOuter: { value: W.SAT_R * 2.27 }, uPlanetR: { value: W.SAT_R }, uRing: { value: realTex(ringUrl) } },
+    uniforms: { uSun: { value: SUN }, uInner: { value: W.SAT_R * 1.24 }, uOuter: { value: W.SAT_R * 2.27 }, uPlanetR: { value: W.SAT_R }, uRing: { value: realTex(ringUrl) }, uK: { value: 1 } },
     vertexShader: /* glsl */ `
       varying vec3 vLocal; varying vec3 vWorld;
       void main(){ vLocal = position; vec4 w = modelMatrix * vec4(position,1.0); vWorld = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }
@@ -315,7 +316,7 @@ export function createOceans(engine) {
     fragmentShader: /* glsl */ `
       ${NOISE}
       ${SRGB}
-      uniform float uInner; uniform float uOuter; uniform vec3 uSun; uniform float uPlanetR;
+      uniform float uInner; uniform float uOuter; uniform vec3 uSun; uniform float uPlanetR; uniform float uK;
       uniform sampler2D uRing;
       varying vec3 vLocal; varying vec3 vWorld;
       void main(){
@@ -331,7 +332,7 @@ export function createOceans(engine) {
         vec4 rt = texture2D(uRing, vec2(x, 0.5));
         dens = rt.a;
         vec3 col = srgb(rt.rgb);
-        gl_FragColor = vec4(col * dens * 1.1, dens * 0.92);
+        gl_FragColor = vec4(col * dens * 1.1 * uK, dens * 0.92 * uK);
       }
     `,
   });
@@ -479,13 +480,23 @@ export function createOceans(engine) {
   );
   titan.add(atmo);
 
+  // ── La Terra i el pas d'Europa Clipper ────────────────────
+  const terra = createTerra(engine, SUN);
+  group.add(terra.group);
+
   const mats = [jupiter.material, europaMat, capMat, saturn.material, titanSurf.material];
   const camDir = new THREE.Vector3();
 
   return {
     group,
     anchors,
+    terra,
     update(t, dt, P, camera) {
+      terra.update(dt, P);
+      jupiter.material.uniforms.uK.value = P.jup;
+      jupiter.visible = P.jup > 0.002;
+      saturn.material.uniforms.uK.value = ringMat.uniforms.uK.value = P.sat;
+      saturnSys.visible = P.sat > 0.002;
       for (const m of mats) if (m.uniforms.uTime) m.uniforms.uTime.value = t;
       gMat.uniforms.uTime.value = t;
       gMat.uniforms.uPixel.value = engine.ratio;

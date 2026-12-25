@@ -8,6 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "postbuild": "node -e \"require('fs').copyFileSync('dist/index.html','ULTIMA-HORA.html')\"",
+    "maquetacio": "node scripts/maquetacio.cjs",
+    "revisa": "node scripts/revisa.mjs",
     "guio": "node scripts/guio.mjs",
     "stills": "node scripts/stills.cjs"
   },

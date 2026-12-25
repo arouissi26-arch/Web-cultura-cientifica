@@ -201,6 +201,8 @@ export const MEDIA = {
 
 // Crèdits de textures (no són fotos, però es basen en dades reals)
 export const TEXTURE_CREDITS = [
+  'Cel: 9.931 estrelles reals (Hipparcos i XHIP, via d3-celestial, © Olaf Frohn, BSD-3). Via Làctia: mapa de Tycho, NASA/Goddard SVS.',
+  'La Terra: Blue Marble, núvols, llums nocturnes i màscara d\'oceans de la NASA (domini públic), via el paquet earth-visualization.',
   'Fons de microones: mapa SMICA de Planck (PR3, 2018), ESA i Planck Collaboration, via IRSA/IPAC. Reprojectat a equirectangular i recolorit (escala per rang, no en µK).',
   'Textures de Júpiter i Saturn: Solar System Scope (CC BY 4.0), basades en dades de NASA.',
   'Mapa d\'Europa: mosaic global de Voyager i Galileo (USGS Astrogeology / NASA, domini públic).',

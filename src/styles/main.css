@@ -15,6 +15,10 @@
 
   --accent: var(--ice);
   --pad: 6vw;
+  /* Unitat de text: 12,8 px a 1280 × 720 i proporcional a qualsevol pantalla (16:9, 16:10, 4:3).
+     Tot el que el públic ha de llegir fa com a mínim 1,72 u = 22 px a 720 línies. */
+  --u: min(1.12vw, 1.778vh);
+  --col: 38vw; /* columna de text; la resta de l'amplada és per a la imatge */
 
   --f-sans: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
   --f-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
@@ -85,74 +89,72 @@ button { font: inherit; color: inherit; }
   display: block;
   font-family: var(--f-sans);
   font-weight: 600;
-  font-stretch: 100%;
-  font-size: clamp(1.05rem, 1.32vw, 1.7rem);
-  letter-spacing: 0.03em;
+  font-size: calc(1.75 * var(--u));
+  letter-spacing: 0.01em;
   color: var(--accent);
-  margin: 0 0 0.7em;
+  margin: 0 0 0.6em;
 }
 
 .t-line {
   font-family: var(--f-serif);
   font-optical-sizing: auto;
   font-weight: 460;
-  font-size: clamp(2.2rem, 3.6vw, 5.2rem);
+  font-size: calc(3.7 * var(--u));
   line-height: 1.04;
   letter-spacing: -0.01em;
   margin: 0;
   max-width: 19ch;
-  text-wrap: pretty;
+  text-wrap: balance;
   color: #fff;
 }
 
 .t-src {
   font-family: var(--f-sans);
-  font-size: clamp(0.9rem, 1.1vw, 1.4rem);
-  color: #b9c4cc;
-  margin: 1.1em 0 0;
-  letter-spacing: 0.01em;
+  font-size: calc(1.2 * var(--u));
+  line-height: 1.4;
+  color: #aab6bf;
+  margin: 1.3em 0 0;
 }
 
 /* La màscara evita que els descendents es tallin */
 .split-mask { padding-bottom: 0.08em; margin-bottom: -0.08em; }
 
-/* Bloc de text amb vel fosc darrere: contrast alt sobre qualsevol fons */
+/* Composició: el text té la seva columna a l'esquerra; la imatge, la resta. Mai s'encavalquen. */
 .block {
   position: absolute;
-  max-width: min(46vw, 62rem);
-  padding: 1.6rem 2rem 1.5rem;
-  isolation: isolate;
+  width: var(--col);
 }
-.block::before {
+/* Vel fosc només a la columna del text: garanteix el contrast si hi passa algun objecte */
+.beat--line::before,
+.beat--callouts::before {
   content: '';
   position: absolute;
-  inset: -2.5rem -4rem;
-  z-index: -1;
-  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.82), rgba(0, 0, 0, 0.62) 60%, transparent);
-  pointer-events: none;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.78), rgba(0, 0, 0, 0.62) 34vw, transparent 50vw);
 }
-.pos-bl { left: calc(var(--pad) - 2rem); bottom: 11%; }
-.pos-tl { left: calc(var(--pad) - 2rem); top: 10%; }
-.pos-br { right: var(--pad); bottom: 15%; text-align: right; }
+.beat--pos-c::before { content: none; }
+.pos-bl { left: var(--pad); bottom: 11vh; }
+.pos-tl { left: var(--pad); top: 19vh; }
+/* Amb foto real: el text a dalt i la foto a sota, a la mateixa columna */
+.beat--line.has-media .block { top: 17vh; bottom: auto; }
 .pos-c {
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
   text-align: center;
-  max-width: 80vw;
+  width: 80vw;
 }
 .pos-c .t-line { max-width: 20ch; margin-inline: auto; }
+.pos-c .claims { margin-inline: auto; max-width: 44ch; }
 
 /* ── Títol ─────────────────────────────────────────────────── */
 .title-wrap {
   position: absolute;
   inset: 0;
   display: grid;
-  place-content: center;
+  place-content: end center;
+  padding-bottom: 13vh;
   text-align: center;
-  /* Velo fosc horitzontal: el títol es llegeix encara que hi hagi Júpiter al darrere */
-  background: radial-gradient(ellipse 70% 32% at 50% 50%, rgba(0, 0, 0, 0.55), transparent 75%);
-  text-shadow: 0 2px 30px rgba(0, 0, 0, 0.8), 0 0 6px rgba(0, 0, 0, 0.6);
 }
 .t-title {
   font-family: var(--f-sans);
@@ -180,11 +182,12 @@ button { font: inherit; color: inherit; }
   position: absolute;
   inset: 0;
   display: grid;
-  place-content: center;
+  place-content: end center;
+  padding-bottom: 17vh;
   text-align: center;
   gap: 2.2vw;
 }
-.credits .t-kicker { color: var(--dust); margin: 0; }
+.credits .t-kicker { color: #c9d2d8; margin: 0; }
 .credits__names {
   display: flex;
   flex-wrap: wrap;
@@ -195,12 +198,10 @@ button { font: inherit; color: inherit; }
   list-style: none;
 }
 .credits__names li {
-  font-stretch: 125%;
+  font-stretch: 112%;
   font-weight: 700;
-  font-size: clamp(1.4rem, 2.7vw, 3.6rem);
-  letter-spacing: 0.32em;
-  text-transform: uppercase;
-  font-kerning: none;
+  font-size: calc(2.7 * var(--u));
+  letter-spacing: 0.2em;
 }
 
 /* ── Title card de capítol ─────────────────────────────────── */
@@ -242,18 +243,15 @@ button { font: inherit; color: inherit; }
   margin: 1.4em 0 0;
   font-family: var(--f-serif);
   font-style: italic;
-  font-size: clamp(1.1rem, 1.9vw, 2.6rem);
+  font-size: calc(1.9 * var(--u));
   color: rgba(234, 241, 245, 0.8);
 }
 .card__by b {
   font-family: var(--f-sans);
   font-style: normal;
   font-weight: 600;
-  font-stretch: 112%;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
   color: var(--phosphor);
-  margin-left: 0.35em;
+  margin-left: 0.2em;
 }
 
 /* ── Comparació M87* / Sgr A* ──────────────────────────────── */
@@ -267,25 +265,17 @@ button { font: inherit; color: inherit; }
 .compare__col--l { left: 31%; }
 .compare__col--r { left: 69%; }
 .compare__name {
-  font-stretch: 125%;
+  font-stretch: 112%;
   font-weight: 800;
-  font-size: clamp(1.4rem, 2.6vw, 3.4rem);
-  letter-spacing: 0.06em;
-  margin: 0;
-}
-.compare__when {
-  display: block;
-  color: var(--accent);
-  font-size: clamp(0.9rem, 1.25vw, 1.6rem);
-  margin: 0.4em 0 0.5em;
+  font-size: calc(2.6 * var(--u));
+  margin: 0 0 0.35em;
 }
 .compare__line {
   display: block;
-  font-size: clamp(0.85rem, 1.2vw, 1.5rem);
-  color: rgba(234, 241, 245, 0.8);
-  line-height: 1.4;
+  font-size: calc(1.75 * var(--u));
+  color: #e2e8ec;
+  line-height: 1.35;
 }
-.compare .block { top: 13%; left: var(--pad); }
 
 /* ── Outro ─────────────────────────────────────────────────── */
 .outro {
@@ -430,24 +420,25 @@ button { font: inherit; color: inherit; }
   flex: none;
 }
 .callout__line {
-  width: 7vw;
+  width: 3.4vw;
   height: 1px;
-  background: linear-gradient(90deg, var(--phosphor), rgba(234, 241, 245, 0.25));
+  background: linear-gradient(90deg, var(--phosphor), rgba(234, 241, 245, 0.4));
   transform-origin: left center;
 }
 .callout__text {
   font-weight: 500;
-  font-size: clamp(0.95rem, 1.5vw, 1.9rem);
-  text-shadow: 0 0 18px #000, 0 0 4px #000;
+  font-size: calc(1.75 * var(--u));
+  padding: 0.05em 0.35em;
+  background: rgb(4 5 8 / 0.9); /* encara que hi passi un feix de llum per darrere */
 }
 
 /* ── Xirp de LIGO ──────────────────────────────────────────── */
 #chirp {
   position: fixed;
-  right: 3vw;
+  right: 4vw;
   width: 48vw;
   bottom: 9vh;
-  height: 38vh;
+  height: 42vh;
   z-index: 9;
   pointer-events: none;
   opacity: 0;
@@ -748,12 +739,6 @@ body.is-idle #cursor { opacity: 0; }
   .cursor__ring { transition: none; }
 }
 
-@media (max-aspect-ratio: 4/3) {
-  .t-line { font-size: clamp(1.8rem, 6vw, 4rem); }
-  .block { max-width: 84vw; }
-  .card__body { width: 70vw; }
-}
-
 /* ── Fotos reals ───────────────────────────────────────────── */
 #photos {
   position: fixed;
@@ -763,45 +748,34 @@ body.is-idle #cursor { opacity: 0; }
 }
 .photos {
   position: absolute;
-  right: var(--pad);
-  top: 13vh;
-  width: min(34vw, 640px);
-  display: grid;
-  gap: 2.4vh;
+  left: var(--pad);
+  bottom: 6vh;
+  width: var(--col);
   visibility: hidden;
   opacity: 0;
-  transition: top 0.6s cubic-bezier(0.2, 0.7, 0.2, 1), right 0.6s, width 0.6s;
 }
-.photo { margin: 0; }
+.photo {
+  margin: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 1.1vw;
+}
 .photo__frame {
   --glitch: 0;
   position: relative;
-  width: fit-content;
-  max-width: 100%;
+  flex: none;
   overflow: hidden;
   background: #000;
-  border: 1px solid rgba(234, 241, 245, 0.18);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+  border: 1px solid rgba(234, 241, 245, 0.22);
   line-height: 0;
 }
 .photo__frame img {
   display: block;
   width: auto;
-  max-width: 100%;
-  max-height: 52vh;
-  object-fit: contain;
+  height: auto;
+  max-width: 22vw;
+  max-height: min(23vh, 12vw);
   background: #000;
-  filter: contrast(calc(1 + var(--glitch) * 0.6)) brightness(calc(1 + var(--glitch) * 0.35));
-}
-.photos--2 .photo__frame img { max-height: 26vh; }
-.photo__frame::after {
-  /* línies de televisió, molt subtils */
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 3px);
-  opacity: calc(0.4 + var(--glitch) * 0.6);
-  pointer-events: none;
 }
 .photo__scan {
   position: absolute;
@@ -815,23 +789,10 @@ body.is-idle #cursor { opacity: 0; }
 }
 .photo figcaption {
   display: grid;
-  gap: 0.25em;
-  margin-top: 0.9em;
-  font-size: clamp(0.72rem, 0.88vw, 1.05rem);
+  gap: 0.35em;
+  font-size: calc(1.2 * var(--u));
   line-height: 1.35;
-  color: rgba(234, 241, 245, 0.88);
-  text-shadow: 0 0 12px #000, 0 1px 3px rgba(0, 0, 0, 0.9);
-}
-.photo__badge {
-  justify-self: start;
-  padding: 0.18em 0.6em;
-  border: 1px solid var(--accent);
-  color: var(--accent);
-  font-weight: 600;
-  font-stretch: 112%;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  font-size: 0.82em;
+  color: #d5dde2;
 }
 .photo__meta { color: var(--phosphor); font-weight: 500; }
 .photo__credit { color: rgba(234, 241, 245, 0.62); font-size: 0.86em; }
@@ -848,20 +809,21 @@ body::before {
   transition: opacity 0.5s;
 }
 body.photo-zoom::before { opacity: 1; }
+/* Al costat d'un mite: la foto ocupa la meitat dreta */
+.photos[data-beat='lrd-mites'] { left: auto; right: var(--pad); bottom: 10vh; width: 40vw; }
+.photos[data-beat='lrd-mites'] .photo { display: grid; justify-items: start; }
+.photos[data-beat='lrd-mites'] .photo__frame img { max-width: 40vw; max-height: 58vh; }
 .photos.is-zoomed {
+  left: 50%;
+  right: auto;
+  bottom: auto;
   top: 6vh;
-  right: 50%;
-  transform: translateX(50%);
-  width: min(86vw, 150vh);
+  transform: translateX(-50%);
+  width: max-content;
   z-index: 13;
 }
-.photos.is-zoomed .photo__frame img { max-height: 74vh; }
-.photos--2.is-zoomed { grid-template-columns: 1fr 1fr; }
-.photos--2.is-zoomed .photo__frame img { max-height: 70vh; }
-
-@media (max-aspect-ratio: 4/3) {
-  .photos { width: 38vw; top: 12vh; }
-}
+.photos.is-zoomed .photo { display: grid; justify-items: start; }
+.photos.is-zoomed .photo__frame img { max-width: 86vw; max-height: 74vh; }
 
 /* ══ Segells de certesa (forma + color + paraula) ══════════════ */
 :root {
@@ -873,20 +835,17 @@ body.photo-zoom::before { opacity: 1; }
 .seal {
   display: inline-flex;
   align-items: center;
-  gap: 0.42em;
+  gap: 0.4em;
   flex: none;
-  padding: 0.22em 0.62em 0.22em 0.45em;
+  padding: 0.12em 0.6em 0.14em 0.42em;
   border-radius: 0.3em;
   font-family: var(--f-sans);
-  font-stretch: 112%;
   font-weight: 700;
-  font-size: 0.7em;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  line-height: 1.1;
+  font-size: 0.93em;
+  line-height: 1.2;
   white-space: nowrap;
   color: var(--c);
-  background: color-mix(in srgb, var(--c) 16%, rgba(0, 0, 0, 0.75));
+  background: color-mix(in srgb, var(--c) 16%, #000);
   border: 1.5px solid var(--c);
 }
 .seal svg { width: 1.15em; height: 1.15em; flex: none; }
@@ -902,15 +861,15 @@ body.photo-zoom::before { opacity: 1; }
   margin: 1.1em 0 0;
   padding: 0;
   display: grid;
-  gap: 0.75em;
-  font-size: clamp(1.375rem, 1.65vw, 2.2rem);
-  max-width: 36ch;
+  gap: 0.8em;
+  font-size: calc(1.8 * var(--u));
+  max-width: 34ch;
 }
 .claim {
   line-height: 1.32;
   color: #f2f6f8;
 }
-.claim .seal { margin-right: 0.6em; position: relative; top: -0.14em; }
+.claim .seal { margin-right: 0.5em; vertical-align: -0.12em; }
 .claim--none { color: #d5dde2; font-style: italic; font-family: var(--f-serif); }
 .claim__t { text-wrap: pretty; }
 
@@ -918,17 +877,15 @@ body.photo-zoom::before { opacity: 1; }
 .kind {
   display: inline-flex;
   align-items: center;
-  gap: 0.5em;
-  padding: 0.3em 0.7em 0.3em 0.55em;
+  gap: 0.45em;
+  flex: none;
+  padding: 0.14em 0.6em 0.16em 0.5em;
   border: 1.5px solid rgba(255, 255, 255, 0.85);
-  background: rgba(0, 0, 0, 0.7);
+  background: #000;
   color: #fff;
   font-family: var(--f-sans);
-  font-stretch: 112%;
   font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  font-size: 0.82em;
+  line-height: 1.25;
   white-space: nowrap;
 }
 .kind svg { width: 1.2em; height: 1.2em; flex: none; }
@@ -936,19 +893,18 @@ body.photo-zoom::before { opacity: 1; }
 .kind--fant { border-style: dotted; }
 .kind__t {
   display: inline-block;
-  margin-left: 0.8em;
+  margin-left: 0.7em;
   color: #e7edf1;
-  font-size: 0.95em;
   text-shadow: 0 0 8px #000, 0 1px 2px #000;
 }
 #kindtag {
   position: fixed;
   left: var(--pad);
-  top: clamp(52px, 8.5vh, 96px);
+  top: 7.5vh;
   z-index: 25;
-  max-width: 80vw;
-  font-size: clamp(0.95rem, 1.12vw, 1.45rem);
-  line-height: 1.6;
+  max-width: 88vw;
+  font-size: calc(1.72 * var(--u));
+  line-height: 1.5;
   pointer-events: none;
   visibility: hidden;
   opacity: 0;
@@ -960,18 +916,17 @@ body.photo-zoom #kindtag { opacity: 0 !important; }
   position: absolute;
   inset: 0;
   display: grid;
-  grid-template-columns: 1fr 1.15fr;
+  grid-template-columns: 1fr 1.12fr;
   grid-template-rows: auto auto;
   align-content: center;
-  gap: 5vh 4vw;
+  gap: 6vh 4vw;
   padding: 0 var(--pad);
-  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.86), rgba(0, 0, 0, 0.6));
 }
 .legend__title {
   grid-column: 1 / 3;
   font-family: var(--f-serif);
   font-weight: 460;
-  font-size: clamp(2rem, 3.4vw, 4.6rem);
+  font-size: calc(3.7 * var(--u));
   margin: 0;
 }
 .legend__col {
@@ -980,24 +935,23 @@ body.photo-zoom #kindtag { opacity: 0 !important; }
   padding: 0;
   display: grid;
   grid-template-columns: max-content 1fr;
-  gap: 2.2vh 1.2em;
+  gap: 2.4vh 1.1em;
   align-content: start;
   align-items: center;
-  font-size: clamp(1.05rem, 1.35vw, 1.8rem);
+  font-size: calc(1.8 * var(--u));
   color: #e9eff2;
-  line-height: 1.3;
+  line-height: 1.25;
 }
 .legend__col li { display: contents; }
-.legend__col .seal { font-size: 0.95em; justify-self: start; }
-.legend__col .kind { font-size: 0.78em; justify-self: start; }
+.legend__col .seal { font-size: 1em; justify-self: start; }
+.legend__col .kind { justify-self: start; }
 .legend__col li.legend__head > * { grid-column: 1 / 3; }
 .legend__col li.legend__head {
   display: block;
   grid-column: 1 / 3;
   font-weight: 600;
   color: var(--accent);
-  font-size: clamp(1rem, 1.2vw, 1.6rem);
-  letter-spacing: 0.04em;
+  font-size: 1em;
 }
 
 /* ══ Fet o mite? ═════════════════════════════════════════════ */
@@ -1021,14 +975,9 @@ body.photo-zoom #kindtag { opacity: 0 !important; }
 .myth__kicker {
   display: table;
   margin: 0 auto 1em;
-  padding: 0.25em 0.9em;
-  border: 1.5px solid var(--accent);
   color: var(--accent);
-  font-stretch: 125%;
-  font-weight: 800;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  font-size: clamp(1rem, 1.3vw, 1.7rem);
+  font-weight: 700;
+  font-size: calc(1.9 * var(--u));
 }
 .myth__quote {
   --strike: 0%;
@@ -1041,7 +990,7 @@ body.photo-zoom #kindtag { opacity: 0 !important; }
   font-family: var(--f-serif);
   font-style: italic;
   font-weight: 440;
-  font-size: clamp(2rem, 3.3vw, 4.6rem);
+  font-size: calc(3.6 * var(--u));
   line-height: 1.18;
   color: #fff;
 }
@@ -1084,28 +1033,31 @@ body.photo-zoom #kindtag { opacity: 0 !important; }
 }
 .wipe__lab {
   position: absolute;
-  top: 18vh;
-  font-size: clamp(0.85rem, 1.05vw, 1.35rem);
+  bottom: 5vh;
+  font-size: calc(1.72 * var(--u));
   white-space: nowrap;
 }
 .wipe__lab--a { right: calc(100% - var(--x) + 1.2vw); }
 .wipe__lab--b { left: calc(var(--x) + 1.2vw); }
+.moment--wipe-lrd .wipe__lab--a { display: none; }
 .wipe__cred {
   position: absolute;
-  right: var(--pad);
-  bottom: 4vh;
-  font-size: clamp(0.72rem, 0.85vw, 1.05rem);
+  right: 2vw;
+  bottom: 1.6vh;
+  font-size: calc(1.1 * var(--u));
   color: #c9d2d8;
   text-shadow: 0 0 8px #000;
 }
 
 /* ══ Fotos: etiqueta segons el tipus ═════════════════════════ */
-.photo__badge.kind { border-color: #fff; letter-spacing: 0.12em; }
-.photo figcaption { font-size: clamp(0.85rem, 1vw, 1.25rem); }
+.photo__cap { display: none; }
+.photos.is-zoomed .photo__cap { display: block; }
 
-/* Comparació M87* / Sgr A* */
-.compare .block { top: 9%; }
-.compare .claims { max-width: 40ch; }
+/* Comparació M87* / Sgr A*: títol i segell en una franja a dalt, sota l'etiqueta */
+.compare .block { top: 16vh; width: calc(100vw - 2 * var(--pad)); display: grid; grid-template-columns: auto 1fr; column-gap: 3vw; align-items: center; }
+.compare .claims { margin: 0; max-width: none; }
+.compare .t-line { max-width: none; }
+.compare .t-src { grid-column: 1 / 3; margin-top: 0.7em; }
 
 
 /* ══ Moments en temps real ═══════════════════════════════════ */
@@ -1134,17 +1086,16 @@ body.photo-zoom #kindtag { opacity: 0 !important; }
   top: -1.2em;
   white-space: nowrap;
   font-weight: 700;
-  font-size: clamp(1.1rem, 1.5vw, 2rem);
+  font-size: calc(1.75 * var(--u));
   text-shadow: 0 0 10px #000, 0 1px 3px #000;
 }
 .pale {
   position: absolute;
   margin: 0;
-  right: 6vw;
-  top: 50%;
-  height: 84vh;
+  right: 4vw;
+  top: 15vh;
+  height: min(78vh, 48vw);
   aspect-ratio: 1;
-  translate: 0 -50%;
   visibility: hidden;
   opacity: 0;
 }
@@ -1178,17 +1129,17 @@ body.photo-zoom #kindtag { opacity: 0 !important; }
   left: calc(50% + 5.6vh);
   top: calc(50% - 0.7em);
   font-weight: 700;
-  font-size: clamp(1.2rem, 1.7vw, 2.2rem);
+  font-size: calc(1.9 * var(--u));
   text-shadow: 0 0 10px #000, 0 1px 3px #000;
 }
 .pale figcaption {
   position: absolute;
   left: 0;
-  top: calc(100% + 1vh);
-  font-size: clamp(0.8rem, 0.95vw, 1.2rem);
+  top: calc(100% + 0.8vh);
+  font-size: calc(1.3 * var(--u));
   white-space: nowrap;
 }
-.pale__cred { margin-left: 1em; color: #c9d2d8; }
+.pale__cred { color: #c9d2d8; }
 .m87real {
   position: absolute;
   -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent 98%);
@@ -1200,21 +1151,21 @@ body.photo-zoom #kindtag { opacity: 0 !important; }
 .frbplot {
   position: absolute;
   margin: 0;
-  right: 5vw;
-  top: 10vh;
-  width: min(46vw, 900px);
-  height: 46vh;
+  right: 4vw;
+  top: 16vh;
+  width: 48vw;
+  height: 44vh;
   visibility: hidden;
   opacity: 0;
 }
 .frbplot canvas { width: 100%; height: 100%; display: block; border: 1px solid rgba(255, 255, 255, 0.25); }
-.frbplot figcaption { margin-top: 0.8vh; font-size: clamp(0.8rem, 0.95vw, 1.2rem); }
+.frbplot figcaption { display: none; } /* ja ho diu l'etiqueta de dalt */
 .frbchime {
   position: absolute;
   margin: 0;
-  right: 5vw;
-  bottom: 6vh;
-  width: min(46vw, 900px);
+  right: 4vw;
+  bottom: 7vh;
+  width: 48vw;
   display: flex;
   align-items: flex-end;
   gap: 1.2vw;
@@ -1222,10 +1173,10 @@ body.photo-zoom #kindtag { opacity: 0 !important; }
   opacity: 0;
 }
 .frbchime img { height: 24vh; width: auto; display: block; border: 1px solid rgba(255, 255, 255, 0.25); }
-.frbchime figcaption { font-size: clamp(0.72rem, 0.85vw, 1.05rem); color: #c9d2d8; display: grid; gap: 0.5em; justify-items: start; }
+.frbchime figcaption { font-size: calc(1.2 * var(--u)); color: #c9d2d8; display: grid; gap: 0.5em; justify-items: start; }
 
 /* Mite amb foto al costat: el bloc va a l'esquerra */
-.beat--myth.has-media .myth { left: calc(var(--pad) - 2rem); transform: translateY(-50%); width: min(52vw, 56rem); text-align: left; }
+.beat--myth.has-media .myth { left: calc(var(--pad) - 3.5rem); transform: translateY(-50%); width: 47vw; text-align: left; }
 .beat--myth.has-media .myth__kicker { margin-left: 0; }
 .beat--myth.has-media .myth .t-src { text-align: left; }
 .beat--myth.has-media .claims--myth { margin-left: 0; }
@@ -1237,15 +1188,14 @@ body.photo-zoom #kindtag { opacity: 0 !important; }
 #ifo {
   position: fixed;
   right: 2vw;
-  top: 50%;
-  width: 56vw;
-  height: 31.5vw;
-  translate: 0 -46%;
+  top: 52%;
+  width: 53vw;
+  height: 29.8vw;
+  translate: 0 -50%;
   z-index: 9;
   pointer-events: none;
   visibility: hidden;
   opacity: 0;
-  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.55), transparent);
 }
 
 /* ── Mode segur: imatges fixes en lloc del 3D (mai pantalla negra) ── */
@@ -1254,7 +1204,7 @@ body.photo-zoom #kindtag { opacity: 0 !important; }
   inset: 0;
   z-index: 1;
   display: none;
-  background: radial-gradient(ellipse at 60% 40%, #1b2440 0%, #070a14 60%, #020308 100%);
+  background: #000;
 }
 #safe img {
   position: absolute;
@@ -1398,8 +1348,8 @@ body.photo-zoom #kindtag { opacity: 0 !important; }
 .beat[data-id='terra'] .t-line { font-size: clamp(3rem, 7vw, 9rem); }
 
 /* Etiqueta del tipus d'imatge: diverses files (dades + fantasia, so real) */
-.kindtag__row { display: block; }
-.kindtag__row + .kindtag__row { margin-top: 0.45em; }
+.kindtag__row { display: flex; align-items: center; }
+.kindtag__row + .kindtag__row { margin-top: 0.3em; }
 .kind--sound { border-color: #9ad7ff; color: #d8f0ff; }
 
 /* Mode òrbita (tecla O) */

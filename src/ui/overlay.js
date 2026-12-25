@@ -81,7 +81,7 @@ export function buildOverlay(stage, calloutLayer) {
         parts.cols = [b.left, b.right].map((side, i) => {
           const col = h('div', `compare__col compare__col--${i ? 'r' : 'l'}`);
           col.innerHTML =
-            `<p class="compare__name">${esc(side.name)}</p><span class="compare__when">${esc(side.when)}</span>` +
+            `<p class="compare__name">${esc(side.name)}</p>` +
             side.lines.map((l) => `<span class="compare__line">${esc(l)}</span>`).join('');
           wrap.append(col);
           return col;
@@ -90,7 +90,7 @@ export function buildOverlay(stage, calloutLayer) {
       } else {
         el.append(block);
       }
-      if (b.layout === 'callouts') {
+      if (b.labels) {
         parts.callouts = b.labels.map((label) => {
           const c = h('div', 'callout', `<span class="callout__dot"></span><span class="callout__line"></span><span class="callout__text">${esc(label)}</span>`);
           calloutLayer.append(c);

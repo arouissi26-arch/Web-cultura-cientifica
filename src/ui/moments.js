@@ -50,7 +50,7 @@ function wipe(layer, beat, { full = false, align = null, zoom = null, to = null 
       m.el.classList.add('wipe');
       m.el.innerHTML =
         `<div class="wipe__real">${mediaKeys.map((k, i) => `<img class="wipe__img wipe__img--${i}" src="${MEDIA[k].src}" alt="${esc(MEDIA[k].caption)}" draggable="false">`).join('')}` +
-        (zoom ? '<div class="wipe__mark"><span class="wipe__ring"></span><span class="wipe__marklab">Un punt vermell compacte (per confirmar-lo cal l\'espectre)</span></div>' : '') +
+        (zoom ? '<div class="wipe__mark"><span class="wipe__ring"></span><span class="wipe__marklab">Candidat a punt vermell</span></div>' : '') +
         `</div><div class="wipe__line"></div>` +
         `<div class="wipe__lab wipe__lab--a">${kindHTML('sim', w.a)}</div>` +
         `<div class="wipe__lab wipe__lab--b">${kindHTML('real', w.b)}</div>` +
@@ -107,7 +107,7 @@ function paleDot(layer, beat, items) {
         `<img class="pale__wide" src="${W0.src}" alt="${esc(W0.caption)}" draggable="false">` +
         `<img class="pale__crop" src="${C.src}" alt="${esc(C.caption)}" draggable="false">` +
         `<span class="pale__ring"></span><span class="pale__lab">La Terra</span></div>` +
-        `<figcaption>${kindHTML('real', 'Imatge real (Voyager 1, 1990)')}<span class="pale__cred">${esc(W0.credit)} · ${esc(W0.id)} · ${esc(W0.year)}</span></figcaption></figure>`;
+        `<figcaption><span class="pale__cred">${esc(W0.credit)} · ${esc(W0.id)} · ${esc(W0.year)}</span></figcaption></figure>`;
       const box = m.el.querySelector('.pale__box');
       const wide = m.el.querySelector('.pale__wide');
       const crop = m.el.querySelector('.pale__crop');
@@ -195,9 +195,12 @@ function m87(layer, beat, until, bh) {
       tl.fromTo(img, { autoAlpha: 0 }, { autoAlpha: 1, duration: 1.8, ease: 'power2.inOut' }, 8.4);
       m.tl = tl;
     },
+    onEnter() {
+      gsap.killTweensOf(bh);
+    },
     onLeave() {
-      bh.blur = 0;
-      bh.real = 0;
+      // La simulació nítida no torna fins que la foto ja s'ha fos
+      gsap.to(bh, { blur: 0, real: 0, duration: 0.3, delay: 1.3 });
     },
   });
 }
@@ -230,7 +233,8 @@ function frb(layer, beat, audio) {
         }
         const c = cv.getContext('2d');
         c.clearRect(0, 0, W, H);
-        const L = 92 * dpr, R = W - 20 * dpr, T = 20 * dpr, B = H - 54 * dpr;
+        const uu = Math.min(window.innerWidth * 0.0112, window.innerHeight * 0.01778) * dpr;
+        const L = 8.2 * uu, R = W - 1.8 * uu, T = 1.8 * uu, B = H - 5 * uu;
         c.fillStyle = 'rgba(0,0,0,0.78)';
         c.fillRect(0, 0, W, H);
         c.strokeStyle = 'rgba(255,255,255,0.5)';
@@ -241,7 +245,7 @@ function frb(layer, beat, audio) {
         c.lineTo(R, B);
         c.stroke();
         c.fillStyle = '#e8eef2';
-        c.font = `${15 * dpr}px Archivo, sans-serif`;
+        c.font = `${1.6 * uu}px Archivo, sans-serif`;
         c.textAlign = 'right';
         c.textBaseline = 'middle';
         for (const f of [800, 700, 600, 500, 400]) {
@@ -259,7 +263,7 @@ function frb(layer, beat, audio) {
           const x = L + (s / 7) * (R - L);
           c.fillText(`${s} s`, x, B + 8 * dpr);
         }
-        c.fillText('temps d\'arribada →', (L + R) / 2, B + 30 * dpr);
+        c.fillText('temps d\'arribada →', (L + R) / 2, B + 2.7 * uu);
         // Corba: cada freqüència arriba quan li toca; es dibuixa fins al temps actual
         const now = st.p * 7;
         c.lineCap = 'round';
@@ -352,6 +356,11 @@ export function createMoments({ BEATS, items, audio, bh, gwPlot, reducedMotion }
         if (inside && !m.on) m.enter(fast || back || i !== m.i0);
         else if (!inside && m.on) m.leave();
       }
+    },
+    // Cridat en començar un desplaçament cap al beat i: les fotos i els gràfics que allà no hi són
+    // marxen ara, no quan s'arriba. (Abans, la foto de M87* tapava Sagitari A* durant tot el pas.)
+    depart(i) {
+      for (const m of list) if (m.on && (i < m.i0 || i > m.i1)) m.leave();
     },
     // Seqüència d'imatge (imgSeq) del moment actiu en aquest beat
     seqFor(id) {

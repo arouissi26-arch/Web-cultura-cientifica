@@ -1,14 +1,14 @@
 import gsap from 'gsap';
 import * as THREE from 'three';
 import { BEATS } from '../content/ca.js';
-import { STORY, SCENE_RANGES } from './storyboard.js';
+import { P0, STORY, SCENE_RANGES } from './storyboard.js';
 import { addIn, addOut } from '../ui/overlay.js';
 
 // ─────────────────────────────────────────────────────────────
 //  Director: un sol timeline mestre (el pla seqüència).
 //  Les tecles, la roda (un gest = un beat) i el tàctil mouen el seu capçal.
 // ─────────────────────────────────────────────────────────────
-const camVals = (c) => ({ x: c.p[0], y: c.p[1], z: c.p[2], tx: c.l[0], ty: c.l[1], tz: c.l[2], fov: c.fov ?? 40 });
+const camVals = (c) => ({ x: c.p[0], y: c.p[1], z: c.p[2], tx: c.l[0], ty: c.l[1], tz: c.l[2], fov: c.fov ?? 40, sx: c.s?.[0] ?? 0, sy: c.s?.[1] ?? 0 });
 
 // Trajectòries de càmera: en lloc d'anar en línia recta, la càmera orbita al voltant del que
 // mira (si l'objectiu es manté) o fa un arc de grua (Bézier cúbica) si es desplaça.
@@ -25,6 +25,8 @@ function makePath(A, B) {
     rig.x = P.x; rig.y = P.y; rig.z = P.z;
     rig.tx = L.x; rig.ty = L.y; rig.tz = L.z;
     rig.fov = A.fov + (B.fov - A.fov) * u;
+    rig.sx = A.sx + (B.sx - A.sx) * u;
+    rig.sy = A.sy + (B.sy - A.sy) * u;
   };
   if (la.distanceTo(lb) < 0.35 * Math.min(ra, rb) && oa.angleTo(ob) > 0.2) {
     // Òrbita: es gira la direcció (slerp) i s'interpola la distància
@@ -54,7 +56,7 @@ function makePath(A, B) {
   };
 }
 
-export function createDirector({ engine, P, items, audio, moments, onBeatChange, onSegStart, onCall, reducedMotion, hooks = [] }) {
+export function createDirector({ engine, P, items, audio, moments, onBeatChange, onSegStart, onDepart, onCall, reducedMotion, hooks = [] }) {
   const rig = engine.rig;
   const tl = gsap.timeline({ paused: true });
   const beats = [];
@@ -103,6 +105,8 @@ export function createDirector({ engine, P, items, audio, moments, onBeatChange,
               v.fromArray(sh.l0).lerp(v.clone().fromArray(sh.l1 || sh.l0), q);
               rig.tx = v.x; rig.ty = v.y; rig.tz = v.z;
               rig.fov = sh.f0 + ((sh.f1 ?? sh.f0) - sh.f0) * q;
+              rig.sx = sh.s?.[0] ?? 0;
+              rig.sy = sh.s?.[1] ?? 0;
             },
           },
           start,
@@ -133,12 +137,14 @@ export function createDirector({ engine, P, items, audio, moments, onBeatChange,
               const f = pr.u * (fovs.length - 1);
               const k = Math.min(Math.floor(f), fovs.length - 2);
               rig.fov = fovs[k] + (fovs[k + 1] - fovs[k]) * (f - k);
+              rig.sx = A.sx + (B.sx - A.sx) * pr.u;
+              rig.sy = A.sy + (B.sy - A.sy) * pr.u;
             },
           },
           start,
         );
       } else if (s.cam.via) {
-        const v = camVals({ p: s.cam.via, l: s.cam.l, fov: (s.cam.fov ?? 40) + 14 });
+        const v = camVals({ p: s.cam.via, l: s.cam.l, s: s.cam.s, fov: (s.cam.fov ?? 40) + 14 });
         tl.to(rig, { ...v, duration: dur * 0.55, ease: 'power3.in' }, start);
         tl.to(rig, { ...camVals(s.cam), duration: dur * 0.45, ease: 'power3.out' }, start + dur * 0.55);
       } else if (s.jump) {
@@ -228,9 +234,15 @@ export function createDirector({ engine, P, items, audio, moments, onBeatChange,
   const momentList = moments.map((m) => ({ ...m, idx: idxOf(m.beat) }));
 
   window.addEventListener('resize', () => {
-    tl.invalidate();
+    // Abans de tornar a mesurar cal ser a l'inici amb els valors inicials. Si no, cada interpolació
+    // es quedaria com a «punt de partida» els valors d'aquell moment (per exemple, en passar a
+    // pantalla completa a mitja presentació).
     const now = tl.time();
     initDone = false;
+    tl.progress(0);
+    Object.assign(P, P0);
+    Object.assign(rig, camVals(STORY[BEATS[0].id].cam));
+    tl.invalidate();
     tl.progress(1).progress(0).time(now);
     initDone = true;
   });
@@ -282,6 +294,7 @@ export function createDirector({ engine, P, items, audio, moments, onBeatChange,
     const forward = target > cur;
     const base = navigating ? targetIdx : curIdx;
     targetIdx = i;
+    onDepart?.(i);
     if (mode === 'step' && forward && i === base + 1 && !navigating) {
       // Endavant: el beat es reprodueix a la velocitat que s'ha dissenyat
       runTo(target, dist, 'none', false);

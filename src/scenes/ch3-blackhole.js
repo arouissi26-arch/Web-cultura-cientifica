@@ -715,8 +715,8 @@ export function createBlackHole(engine, { reducedMotion = false } = {}) {
       sgra.material.uniforms.uAlpha.value = P.ring * k;
       m87.visible = P.ring > 0.001;
       sgra.visible = P.ring * k > 0.001;
-      ringAnchors[0].set(m87.position.x, m87.position.y - 8.6 * m87.scale.x, W.R.z);
-      ringAnchors[1].set(sgra.position.x, sgra.position.y - 8.6 * sgra.scale.x, W.R.z);
+      ringAnchors[0].set(m87.position.x, m87.position.y - 9.8 * m87.scale.x, W.R.z);
+      ringAnchors[1].set(sgra.position.x, sgra.position.y - 9.8 * sgra.scale.x, W.R.z);
 
       screen.on = false;
       if (diskGroup.visible) {

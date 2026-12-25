@@ -10,6 +10,8 @@ import {
   ToneMappingMode,
   DepthOfFieldEffect,
   BlendFunction,
+  SMAAEffect,
+  SMAAPreset,
 } from 'postprocessing';
 import { CinemaEffect } from '../fx/CinemaEffect.js';
 
@@ -48,7 +50,10 @@ export function createEngine(canvas, { reducedMotion = false, tier, noShake = fa
   const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.05, 9000);
 
   // ── Postprocessat ─────────────────────────────────────────
-  const composer = new EffectComposer(renderer, { frameBufferType: THREE.HalfFloatType });
+  // Antialiàsing: 4 mostres per píxel a la gamma alta, SMAA (un filtre d'imatge, més barat) a la
+  // mitjana i res a la baixa. Sense això, les vores dels planetes i dels anells surten dentades.
+  const msaa = tier.aa === 'msaa' ? Math.min(4, renderer.capabilities.maxSamples || 0) : 0;
+  const composer = new EffectComposer(renderer, { frameBufferType: THREE.HalfFloatType, multisampling: msaa });
   composer.addPass(new RenderPass(scene, camera));
 
   const dof = new DepthOfFieldEffect(camera, { focusDistance: 18, focusRange: 6, bokehScale: 0, resolutionScale: 0.5 });
@@ -71,7 +76,12 @@ export function createEngine(canvas, { reducedMotion = false, tier, noShake = fa
   const vignette = new VignetteEffect({ offset: 0.28, darkness: 0.72 });
   const grain = new NoiseEffect({ blendFunction: BlendFunction.OVERLAY, premultiply: false });
   grain.blendMode.opacity.value = 0.14;
-  const finalPass = tier.grain ? new EffectPass(camera, bloom, tone, vignette, grain) : new EffectPass(camera, bloom, tone, vignette);
+  const smaa = tier.aa === 'smaa' ? new SMAAEffect({ preset: SMAAPreset.MEDIUM }) : null;
+  // L'SMAA necessita la imatge ja comprimida a 0–1: va en una passada pròpia, després del to
+  if (smaa) composer.addPass(new EffectPass(camera, bloom, tone, vignette));
+  const last = smaa ? [smaa] : [bloom, tone, vignette];
+  if (tier.grain) last.push(grain);
+  const finalPass = new EffectPass(camera, ...last);
   // Tramat (dithering) a la sortida de 8 bits: sense franges als degradats foscos del forat negre
   finalPass.dithering = true;
   composer.addPass(finalPass);
@@ -79,7 +89,7 @@ export function createEngine(canvas, { reducedMotion = false, tier, noShake = fa
   // ── Rig de càmera ─────────────────────────────────────────
   // El timeline anima aquest objecte; cada frame se li suma una respiració (molt) suau.
   // trauma (0–1): el temblor ∝ trauma², soroll suau de 2–12 Hz, sobretot rotació.
-  const rig = { x: 0, y: 0, z: 0, tx: 0, ty: 0, tz: -1, fov: 40, roll: 0, shake: 0, trauma: 0, sceneTrauma: 0, breathe: 1 };
+  const rig = { x: 0, y: 0, z: 0, tx: 0, ty: 0, tz: -1, fov: 40, sx: 0, sy: 0, roll: 0, shake: 0, trauma: 0, sceneTrauma: 0, breathe: 1 };
   const shakeOff = reducedMotion || noShake;
   let bassFn = null; // nivell de sub-greus de l'àudio (0–1): el temblor hi va sincronitzat
   const look = new THREE.Vector3();
@@ -120,9 +130,13 @@ export function createEngine(canvas, { reducedMotion = false, tier, noShake = fa
     // Pantalla completa a qualsevol proporció: per sota de 16:9 (16:10, 4:3 de projector)
     // s'obre el FOV vertical perquè l'enquadrament horitzontal sigui el mateix que a 16:9.
     const fov = fitFov(rig.fov, camera.aspect);
-    if (Math.abs(camera.fov - fov) > 0.001) {
+    // Desplaçament òptic (com un objectiu descentrable): el que mirem surt a (sx, sy) de la
+    // pantalla en lloc del centre, sense girar la càmera. Així el text té sempre la seva meitat.
+    if (Math.abs(camera.fov - fov) > 0.001 || shifted.x !== rig.sx || shifted.y !== rig.sy) {
       camera.fov = fov;
-      camera.updateProjectionMatrix();
+      shifted.x = rig.sx;
+      shifted.y = rig.sy;
+      project();
     }
     // Velocitat suavitzada: alimenta el desenfocament radial
     let v = dt > 0 ? camera.position.distanceTo(prev) / dt : 0;
@@ -133,6 +147,14 @@ export function createEngine(canvas, { reducedMotion = false, tier, noShake = fa
     }
     speed += (v - speed) * Math.min(1, dt * 4);
     prev.copy(camera.position);
+  }
+
+  const shifted = { x: 0, y: 0 };
+  function project() {
+    camera.updateProjectionMatrix();
+    camera.projectionMatrix.elements[8] = -shifted.x;
+    camera.projectionMatrix.elements[9] = -shifted.y;
+    camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
   }
 
   function fitFov(fov, aspect) {
@@ -147,7 +169,7 @@ export function createEngine(canvas, { reducedMotion = false, tier, noShake = fa
     const w = window.innerWidth;
     const h = window.innerHeight;
     camera.aspect = w / h;
-    camera.updateProjectionMatrix();
+    project();
     renderer.setPixelRatio(ratio);
     renderer.setSize(w, h, false);
     composer.setSize(w, h, false);

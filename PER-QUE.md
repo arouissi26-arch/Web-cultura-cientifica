@@ -1,0 +1,79 @@
+# PER QUÈ — una raó per a cada cosa
+
+> **Cada escena 3D és la prova.** Si un element no respon a una d'aquestes tres preguntes, fora:
+> **1** què ensenya? (*com ho sabem*) · **2** per què importa? (*i què?*) · **3** cap a on dirigeix la mirada?
+
+Cada fila s'escriu **abans** de programar el beat. Columna «Estat»:
+**fet** = acabat a les fases 1–2 · **base** = text, maquetació i cel arreglats, però la prova 3D definitiva és d'una fase posterior (s'indica quina).
+
+## Regles comunes (fases 1 i 2)
+
+| Element | Per què hi és |
+|---|---|
+| Cel negre amb estrelles **reals** (catàleg Hipparcos, posició, brillantor i color) i la Via Làctia de Tycho | Un astre il·luminat pel Sol només sembla real sobre negre. El degradat blau no ensenyava res i restava contrast (1, 3). |
+| El color del capítol, només a la tipografia | Diu en quin capítol som sense tenyir la prova (3). |
+| Text a l'esquerra, prova a la dreta (desplaçament òptic de la càmera) | Una sola composició per beat: es llegeix i es mira, mai una cosa damunt l'altra (3). |
+| Màxim 30 paraules i dos segells | El públic escolta el presentador en lloc de llegir. La resta és al guió. |
+| Una sola llum, el Sol, i ombra negra | A l'espai no hi ha llum de farciment. |
+
+## Beat a beat
+
+| Beat | Pregunta | Prova que es veu | Per què aquesta càmera | Per què aquest so | Què s'ha tret | Estat |
+|---|---|---|---|---|---|---|
+| `titol` | 3 · De què va? | Júpiter i Saturn, els dos móns de les notícies del capítol 1 | Quieta: mana el títol | Silenci i cop de la intro | Cel blau | fet |
+| `credits` | 3 · Qui parla? | Els mateixos móns, apartats i foscos | Gir lent: passa el focus als noms | Dron del títol | Planetes darrere dels noms | fet |
+| `llegenda` | 1 · Com sabré si és segur? | Els quatre segells i els quatre tipus d'imatge | Cap moviment: es llegeix | Dron baix | La meitat del text; ja no es talla a 1120×630 | fet |
+| `c1` | 2 · Hi ha oceans fora de la Terra? | Europa davant de Júpiter, i la seva ombra al disc | Arribada: de lluny a la lluna | Dron «gel», greu | Saturn darrere d'Europa (no hi és) | fet |
+| `europa` | 1 · Com és de debò? | El mapa real, orientat com la foto de Galileo: el barrid **encaixa** | S'acosta fins a la mida de la foto | El mateix dron | Recreació que no coincidia amb la foto | fet |
+| `europa-tall` | 1 · Què hi ha a sota? | El tall per capes | Gira per ensenyar la cara del tall | Remor d'aigua, quan apareix l'oceà | «El doble d'aigua» passa al guió | base (camp magnètic: fase 5) |
+| `marees` | 1 · Per què no es glaça? | Io amb els volcans al costat d'Europa, i Júpiter que estira | De costat: es veu l'eix de l'estirament | Continuïtat | Una frase sobre la vida (al guió) | base (òrbita ovalada: fase 5) |
+| `europa-co2` | 1 · Com ho sabem des de tan lluny? | Tara Regio, la zona on el Webb va trobar el CO₂, al centre del disc | Pla curt i lent: el relleu surt amb llum rasant | Continuïtat | Dues frases | base (espectre: fase 5) |
+| `encelad` | 1 · Com sabem que hi ha oceà? | La lluna es **balanceja** (exagerat i avisat) sobre el mapa real de Cassini | Quieta: només es mou la lluna | Dron «gel» | Foto dels dolls (no provava el balanceig) | base (dues llunes tallades: fase 5) |
+| `gueisers` | 1 · Què hi ha dins l'oceà? | Dolls que surten de les quatre «ratlles de tigre» al seu lloc real | Baixa al pol sud, a contrallum: així els va veure Cassini | Xiulet de gas, sincronitzat amb els dolls | Ratlles pintades en blau brillant | base (Cassini: fase 3) |
+| `mite-vida` | 2 · Hi ha vida? | La mateixa lluna, apartada i fosca | Es reposa després dels dolls | Baixa | Lluna darrere del text | fet |
+| `tita` | 1 · Com es mira sota la boira? | Un escombrat de llum visible a infraroig que destapa el mapa real | S'atura abans d'entrar a la boira | Vent greu | Pantalla sencera de boira que tapava la lluna | base (Huygens: fase 4) |
+| `clipper` | 2 · I ara, què? | La trajectòria que es doblega en passar arran de la Terra; Júpiter és un punt | Deixa la Terra enrere, com la nau | Continuïtat | Saturn, la boira i la placa | base (nau 3D: fase 5) |
+| `c2` | 2 · Es pot sentir l'espai? | La malla (metàfora avisada) | Entrada baixa sobre la malla | Dron «espai-temps» | — | base |
+| `espaitemps` | 1 · Què és una ona? | Dues masses que giren i fan ones a la malla | De costat: es veuen els pous | Greu | 20 paraules | base |
+| `hulse` | 1 · Quina va ser la primera prova? | Dues **estrelles de neutrons**, una amb el feix de far, i l'òrbita que s'encongeix | De tres quarts: es veu l'el·lipse i el far ens enfoca | Un clic cada cop que el feix ens apunta: així es va descobrir | Forats negres i malla (error de concepte) | fet |
+| `weber` | 1 · N'hi ha prou amb anunciar-ho? | El text | Quieta | Baixa | Malla de fons, atenuada | base (barra d'alumini: fase 5) |
+| `ligo` | 1 · Com es mesura? | Esquema de l'interferòmetre | Zenital: es veu la L | Continuïtat | Avís duplicat | base (3D: fase 4) |
+| `fusio` | 1 · Com sona? | Simulació i, a sobre, dades reals | Des de dalt | El xirp és el senyal | — | base |
+| `dades` | 1 · Com sabem que no és soroll? | Els dos senyals encaixen amb 7 ms | Quieta | Silenci relatiu | Una frase (al guió) | base |
+| `gw170817` | 1 · Què fabrica l'estronci? | El text | — | — | Una frase | base (kilonova: fase 4) |
+| `bicep2` | 1 · Què els va enganyar? | El text | — | — | Una frase | base (fase 5) |
+| `ones-avui` | 2 · I ara? | Foto real de LIGO | — | — | L'especulació (al guió) | base (catàleg 3D: fase 5) |
+| `c3` | 2 · Es pot fotografiar? | La llum d'una estrella deformada en anell | Arribada llarga | Sonificació real de Perseu | Anell darrere del títol | fet |
+| `que-es` | 1 · Què és? | El mateix anell, més a prop i lliure de text | S'acosta | Perseu | La bola de 2 cm (al guió) | base (col·lapse: fase 5) |
+| `disc` | 1 · Què es veu? | Disc traçat raig a raig | De cantell: es veu la llum corbada | Perseu | «Milions de graus» en pantalla | fet |
+| `eht` | 1 · Com es fa la foto? | El disc des de dalt | Puja fins a la vista de M87* | Continuïtat | — | base (Terra i antenes: fase 4) |
+| `caiguda` | 1 · Què passa a l'horitzó? | Caiguda amb aberració i blueshift | Cau | Remor que creix i es talla en creuar | — | fet |
+| `silenci` | 3 · Res | Negre | Cap | Silenci | — | fet |
+| `m87` | 1 · És de veritat? | Simulació → resolució de l'EHT → dades reals | Quieta: el que canvia és la imatge | Nota única | Massa i distància (surten a `sgra`) | fet |
+| `mites-fn` | 2 · És perillós? | M87*, fosc | Quieta | Baixa | Segon mite (ja s'explica a `m87`) | fet |
+| `sgra` | 2 · I el nostre? | Els dos anells reals, costat a costat | Frontal | Nota | Dates (al guió) | fet |
+| `eht-avui` | 2 · I ara? | L'anell real | S'acosta | Nota | Una frase | fet |
+| `c4` | 2 · Què no sabem? | Camp profund (recreació) | Arribada | Dron «profund» | Fons vermellós | base |
+| `frb` | 1 · Com sabem que ve de lluny? | Gràfic amb la dispersió real | Quieta | El so **és** la dispersió | Una frase | base (núvol: fase 5) |
+| `magnetar` | 1 · Què els fa? | El text | — | — | Els extraterrestres (al guió) | base (fase 5) |
+| `peryton` | 1 · I si era una altra cosa? | El text | — | — | — | base (microones: fase 5) |
+| `webb` | 1 · Per què infraroig? | Foto real del mirall | — | — | Una frase | base (fase 5) |
+| `lrd` | 1 · Què va veure? | Zoom real de JADES | El zoom és la càmera | Dron | — | base (tall: fase 5) |
+| `lrd-mites` | 2 · Refuta el Big Bang? | Sis punts vermells confirmats | Quieta | Baixa | Segon mite (al guió) | fet |
+| `orc` | 1 · Què són? | Recreació dels anells | S'acosta | Dron | Els forats de cuc (al guió) | base (esfera: fase 5) |
+| `vora` | 2 · Fins on hi veiem? | Mapa real de Planck | S'allunya fins a tenir-ho tot | Col·lapse | — | fet |
+| `tornada` | 3 · Tornem a casa | Els mateixos móns, enrere | Talls cada cop més curts | Cada tall, el so del seu món | — | fet |
+| `terra` | 2 · On som? | Foto real de la Voyager 1 | Zoom fins al punt | Silenci | — | base (Voyager: fase 5) |
+| `outro` | 3 · Us toca | Cel real | Quieta | Acord de resolució | — | fet |
+| `roll` | 1 · D'on surt tot? | Fonts | Cap | Baixa | — | fet |
+
+## Comptes
+
+- **Balanceig d'Encèlad** (`encelad`): el real és de 0,120° (Thomas et al., 2016). A l'equador (radi 252 km) són
+  252 km · 0,120 · π/180 ≈ 0,53 km a cada banda. A la pantalla es mouen 6°: 6 / 0,120 = **50 vegades més**.
+- **Òrbita de Hulse-Taylor** (`hulse`): excentricitat 0,617 i període de 7,75 h. S'escurça uns 3,2 mm per volta;
+  365,25 · 24 / 7,75 ≈ 1.130 voltes l'any → 1.130 · 3,2 mm ≈ **3,6 m l'any**. A la pantalla es veu milions de cops accelerat.
+- **Mida de les estrelles de neutrons** (`hulse`): uns 20 km de diàmetre en una òrbita de gairebé 2 milions de km
+  (semieix major). A escala serien invisibles: van exagerades i s'avisa.
+- **Aplatament** (radi polar respecte de l'equatorial): Júpiter 66.854 / 71.492 = 0,935 (6,5 %);
+  Saturn 54.364 / 60.268 = 0,902 (9,8 %). S'apliquen tal qual.

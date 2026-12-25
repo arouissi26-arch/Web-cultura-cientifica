@@ -79,7 +79,7 @@ async function boot() {
   const safe = createSafeMode({ on: tier.safe || !has3D, locked: !has3D, auto: !query.has('nosafe') });
   if (!has3D) {
     // Sense 3D el director només necessita el rig de la càmera (objecte pla)
-    engine = { rig: { x: 0, y: 0, z: 0, tx: 0, ty: 0, tz: -1, fov: 40, roll: 0, shake: 0, breathe: 1 }, ratio: 1, fps: 60 };
+    engine = { rig: { x: 0, y: 0, z: 0, tx: 0, ty: 0, tz: -1, fov: 40, sx: 0, sy: 0, roll: 0, shake: 0, breathe: 1 }, ratio: 1, fps: 60 };
   }
   const audio = new AudioEngine();
   const P = { ...P0 };
@@ -116,7 +116,7 @@ async function boot() {
   let scenes = null;
   if (has3D) {
     sky = createSky();
-    stars = createStars(lowQuality ? 5000 : 9000);
+    stars = createStars(lowQuality ? 5000 : undefined);
     engine.scene.add(sky.mesh, stars.mesh);
     sky.mesh.layers.enable(1); // capa 1: el que veu la captura del cel del forat negre
     stars.mesh.layers.enable(1);
@@ -171,6 +171,7 @@ async function boot() {
     moments: has3D ? [{ beat: 'fusio', ctrl: scenes.ch2.moment }] : [],
     hooks: [photos.schedule],
     onSegStart,
+    onDepart: (i) => moments.depart(i),
     onCall,
   });
   const hud = buildHud((c) => director.chapter(c));
@@ -296,7 +297,14 @@ async function boot() {
   let lastAccent = '';
   const v = new THREE.Vector3();
   const euC = new THREE.Vector3();
-  const callouts = items.get('europa-tall').parts.callouts;
+  // Etiquetes ancorades a objectes 3D: [beat, punts del món, visible?, en columna fora de l'esfera?]
+  const calloutSets = has3D
+    ? [
+        ['europa-tall', scenes.ch1.anchors, () => P.europaCut > 0.02, true],
+        ['clipper', scenes.ch1.terra.anchors, () => P.earth > 0.02],
+        ['hulse', scenes.ch2.pulsar.anchors, () => P.ns > 0.02],
+      ].map(([id, pts, on, column]) => ({ pts, on, column, els: items.get(id).parts.callouts || [] }))
+    : [];
   const anchors = { europa: null, bh: null };
   let introOn = true;
   const compareCols = items.get('sgra').parts.cols;
@@ -322,11 +330,13 @@ async function boot() {
     if (engine.grain) engine.grain.blendMode.opacity.value = 0.09 * P.grain;
 
     sky.update(time, P, cam);
-    stars.update(time, P, engine.ratio);
+    stars.update(time, P, engine.ratio, cam);
     // PREGUNTES?: el camp d'estrelles batega molt suaument (0,13 Hz)
     if (P.pulse > 0.001) stars.material.uniforms.uAlpha.value = P.stars * (1 - 0.22 * P.pulse + 0.22 * P.pulse * Math.sin(time * 0.8));
     for (const [name, s] of Object.entries(scenes)) {
       const vis = director.sceneVisible(name, st.segment);
+      // En sortir de rang, l'escena apaga el que té fora del 3D (canvas del DOM)
+      if (!vis && s.group.visible) s.off?.();
       s.group.visible = vis;
       if (vis) s.update(time, dt, P, cam);
     }
@@ -375,18 +385,28 @@ async function boot() {
     engine.dof.bokehScale = reducedMotion ? 0 : P.dof;
     engine.dof.cocMaterial.focusDistance = P.focus;
 
-    // Etiquetes de la secció d'Europa
-    if (P.europaCut > 0.02 && scenes.ch1.group.visible) {
+    // Imatges reals alineades amb l'objecte 3D (Europa, forat negre)
+    if (scenes.ch1.group.visible) {
       euC.set(0, 0, 0).project(cam);
-      const cx = ((euC.x + 1) / 2) * window.innerWidth;
-      scenes.ch1.anchors.forEach((a, i) => {
-        v.copy(a).project(cam);
+      v.set(0, 1, 0).applyQuaternion(cam.quaternion).multiplyScalar(6).project(cam);
+      anchors.europa = {
+        x: ((euC.x + 1) / 2) * window.innerWidth,
+        y: ((1 - euC.y) / 2) * window.innerHeight,
+        r: (Math.abs(v.y - euC.y) / 2) * window.innerHeight,
+      };
+    }
+    // Etiquetes ancorades (tall d'Europa, Clipper, púlsar)
+    for (const c of calloutSets) {
+      if (!c.on()) continue;
+      c.els.forEach((el, i) => {
+        v.copy(c.pts[i]).project(cam);
         const x = ((v.x + 1) / 2) * window.innerWidth;
         const y = ((1 - v.y) / 2) * window.innerHeight;
-        const flip = x < cx;
-        const el = callouts[i];
-        el.style.flexDirection = flip ? 'row-reverse' : 'row';
-        el.style.transform = `translate(${x}px, ${y}px) translate(${flip ? 'calc(-100% + 4.5px)' : '-4.5px'}, -50%)`;
+        el.style.transform = `translate(${x}px, ${y}px) translate(-4.5px, -50%)`;
+        // Fora de la pantalla no hi ha etiqueta (mai un text tallat a la vora)
+        el.style.visibility = x < 0 || x > window.innerWidth - el.offsetWidth || y < 20 || y > window.innerHeight - 20 ? 'hidden' : '';
+        // Tall d'Europa: la línia surt de l'esfera i el text queda sobre negre
+        if (c.column && anchors.europa) el.children[1].style.width = `${Math.max(20, anchors.europa.x + anchors.europa.r * 1.06 - x)}px`;
       });
     }
     // Columnes de la comparació M87* / Sgr A*
@@ -398,16 +418,6 @@ async function boot() {
       });
     }
 
-    // Imatges reals alineades amb l'objecte 3D (Europa, forat negre)
-    if (scenes.ch1.group.visible) {
-      euC.set(0, 0, 0).project(cam);
-      v.set(0, 1, 0).applyQuaternion(cam.quaternion).multiplyScalar(6).project(cam);
-      anchors.europa = {
-        x: ((euC.x + 1) / 2) * window.innerWidth,
-        y: ((1 - euC.y) / 2) * window.innerHeight,
-        r: (Math.abs(v.y - euC.y) / 2) * window.innerHeight,
-      };
-    }
     anchors.bh = scenes.ch3.screen.on ? scenes.ch3.screen : null;
     moments.frame(anchors);
     domFrame(st);

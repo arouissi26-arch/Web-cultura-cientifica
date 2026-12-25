@@ -14,6 +14,10 @@ export const W = {
   TI: new Vector3(36, 30, -700),
   TI_R: 9,
 
+  // Lluny de tot: a l'escena de Clipper només hi ha la Terra (ni Saturn ni Tità al darrere)
+  EA: new Vector3(900, 0, -700),
+  EA_R: 12,
+
   G: new Vector3(0, -12, -1650), // malla de l'espai-temps
   B: new Vector3(0, 0, -2650),   // forat negre amb disc
   R: new Vector3(0, 0, -3000),   // anells de M87* i Sgr A*
