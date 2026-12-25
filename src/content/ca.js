@@ -112,10 +112,10 @@ export const BEATS = [
     id: 'europa-tall', chapter: 0, layout: 'callouts', who: PRESENTERS[0], sec: 38,
     big: 'Sota el gel, probablement un oceà.',
     claims: [
-      { l: 'hip', t: 'La pista: un camp magnètic com el que faria aigua salada.' },
+      { l: 'hip', t: 'La pista: el camp magnètic de Júpiter la fa respondre, com faria aigua salada.' },
     ],
     src: 'Kivelson et al., Science (2000) · NASA · Juno (2025)',
-    img: { k: 'sim', t: 'Gruixos aproximats, no a escala' },
+    img: { k: 'sim', t: 'Camp esquemàtic. Gruixos no a escala' },
     labels: ['Gel: 15–30 km', 'Oceà: 60–150 km', 'Roca', 'Ferro'],
     say: 'Si la tallem com una taronja, els models diuen que hi trobaríem això: una closca de gel d\'entre 15 i 30 quilòmetres, i a sota un oceà d\'aigua salada de fins a 150 quilòmetres de fondària. Fixeu-vos en el segell: és una hipòtesi. Encaixa molt bé amb les dades, sobretot amb el camp magnètic que va mesurar la sonda Galileo. Però ningú no ha vist mai aquest oceà directament. Si existeix, tindria el doble d\'aigua que tots els oceans de la Terra junts.',
   },
@@ -140,7 +140,8 @@ export const BEATS = [
       { l: 'hip', t: 'Probablement ve de l\'oceà de sota.' },
     ],
     src: 'Villanueva et al. i Trumbo i Brown, Science (2023) · ESA/Webb',
-    img: { k: 'sim', t: 'Tara Regio, mapa real. Relleu i color estimats' },
+    labels: ['Webb', 'Hi falta llum: CO₂'],
+    img: { k: 'sim', t: 'Mapa real. Espectre esquemàtic, en colors falsos' },
     say: 'El 2023, el telescopi James Webb hi va detectar diòxid de carboni, en una zona de gel jove. Com, des de tan lluny? Descompon la llum en colors, i cada molècula s\'hi «menja» uns colors concrets: és la seva empremta dactilar. Que hi ha CO₂ és un fet. Que vingui de l\'oceà de sota, de moment, una hipòtesi.',
   },
   {
@@ -151,7 +152,8 @@ export const BEATS = [
       { l: 'fet', t: 'Si el gel estigués enganxat a la roca, gairebé no es mouria.' },
     ],
     src: 'Thomas et al., Icarus (2016) · Cassini',
-    img: { k: 'sim', t: 'Mapa real, relleu estimat. Balanceig exagerat 50 vegades' },
+    img: { k: 'sim', t: 'Mapa real, relleu estimat. Balanceig exagerat 60 vegades' },
+    labels: ['Gel enganxat a la roca', 'Gel que sura en un oceà'],
     say: 'Ara anem fins a Saturn. Aquesta boleta és Encèlad, una lluna de només 500 quilòmetres: més o menys la distància de Barcelona a Madrid. La sonda Cassini va mesurar que, quan gira, es balanceja massa. I això només s\'explica si la closca de gel no està enganxada a la roca, sinó que sura sobre un oceà global. Aquí sí: fet provat.',
   },
   {
@@ -180,17 +182,30 @@ export const BEATS = [
     say: 'I ara, una pregunta per a vosaltres: fet o mite? «Ja s\'ha trobat vida a Europa o a Encèlad.» Aixequeu la mà si creieu que és veritat… Doncs és fals. Tenim ingredients, però cap ésser viu. Que n\'hi hagi és, ara com ara, una especulació: no es pot descartar, però cap dada no ho demostra.',
   },
   {
-    id: 'tita', chapter: 0, layout: 'line', pos: 'bl', who: PRESENTERS[0], sec: 35,
+    id: 'tita', chapter: 0, layout: 'line', pos: 'bl', who: PRESENTERS[0], sec: 16,
     kicker: 'Tità, lluna de Saturn',
-    big: 'Rius i mars. Però no d\'aigua.',
+    big: 'Què hi ha sota la boira?',
     claims: [
-      { l: 'fet', t: 'Són de metà i età líquids, a −179 °C.' },
+      { l: 'fet', t: 'Rius, llacs i mars. Però de metà líquid, a −179 °C.' },
+    ],
+    src: 'NASA/ESA, Cassini-Huygens',
+    img: { k: 'sim', t: 'Boira recreada; a sota, el mapa infraroig real' },
+    say: 'L\'última lluna, Tità, és la més estranya. A simple vista només hi veiem boira; amb infraroig, apareix el terra. Té rius, llacs i mars, però no d\'aigua: de metà líquid, a 179 graus sota zero. I nosaltres hi hem aterrat.',
+  },
+  {
+    id: 'huygens', chapter: 0, layout: 'line', pos: 'tl', who: PRESENTERS[0], sec: 24,
+    kicker: '14 de gener de 2005',
+    big: 'La Huygens toca terra.',
+    claims: [
+      { l: 'fet', t: 'Les «pedres» són de gel d\'aigua.' },
       { l: 'hip', t: 'Oceà a sota? El 2025 es va posar en dubte.' },
     ],
-    src: 'Iess et al., Science (2012) · Petricca et al., Nature (2025)',
-    media: ['titan-huygens'],
-    img: { k: 'sim', t: 'Boira recreada; a sota, el mapa infraroig real' },
-    say: 'L\'última lluna, Tità, és la més estranya. A simple vista només hi veiem boira; amb infraroig, apareix el terra. Té rius, llacs i mars de metà i età líquids, a 179 graus sota zero. La sonda Huygens hi va aterrar el 2005, i aquesta és la seva foto: les pedres són de gel. I ciència en directe: el 2012 es va proposar un oceà d\'aigua a sota, i un estudi del 2025 diu que potser només és fang de gel. Hipòtesi en revisió.',
+    src: 'ESA/NASA · Iess et al., Science (2012) · Petricca et al., Nature (2025)',
+    imgSeq: [
+      { k: 'sim', t: 'Descens recreat, temps comprimit' },
+      { k: 'real', t: 'El terra de Tità. Color aproximat' },
+    ],
+    say: 'El 2005, la sonda Huygens es va deixar caure: dues hores i mitja en paracaigudes, enmig de la boira, fins a tocar terra. (Deixeu que aterri.) I aquesta foto és real: el terra de Tità. Les pedres són de gel d\'aigua, dures com la roca. A sota hi ha un oceà? El 2012 es va proposar; un estudi del 2025 diu que potser només és fang de gel. Hipòtesi en revisió.',
   },
   {
     id: 'clipper', chapter: 0, layout: 'line', pos: 'bl', who: PRESENTERS[0], sec: 27,
@@ -250,13 +265,13 @@ export const BEATS = [
   {
     id: 'ligo', chapter: 1, layout: 'line', pos: 'tl', who: PRESENTERS[1], sec: 41,
     kicker: 'LIGO: com funciona',
-    big: 'Un làser vigila dos braços de 4 km.',
+    big: 'Llum contra llum.',
     claims: [
-      { l: 'fet', t: 'Sense ona, les dues llums s\'anul·len.' },
-      { l: 'fet', t: 'Quan passa una ona, un braç s\'allarga i el detector s\'encén.' },
+      { l: 'fet', t: 'En calma, les dues llums s\'anul·len. Si passa una ona, el detector s\'encén.' },
     ],
+    labels: ['Làser', 'Mirall', 'Braç de 4 km', 'Detector'],
     src: 'LIGO Caltech · Abbott et al., PRL (2016)',
-    img: { k: 'sim', t: 'Moviment exagerat. El làser real és infraroig' },
+    img: { k: 'sim', t: 'Moviment molt exagerat. El làser real és infraroig' },
     say: 'Llavors, com es detecten de debò? Amb LIGO, als Estats Units, i aquest és l\'esquema. Un làser es divideix en dos camins perpendiculars de 4 quilòmetres. Cada feix rebota en un mirall de 40 quilos i torna. Quan les dues llums es tornen a trobar, s\'anul·len: el detector queda a les fosques. Però quan passa una ona gravitacional, un braç s\'allarga i l\'altre s\'escurça. Les llums ja no encaixen… i el detector s\'encén. El moviment està exageradíssim, i el làser real és infraroig: aquí el pintem de vermell.',
   },
   {
@@ -291,11 +306,11 @@ export const BEATS = [
     kicker: '17 d\'agost de 2017',
     big: 'Ones i llum, alhora.',
     claims: [
-      { l: 'fet', t: 'Dues estrelles de neutrons xoquen. 1,7 s després, raigs gamma.' },
-      { l: 'fet', t: 'Aquests xocs fabriquen elements pesants, com l\'estronci.' },
+      { l: 'fet', t: 'Dues estrelles de neutrons xoquen i fabriquen elements pesants, com l\'estronci.' },
     ],
+    detector: ['Ones', 'Raigs gamma, 1,7 s després'],
     src: 'Abbott et al., PRL 119, 161101 (2017) · Watson et al., Nature (2019)',
-    img: { k: 'fant', t: 'La malla representa l\'espai-temps' },
+    img: { k: 'sim', t: 'Dies comprimits en segons. Colors aproximats' },
     say: 'El 2017, una altra fita: el xoc de dues estrelles de neutrons. Primer van arribar les ones, i 1,7 segons després, un esclat de raigs gamma: per primer cop vam sentir i veure el mateix esdeveniment. I en aquella llum s\'hi va trobar estronci acabat de fer: aquests xocs fabriquen elements pesants. Potser fins i tot l\'or de les vostres joies, però això encara és una hipòtesi.',
   },
   {
@@ -351,19 +366,7 @@ export const BEATS = [
     ],
     src: 'EHT Collaboration, ApJL 875, L5 (2019)',
     img: { k: 'sim', t: 'Física real, raig a raig. El raig de gas és il·lustratiu' },
-    say: 'Un forat negre no emet llum. El que veiem és el gas que hi cau: gira, s\'escalfa moltíssim i brilla. Aquesta simulació està feta de debò: l\'ordinador segueix cada raig de llum amb les equacions d\'Einstein. Per això veieu el disc per sobre i per sota: la llum de la part de darrere es corba i ens arriba per dalt. Els anells prims són llum que ha fet una volta sencera al forat. I un costat brilla més perquè aquell gas ve cap a nosaltres a la meitat de la velocitat de la llum.',
-  },
-  {
-    id: 'eht', chapter: 2, layout: 'line', pos: 'tl', who: PRESENTERS[2], sec: 25,
-    kicker: 'Event Horizon Telescope',
-    big: 'Un telescopi de la mida de la Terra.',
-    claims: [
-      { l: 'fet', t: 'Antenes de tot el món, com si fossin una.' },
-      { l: null, t: 'Llegiria un diari a Nova York des de París.' },
-    ],
-    src: 'ESO, eso1907 (2019)',
-    img: { k: 'sim', t: 'El disc vist des de dalt' },
-    say: 'Mentre el mirem des de dalt, com veiem M87*: per fotografiar-ne un caldria un telescopi enorme, així que se\'n fan servir molts. Radiotelescopis de tot el planeta observen alhora i combinen les dades: és com una antena de la mida de la Terra, capaç de llegir un diari a Nova York des de París. (Si voleu, premeu O i gireu el forat negre amb el ratolí; fletxa dreta per continuar.)',
+    say: 'Un forat negre no emet llum. El que veiem és el gas que hi cau: gira, s\'escalfa moltíssim i brilla. Aquesta simulació està feta de debò: l\'ordinador segueix cada raig de llum amb les equacions d\'Einstein. Per això veieu el disc per sobre i per sota: la llum de la part de darrere es corba i ens arriba per dalt. Els anells prims són llum que ha fet una volta sencera al forat. I un costat brilla més perquè aquell gas ve cap a nosaltres a la meitat de la velocitat de la llum. (Si voleu, premeu O i gireu el forat negre amb el ratolí; fletxa dreta per continuar.)',
   },
   {
     id: 'caiguda', chapter: 2, layout: 'line', pos: 'c', who: PRESENTERS[2], sec: 38,
@@ -381,6 +384,18 @@ export const BEATS = [
     id: 'silenci', chapter: 2, layout: 'void', who: PRESENTERS[2], sec: 6,
     img: { k: 'fant', t: '' },
     say: '(Silenci total. Compteu fins a tres mentalment i passeu al següent.)',
+  },
+  {
+    id: 'eht', chapter: 2, layout: 'line', pos: 'tl', who: PRESENTERS[2], sec: 25,
+    kicker: 'Event Horizon Telescope',
+    big: 'Un telescopi de la mida de la Terra.',
+    claims: [
+      { l: 'fet', t: 'Moltes antenes en fan una. La Terra gira i omple forats.' },
+    ],
+    labels: ['Granada', 'Xile', 'Mèxic', 'Arizona', 'Hawaii'],
+    src: 'EHT Collaboration, ApJL 875, L2 (2019)',
+    img: { k: 'sim', t: 'Posicions reals. Antenes fora d\'escala. Càlcul simplificat' },
+    say: 'I com se\'n fa una foto, d\'això? Caldria una antena de la mida de la Terra. No la tenim, així que se\'n fan servir moltes alhora, de Granada a Hawaii. Cada parella d\'antenes omple un punt del mirall, i com que la Terra gira, cada punt dibuixa un arc. Mireu la imatge: al principi és una taca, i a mesura que s\'omplen forats surt un anell. Amb aquesta vista llegiríeu un diari a Nova York des de París.',
   },
   {
     id: 'm87', chapter: 2, layout: 'line', pos: 'bl', who: PRESENTERS[2], sec: 40,

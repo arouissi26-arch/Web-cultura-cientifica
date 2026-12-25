@@ -31,24 +31,25 @@ Cada fila s'escriu **abans** de programar el beat. Columna «Estat»:
 | `encelad` | 1 · Com sabem que hi ha oceà? | La lluna es **balanceja** (exagerat i avisat) sobre el mapa real de Cassini; Saturn, darrere, diu on som | Quieta: només es mou la lluna | Dron «gel» | Foto dels dolls (no provava el balanceig) | base (dues llunes tallades: fase 5) |
 | `gueisers` | 1 · Com sabem què hi ha dins l'oceà? | **Cassini travessa els dolls**: els grans toquen la nau i s'encenen aigua, sals, orgànics i fosfats (2023) | Quieta, a contrallum: és la nau que s'acosta fins a primer terme | Xiulet de gas i una nota curta per cada substància, quan el gra toca | La frase «El 2023 s'hi van trobar fosfats»: ara és un llum que s'encén l'últim | fet (fase 3) |
 | `mite-vida` | 2 · Hi ha vida? | La mateixa lluna, apartada i fosca | Es reposa després dels dolls | Baixa | Lluna darrere del text | fet |
-| `tita` | 1 · Com es mira sota la boira? | Un escombrat de llum visible a infraroig que destapa el mapa real | S'atura abans d'entrar a la boira | Vent greu | Pantalla sencera de boira que tapava la lluna | base (Huygens: fase 4) |
+| `tita` | 1 · Com es mira sota la boira? | Un escombrat de llum visible a infraroig que destapa el mapa real | S'atura abans d'entrar a la boira | Vent greu | Pantalla sencera de boira que tapava la lluna; la foto de Huygens, que ara té beat propi | fet |
+| `huygens` | 1 · I a sota, què hi ha? | La Huygens baixa en paracaigudes i es posa; **l'últim fotograma coincideix amb la foto real**, pedra a pedra | Tres plans: deixar-la anar, baixar amb ella, els seus ulls a terra | Vent en obrir el paracaigudes, cop sec en tocar | Tota explicació del descens: es veu | fet (fase 4) |
 | `clipper` | 2 · I ara, què? | La trajectòria que es doblega en passar arran de la Terra; Júpiter és un punt | Deixa la Terra enrere, com la nau | Continuïtat | Saturn, la boira i la placa | base (nau 3D: fase 5) |
 | `c2` | 2 · Es pot sentir l'espai? | La malla (metàfora avisada) | Entrada baixa sobre la malla | Dron «espai-temps» | — | base |
 | `espaitemps` | 1 · Què és una ona? | Dues masses que giren i fan ones a la malla | De costat: es veuen els pous | Greu | 20 paraules | base |
 | `hulse` | 1 · Quina va ser la primera prova? | Dues **estrelles de neutrons**, una amb el feix de far, i l'òrbita que s'encongeix | De tres quarts: es veu l'el·lipse i el far ens enfoca | Un clic cada cop que el feix ens apunta: així es va descobrir | Forats negres i malla (error de concepte) | fet |
 | `weber` | 1 · N'hi ha prou amb anunciar-ho? | El text | Quieta | Baixa | Malla de fons, atenuada | base (barra d'alumini: fase 5) |
-| `ligo` | 1 · Com es mesura? | Esquema de l'interferòmetre | Zenital: es veu la L | Continuïtat | Avís duplicat | base (3D: fase 4) |
+| `ligo` | 1 · Com es mesura una cosa tan petita? | LIGO en 3D: dues ones que s'anul·len; passa l'ona, un braç s'allarga, deixen d'encaixar i el detector s'encén | **Viatja amb la llum**: làser, divisor, 4 km de tub, mirall i tornada | Un toc quan surt la llum i un altre al mirall | L'esquema pla i una frase | fet (fase 4) |
 | `fusio` | 1 · Com sona? | Simulació i, a sobre, dades reals | Des de dalt | El xirp és el senyal | — | base |
 | `dades` | 1 · Com sabem que no és soroll? | Els dos senyals encaixen amb 7 ms | Quieta | Silenci relatiu | Una frase (al guió) | base |
-| `gw170817` | 1 · Què fabrica l'estronci? | El text | — | — | Una frase | base (kilonova: fase 4) |
+| `gw170817` | 1 · Què fabrica l'estronci? | Dues estrelles de neutrons es deformen i xoquen; **1,7 s després, de debò**, l'esclat gamma; el núvol passa de blau a vermell | Quieta: tot passa al mateix lloc | Xirp fins al xoc, cop, i una nota amb el raig gamma | La frase dels 1,7 s: ara és un llum que s'encén 1,7 s després | fet (fase 4) |
 | `bicep2` | 1 · Què els va enganyar? | El text | — | — | Una frase | base (fase 5) |
 | `ones-avui` | 2 · I ara? | Foto real de LIGO | — | — | L'especulació (al guió) | base (catàleg 3D: fase 5) |
 | `c3` | 2 · Es pot fotografiar? | La llum d'una estrella deformada en anell | Arribada llarga | Sonificació real de Perseu | Anell darrere del títol | fet |
 | `que-es` | 1 · Què és? | El mateix anell, més a prop i lliure de text | S'acosta | Perseu | La bola de 2 cm (al guió) | base (col·lapse: fase 5) |
 | `disc` | 1 · Què es veu? | Disc traçat raig a raig | De cantell: es veu la llum corbada | Perseu | «Milions de graus» en pantalla | fet |
-| `eht` | 1 · Com es fa la foto? | El disc des de dalt | Puja fins a la vista de M87* | Continuïtat | — | base (Terra i antenes: fase 4) |
 | `caiguda` | 1 · Què passa a l'horitzó? | Caiguda amb aberració i blueshift | Cau | Remor que creix i es talla en creuar | — | fet |
 | `silenci` | 3 · Res | Negre | Cap | Silenci | — | fet |
+| `eht` | 1 · Com es fa la foto? | La Terra de nit vista des de M87\*, amb els observatoris al seu lloc. Cada parella omple un punt del mirall; **la imatge es calcula amb aquests punts** i passa de taca a anell | Quieta: qui gira és la Terra | Continuïtat | El disc des de dalt (no explicava res) i el diari de Nova York (al guió). Ara va després de la caiguda, just abans de la imatge de debò | fet (fase 4) |
 | `m87` | 1 · És de veritat? | Simulació → resolució de l'EHT → dades reals | Quieta: el que canvia és la imatge | Nota única | Massa i distància (surten a `sgra`) | fet |
 | `mites-fn` | 2 · És perillós? | M87*, fosc | Quieta | Baixa | Segon mite (ja s'explica a `m87`) | fet |
 | `sgra` | 2 · I el nostre? | Els dos anells reals, costat a costat | Frontal | Nota | Dates (al guió) | fet |

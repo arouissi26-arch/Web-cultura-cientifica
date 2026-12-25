@@ -205,6 +205,30 @@ function m87(layer, beat, until, bh) {
   });
 }
 
+// Huygens: el terra recreat i, al mateix lloc i amb el mateix angle, la foto real
+function terraTita(layer, beat) {
+  const M = MEDIA['titan-huygens'];
+  return base({
+    id: 'huygens', from: beat.id, to: beat.id, layer,
+    build(m) {
+      m.el.innerHTML =
+        `<figure class="terratita"><img src="${M.src}" alt="${esc(M.caption)}" draggable="false"><span class="terratita__scan"></span>` +
+        `<figcaption><span>${esc(M.credit)}<br>${esc(M.id)}</span></figcaption></figure>`;
+      m.fig = m.el.firstChild;
+      const img = m.el.querySelector('img'), scan = m.el.querySelector('.terratita__scan'), cap = m.el.querySelector('figcaption');
+      const tl = gsap.timeline({ paused: true });
+      tl.set(m, { seq: 0 }, 0);
+      tl.fromTo(m.fig, { '--marc': 0 }, { '--marc': 1, duration: 0.8 }, 1.2);
+      tl.fromTo(img, { clipPath: 'inset(0% 0% 100% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 2.6, ease: 'none' }, 2.0);
+      tl.fromTo(scan, { top: '0%', autoAlpha: 1 }, { top: '100%', duration: 2.6, ease: 'none' }, 2.0);
+      tl.set(m, { seq: 1 }, 3.2);
+      tl.to(scan, { autoAlpha: 0, duration: 0.2 }, 4.6);
+      tl.fromTo(cap, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6 }, 4.4);
+      m.tl = tl;
+    },
+  });
+}
+
 // FRB: diagrama freqüència–temps amb la dispersió real de FRB 20200428
 // Δt = 4,149 ms · DM · (ν⁻² − ν_ref⁻²), ν en GHz, DM = 332,7 pc/cm³ (CHIME/FRB 2020)
 function frb(layer, beat, audio) {
@@ -319,7 +343,23 @@ function gwDades(layer, beat, plot) {
   });
 }
 
-export function createMoments({ BEATS, items, audio, bh, gwPlot, reducedMotion }) {
+// EHT: a mesura que la Terra gira s'omple el mirall i la taca es torna un anell (càlcul a core/ull.js)
+function ehtUll(layer, beat, ull) {
+  return base({
+    id: 'eht', from: beat.id, to: beat.id, layer,
+    build(m) {
+      m.el.innerHTML = `<div class="ull"><figure class="ull__img"><figcaption>El que es veu</figcaption></figure><figure class="ull__uv"><figcaption>El mirall que s'omple</figcaption></figure></div>`;
+      m.el.querySelector('.ull__img').prepend(ull.cv);
+      m.el.querySelector('.ull__uv').prepend(ull.uv);
+      const s = { v: 0 };
+      const tl = gsap.timeline({ paused: true, onUpdate: () => ull.a(s.v) });
+      tl.fromTo(s, { v: 0 }, { v: 60, duration: 60, ease: 'none' }, 0);
+      m.tl = tl;
+    },
+  });
+}
+
+export function createMoments({ BEATS, items, audio, bh, gwPlot, reducedMotion, ull }) {
   const layer = document.getElementById('wipes');
   const list = [];
   const byId = Object.fromEntries(BEATS.map((b, i) => [b.id, i]));
@@ -330,6 +370,8 @@ export function createMoments({ BEATS, items, audio, bh, gwPlot, reducedMotion }
     else list.push(wipe(layer, b));
   }
   list.push(m87(layer, BEATS[byId.m87], 'mites-fn', bh));
+  list.push(ehtUll(layer, BEATS[byId.eht], ull));
+  list.push(terraTita(layer, BEATS[byId.huygens]));
   list.push(frb(layer, BEATS[byId.frb], audio));
   list.push(gwDades(layer, BEATS[byId.dades], gwPlot));
   list.push(paleDot(layer, BEATS[byId.terra], items));
@@ -383,6 +425,13 @@ export function createMoments({ BEATS, items, audio, bh, gwPlot, reducedMotion }
           im.style.top = `${a.y - m.align.cy * h}px`;
           im.style.transform = 'none';
           m.stopX = Math.min(80, Math.max(30, (a.x / window.innerWidth) * 100));
+        }
+        if (m.id === 'huygens' && anchors.tita) {
+          const a = anchors.tita, s = m.fig.style, h = 2 * a.r, w = (h * 316) / 628;
+          s.width = `${w}px`;
+          s.height = `${h}px`;
+          s.left = `${a.x - w / 2}px`;
+          s.top = `${a.y - h / 2}px`;
         }
         if (m.id === 'm87' && anchors.bh) {
           const a = anchors.bh;

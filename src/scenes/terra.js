@@ -1,6 +1,9 @@
 import * as THREE from 'three';
 import { W } from '../core/world.js';
-import { VEU } from './planeta.js';
+import { VEU, camQuat } from './planeta.js';
+import { STORY } from '../core/storyboard.js';
+import { ndc } from '../core/ndc.js';
+import { createClipper } from './clipper.js';
 import diaUrl from '../assets/tex/terra-dia.webp';
 import capesUrl from '../assets/tex/terra-capes.webp';
 
@@ -18,6 +21,8 @@ function tex(url) {
   t.wrapS = THREE.RepeatWrapping;
   return t;
 }
+let mapes;
+export const mapesTerra = () => (mapes ||= { dia: tex(diaUrl), capes: tex(capesUrl) });
 
 const VS = /* glsl */ `
   varying vec2 vUv; varying vec3 vN; varying vec3 vWorld;
@@ -46,7 +51,7 @@ export function createTerra(engine, SUN) {
   tilt.rotation.z = THREE.MathUtils.degToRad(-23.4);
   group.add(tilt);
   const mat = new THREE.ShaderMaterial({
-    uniforms: { uSun: { value: SUN }, uDia: { value: tex(diaUrl) }, uCapes: { value: tex(capesUrl) }, uCloud: { value: 0 }, uK: { value: 0 } },
+    uniforms: { uSun: { value: SUN }, uDia: { value: mapesTerra().dia }, uCapes: { value: mapesTerra().capes }, uCloud: { value: 0 }, uK: { value: 0 } },
     vertexShader: VS,
     fragmentShader: /* glsl */ `
       ${VEU}
@@ -152,6 +157,14 @@ export function createTerra(engine, SUN) {
   const dotMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
   const ship = new THREE.Mesh(new THREE.SphereGeometry(0.42, 24, 16), dotMat);
   group.add(ship);
+  // La nau, en primer terme: s'allunya de la Terra cap a Júpiter
+  const nau = createClipper(engine);
+  const cC = STORY.clipper.cam, cOff = new THREE.Vector3(...cC.p).sub(W.EA), cQ = camQuat(cOff);
+  const T = engine.taller;
+  T.ambient(nau, T.entorn('clipper', { sun: SUN, cos: cOff.clone().negate().normalize(), cosColor: 0x3a6cc8, cosK: 0.5, cosR: 0.35, base: 0x04050a }), 1.1);
+  nau.scale.setScalar(0.42);
+  group.add(nau);
+  const nC = new THREE.Vector3(), QB = new THREE.Quaternion();
   // Júpiter: només un punt brillant, com es veu des d'aquí
   const jup = new THREE.Mesh(new THREE.SphereGeometry(0.3, 24, 16), new THREE.MeshBasicMaterial({ color: 0xffe2b8 }));
   at(F_JUP, jup.position);
@@ -164,7 +177,7 @@ export function createTerra(engine, SUN) {
     earth,
     tilt,
     anchors,
-    update(dt, P) {
+    update(dt, P, camera) {
       const on = P.earth > 0.002;
       group.visible = on;
       if (!on) {
@@ -180,7 +193,14 @@ export function createTerra(engine, SUN) {
       const F = solve(M0 + (M1 - M0) * u);
       at(F, ship.position);
       lineMat.uniforms.uDone.value = (F - F_IN) / (F_JUP - 0.03 - F_IN);
-      anchors[0].copy(ship.position).add(W.EA);
+      ship.visible = false;
+      const av = engine.quiet === true ? 1 : 1 - Math.exp(-clock / 9);
+      ndc(camera, 0.16 + 0.12 * av, -0.52 + 0.1 * av, 21 + 7 * av, nC).sub(W.EA);
+      nau.position.copy(nC);
+      QB.setFromEuler(new THREE.Euler(0.5, 0.5 + clock * 0.004, 0.22));
+      nau.quaternion.copy(cQ).multiply(QB);
+      T.llums.posa(nC.clone().add(W.EA), 8, SUN, { k: 5.5 * P.earth, fill: cOff.clone().negate().normalize(), fk: 0.35 * P.earth, fcolor: 0x6fa0ff });
+      anchors[0].set(1.6, 0.9, 0).applyQuaternion(nau.quaternion).multiplyScalar(0.42).add(nC).add(W.EA);
       anchors[1].copy(jup.position).add(W.EA);
       dotMat.color.setScalar(P.earth * 1.6);
       jup.material.color.setRGB(1.5 * P.earth, 1.3 * P.earth, 1.0 * P.earth);

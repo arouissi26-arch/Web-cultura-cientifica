@@ -1,5 +1,7 @@
+import { createUll } from './core/ull.js';
 import './styles/main.css';
 import gsap from 'gsap';
+import { FOTO } from './core/huygens-cam.js';
 import { createTaller } from './core/models.js';
 import * as THREE from 'three';
 import archivoUrl from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
@@ -84,6 +86,7 @@ async function boot() {
   }
   const audio = new AudioEngine();
   const P = { ...P0 };
+  const ull = createUll();
 
   // ── Efectes puntuals (temps real) ─────────────────────────
   const FX = { shockR: 0, shockAmp: 0, squeeze: 0, chroma: 0, bloom: 0 };
@@ -125,7 +128,7 @@ async function boot() {
     scenes = {
       ch1: createOceans(engine, { onGra: (i) => audio.ping({ pan: 0.3, intensity: 0.35 + 0.1 * i }) }),
       ch2: createWaves(engine, { audio, fx, chirpCanvas, reducedMotion }),
-      ch3: createBlackHole(engine, { reducedMotion }),
+      ch3: createBlackHole(engine, { reducedMotion, ull }),
       ch4: createMysteries(engine, { audio, fx, reducedMotion }),
       edge: createEdge(),
     };
@@ -143,7 +146,7 @@ async function boot() {
   const photos = createPhotos(BEATS);
   const bhState = has3D ? scenes.ch3.mstate : { blur: 0, real: 0 };
   const gwPlot = has3D ? scenes.ch2.plot : createGwPlot(chirpCanvas);
-  const moments = createMoments({ BEATS, items, audio, bh: bhState, gwPlot, reducedMotion });
+  const moments = createMoments({ BEATS, items, audio, bh: bhState, gwPlot, reducedMotion, ull });
   moments.extra.fusio = () => (has3D ? scenes.ch2.moment.seq : 1);
   const kindTag = createKindTag();
   pre.setProgress(0.45);
@@ -213,10 +216,14 @@ async function boot() {
     } else if (name === 'geyser') audio.hiss({ dur: 1.2, intensity: 1 });
     else if (name === 'jupiter') audio.whoosh({ dur: 1.1, intensity: 1.3 });
     else if (name === 'brake') audio.hardCut();
+    else if (name === 'laser') audio.ping({ pan: -0.2, intensity: 0.35 });
+    else if (name === 'mirall') audio.ping({ pan: 0.4, intensity: 0.7 });
+    else if (name === 'chute') audio.whoosh({ dur: 2.4, intensity: 0.8 });
+    else if (name === 'touch') audio.impact({ intensity: 0.45, low: 46 });
   }
 
   // ── Tecla O: el presentador fa girar el forat negre amb el ratolí ──
-  const ORBIT_BEATS = ['c3', 'disc', 'eht', 'm87', 'mites-fn'];
+  const ORBIT_BEATS = ['c3', 'disc', 'm87', 'mites-fn'];
   const orbit = { on: false, k: 0, az: 0, el: 0.2, dist: 40, drag: false, px: 0, py: 0 };
   const orbitCam = new THREE.Vector3();
   function toggleOrbit() {
@@ -304,10 +311,14 @@ async function boot() {
     ? [
         ['europa-tall', scenes.ch1.anchors, () => P.europaCut > 0.02, true],
         ['clipper', scenes.ch1.terra.anchors, () => P.earth > 0.02],
+        ['europa-co2', scenes.ch1.espectre.anchors, () => P.co2 > 0.5, false, scenes.ch1.espectre.vist],
+        ['encelad', scenes.ch1.encelad.anchors, () => P.enDos > 0.5],
         ['hulse', scenes.ch2.pulsar.anchors, () => P.ns > 0.02],
-      ].map(([id, pts, on, column]) => ({ pts, on, column, els: items.get(id).parts.callouts || [] }))
+        ['ligo', scenes.ch2.ligo.anchors, () => P.ifo > 0.02],
+        ['eht', scenes.ch3.eht.anchors, () => P.eht > 0.02, false, scenes.ch3.eht.vist],
+      ].map(([id, pts, on, column, vist]) => ({ pts, on, column, vist, els: items.get(id).parts.callouts || [] }))
     : [];
-  const anchors = { europa: null, bh: null };
+  const anchors = { europa: null, bh: null, tita: null };
   let introOn = true;
   const compareCols = items.get('sgra').parts.cols;
   const cin = has3D ? engine.cinema : null;
@@ -315,11 +326,13 @@ async function boot() {
   // Gamma baixa: tot (3D, textos i introducció) a 30 fps: ritme constant i menys calor
   if (has3D && engine.tier.fpsCap) gsap.ticker.fps(engine.tier.fpsCap);
 
-  // Guèisers: cada substància s'encén quan els grans toquen el detector de Cassini
-  const detEls = items.get('gueisers').parts.detector || [];
+  // Llistes que s'encenen amb l'escena: el que toca el detector de Cassini, el que arriba de GW170817
+  const detectors = [['gueisers', () => (scenes.ch1.group.visible ? scenes.ch1.nau.n : 9)], ['gw170817', () => (scenes.ch2.group.visible ? scenes.ch2.kilo.n : 9)]].map(([id, n]) => ({ els: items.get(id).parts.detector || [], n }));
   function detector() {
-    const n = scenes.ch1.group.visible ? scenes.ch1.nau.n : 4;
-    detEls.forEach((el, i) => el.classList.toggle('is-off', i >= n));
+    for (const d of detectors) {
+      const n = d.n();
+      d.els.forEach((el, i) => el.classList.toggle('is-off', i >= n));
+    }
   }
 
   function onFrame(time, deltaMs) {
@@ -406,6 +419,12 @@ async function boot() {
         r: (Math.abs(v.y - euC.y) / 2) * window.innerHeight,
       };
     }
+    anchors.tita = null;
+    if (P.huOn > 0.5) {
+      const h = scenes.ch1.huygens;
+      euC.copy(h.ancora).project(cam);
+      anchors.tita = { x: ((euC.x + 1) / 2) * window.innerWidth, y: ((1 - euC.y) / 2) * window.innerHeight, r: (FOTO.tan / Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) / 2) * window.innerHeight };
+    }
     // Etiquetes ancorades (tall d'Europa, Clipper, púlsar)
     for (const c of calloutSets) {
       if (!c.on()) continue;
@@ -413,9 +432,12 @@ async function boot() {
         v.copy(c.pts[i]).project(cam);
         const x = ((v.x + 1) / 2) * window.innerWidth;
         const y = ((1 - v.y) / 2) * window.innerHeight;
-        el.style.transform = `translate(${x}px, ${y}px) translate(-4.5px, -50%)`;
+        // EHT: si el nom hauria de tapar la imatge del costat, va a l'esquerra de l'antena
+        const flip = !!c.vist && x + el.offsetWidth > window.innerWidth * 0.74;
+        if (c.vist) el.classList.toggle('is-flip', flip);
+        el.style.transform = `translate(${x}px, ${y}px) translate(${flip ? '-100%' : c.vist ? '0' : '-4.5px'}, -50%)`;
         // Fora de la pantalla no hi ha etiqueta (mai un text tallat a la vora)
-        el.style.visibility = x < 0 || x > window.innerWidth - el.offsetWidth || y < 20 || y > window.innerHeight - 20 ? 'hidden' : '';
+        el.style.visibility = (c.vist && c.vist[i] < 0.5) || x < 0 || x > window.innerWidth - el.offsetWidth || y < 20 || y > window.innerHeight - 20 ? 'hidden' : '';
         // Tall d'Europa: la línia surt de l'esfera i el text queda sobre negre
         if (c.column && anchors.europa) el.children[1].style.width = `${Math.max(20, anchors.europa.x + anchors.europa.r * 1.06 - x)}px`;
       });

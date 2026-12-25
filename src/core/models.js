@@ -184,7 +184,7 @@ export function createTaller(engine) {
       g.add(new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: 0x9a9da0, transparent: true, opacity: 0.8 })));
       return g;
     },
-    huygens: () => carrega('huygens', (n) => un('huy' + n, () => (n === 'foil_gold' ? mats.manta({ k: 1.2 }) : mats.alumini()))),
+    huygens: () => carrega('huygens', (n) => un('huy' + n, () => (n === 'foil_gold' ? mats.manta({ k: 0.9, relleu: 0.45, color: 0xc88442 }) : mats.alumini()))),
     voyager: () => carrega('voyager', (n, v) => un('voy' + n, () =>
       n === 'tex_01' ? std({ map: tex(v), metalness: 0.35, roughness: 0.6, normalMap: foilX(2), normalScale: new THREE.Vector2(0.35, 0.35) })
       : n === 'tex_02_AO' ? mats.pinturaBlanca({ map: tex(v) })

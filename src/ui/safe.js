@@ -111,7 +111,7 @@ export function createSafeMode({ on = false, locked = false, auto = true } = {})
       const W = window.innerWidth;
       const H = window.innerHeight;
       const px = (p) => (p ? { x: p.x * W, y: p.y * H, r: p.r * H, on: true } : null);
-      return { europa: px(a.europa), bh: px(a.bh), cols: a.cols ? a.cols.map((c) => ({ x: c.x * W, y: c.y * H })) : null };
+      return { europa: px(a.europa), bh: px(a.bh), tita: px(a.tita), cols: a.cols ? a.cols.map((c) => ({ x: c.x * W, y: c.y * H })) : null };
     },
     count: STILLS.filter(Boolean).length,
   };

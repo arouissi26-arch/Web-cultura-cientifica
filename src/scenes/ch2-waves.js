@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { W } from '../core/world.js';
 import { createGwPlot } from '../ui/gwplot.js';
 import { createPulsar } from './pulsar.js';
+import { createLigo } from './ligo.js';
+import { createKilonova } from './kilonova.js';
 
 // Capítol 2: Ones gravitacionals. Malla de l'espai-temps, dos forats negres i la fusió.
 //
@@ -207,108 +209,18 @@ export function createWaves(engine, { audio, fx, chirpCanvas, reducedMotion }) {
   }
   drawChirp(0);
 
-  // ── Interferòmetre de LIGO, vist des de dalt (esquema animat, moviment exagerat) ──
-  const IFO_W = 1920;
-  const IFO_H = 1080;
-  const ifoCanvas = document.createElement('canvas');
-  ifoCanvas.width = IFO_W;
-  ifoCanvas.height = IFO_H;
-  const ictx = ifoCanvas.getContext('2d');
-  // Dibuix 2D nítid a sobre de l'escena (esquema, no fotografia): s'hi veu la malla al darrere
-  ifoCanvas.id = 'ifo';
-  ifoCanvas.setAttribute('aria-hidden', 'true');
-  document.body.append(ifoCanvas);
-  const ifo = { visible: false };
-  let ifoClock = 0;
-
-  // Lletra: 60 px aquí són uns 22 px en una pantalla de 720 línies
-  const F = (w, px) => `${w} ${px}px Archivo, sans-serif`;
-  function drawIfo(time) {
-    const c = ictx;
-    c.clearRect(0, 0, IFO_W, IFO_H);
-    // Cicle de 9 s: 3 s en calma (les llums s'anul·len) i 6 s amb una ona passant
-    const cyc = time % 9;
-    const on = cyc > 3 ? Math.sin(Math.min(1, (cyc - 3) / 0.8) * Math.PI * 0.5) * Math.min(1, (9 - cyc) / 0.8) : 0;
-    const h = on * Math.sin((cyc - 3) * Math.PI * 2 * 0.45) * 0.1; // ±10 % (exageradíssim)
-    const BS = { x: 560, y: 740 }; // divisor de feix
-    const LX = 1080 * (1 + h); // braç X (cap a la dreta)
-    const LY = 500 * (1 - h); // braç Y (cap amunt)
-    const mx = BS.x + LX;
-    const my = BS.y - LY;
-    // Llargada en repòs, com a referència
-    c.setLineDash([10, 12]);
-    c.strokeStyle = 'rgba(255,255,255,0.4)';
-    c.lineWidth = 3;
-    c.beginPath();
-    c.moveTo(BS.x + 1080 + 8, BS.y - 60);
-    c.lineTo(BS.x + 1080 + 8, BS.y + 60);
-    c.moveTo(BS.x - 60, BS.y - 500 - 8);
-    c.lineTo(BS.x + 60, BS.y - 500 - 8);
-    c.stroke();
-    c.setLineDash([]);
-    // Tubs dels braços
-    c.lineCap = 'butt';
-    for (const [col, w] of [['rgba(150,160,172,0.9)', 40], ['#0a0c10', 32]]) {
-      c.strokeStyle = col;
-      c.lineWidth = w;
-      c.beginPath();
-      c.moveTo(BS.x - 20, BS.y);
-      c.lineTo(mx, BS.y);
-      c.moveTo(BS.x, BS.y + 20);
-      c.lineTo(BS.x, my);
-      c.stroke();
-    }
-    // Detector: fosc si les llums s'anul·len; s'encén quan els braços canvien
-    const bright = Math.pow(Math.sin(h * 15.7), 2);
-    // Feixos làser (vermell per veure'l: el de LIGO és infraroig, 1064 nm)
-    c.strokeStyle = '#ff4438';
-    c.lineWidth = 8;
-    c.beginPath();
-    c.moveTo(BS.x - 260, BS.y);
-    c.lineTo(mx, BS.y);
-    c.moveTo(BS.x, BS.y);
-    c.lineTo(BS.x, my);
-    c.stroke();
-    c.globalAlpha = 0.12 + 0.88 * bright;
-    c.beginPath();
-    c.moveTo(BS.x, BS.y);
-    c.lineTo(BS.x, BS.y + 150);
-    c.stroke();
-    c.globalAlpha = 1;
-    // Làser
-    c.fillStyle = '#cfd6dc';
-    c.fillRect(BS.x - 400, BS.y - 38, 150, 76);
-    // Divisor de feix
-    c.save();
-    c.translate(BS.x, BS.y);
-    c.rotate(-Math.PI / 4);
-    c.fillStyle = '#a9dcff';
-    c.fillRect(-46, -7, 92, 14);
-    c.restore();
-    // Miralls (40 kg)
-    c.fillStyle = '#ffffff';
-    c.fillRect(mx, BS.y - 44, 22, 88);
-    c.fillRect(BS.x - 44, my - 22, 88, 22);
-    const D = { x: BS.x, y: BS.y + 196 };
-    c.fillStyle = `rgb(${Math.round(30 + 225 * bright)}, ${Math.round(32 + 200 * bright)}, ${Math.round(38 + 110 * bright)})`;
-    c.strokeStyle = '#cfd6dc';
-    c.lineWidth = 5;
-    c.beginPath();
-    c.arc(D.x, D.y, 46, 0, Math.PI * 2);
-    c.fill();
-    c.stroke();
-    // Etiquetes: només els noms de les peces (el que passa ja ho diu el text)
-    c.fillStyle = '#ffffff';
-    c.textBaseline = 'middle';
-    c.font = F(600, 60);
-    c.textAlign = 'center';
-    c.fillText('Làser', BS.x - 325, BS.y - 84);
-    c.fillText('Mirall', Math.min(mx + 11, 1800), BS.y - 100);
-    c.textAlign = 'left';
-    c.fillText('Mirall', BS.x + 76, my - 8);
-    c.fillText('Braç de 4 km', BS.x + 250, BS.y + 76);
-    c.fillText('Detector', D.x + 80, D.y);
-  }
+  // ── LIGO en 3D ───────────────────────────────────────────
+  const ligo = createLigo(engine);
+  ligo.group.position.sub(W.G); // (el grup del capítol és a W.G)
+  group.add(ligo.group);
+  // ── GW170817 ─────────────────────────────────────────────
+  const kilo = createKilonova(engine, {
+    onInici: (d) => audio.chirp({ duration: d, f0: 40, f1: 520 }),
+    onXoc: () => audio.impact({ intensity: 0.9 }),
+    onGamma: () => { audio.ping({ pan: 0.3, intensity: 1.3 }); fx.flash(reducedMotion ? 0.15 : 0.4); },
+  });
+  kilo.group.position.sub(W.G);
+  group.add(kilo.group);
 
   // ── Lent gravitacional dels forats negres (ombres, no boles brillants) ──
   const lens = { on: 0, a: { cx: 0.5, cy: 0.5, rS: 0.02 }, b: { cx: 0.5, cy: 0.5, rS: 0.02, on: 0 } };
@@ -332,12 +244,8 @@ export function createWaves(engine, { audio, fx, chirpCanvas, reducedMotion }) {
     plot,
     lens,
     pulsar,
-    // L'esquema és un canvas del DOM: quan el capítol surt de rang (un salt) s'ha d'apagar a mà
-    off() {
-      ifoClock = 0;
-      ifoCanvas.style.opacity = '0';
-      ifoCanvas.style.visibility = 'hidden';
-    },
+    ligo,
+    kilo,
     get seq() {
       return M.state === 'ring' || M.state === 'done' ? 1 : 0;
     },
@@ -347,13 +255,8 @@ export function createWaves(engine, { audio, fx, chirpCanvas, reducedMotion }) {
       const holes = P.grid > 0.02; // sense malla no hi ha forats negres
       bh1.visible = bh2.visible = holes && (M.state === 'idle' || M.state === 'inspiral');
       bhF.visible = holes && (M.state === 'ring' || M.state === 'done');
-      ifo.visible = P.ifo > 0.01;
-      ifoCanvas.style.opacity = P.ifo.toFixed(3);
-      ifoCanvas.style.visibility = ifo.visible ? 'visible' : 'hidden';
-      if (ifo.visible) {
-        ifoClock += dt;
-        drawIfo(ifoClock);
-      } else ifoClock = 0;
+      ligo.update(t, dt, P, camera);
+      kilo.update(t, dt, P, camera);
       // Lents: un forat (després de la fusió) o dos (abans)
       lens.on = 0;
       lens.b.on = 0;

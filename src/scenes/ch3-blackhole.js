@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import m87Url from '../assets/media/eht-m87-square.jpg';
 import sgraUrl from '../assets/media/eht-sgra-square.jpg';
 import { NOISE } from './glsl.js';
+import { createEht } from './eht.js';
 import { W } from '../core/world.js';
 
 // ─────────────────────────────────────────────────────────────
@@ -82,7 +83,7 @@ const HALTON = Array.from({ length: 8 }, (_, i) => {
 
 const FULLSCREEN_VS = /* glsl */ `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
 
-export function createBlackHole(engine, { reducedMotion = false } = {}) {
+export function createBlackHole(engine, { reducedMotion = false, ull } = {}) {
   const group = new THREE.Group();
   const low = engine.lowQuality;
 
@@ -648,8 +649,12 @@ export function createBlackHole(engine, { reducedMotion = false } = {}) {
     stars.material.uniforms.uPixel.value = px;
   }
 
+  const eht = createEht(engine, ull);
+  group.add(eht.group);
+
   return {
     group,
+    eht,
     lens,
     mstate,
     screen,
@@ -664,6 +669,7 @@ export function createBlackHole(engine, { reducedMotion = false } = {}) {
     },
     debug: { rayMesh, rayMat, cubeCam, bhRT, compMat },
     update(t, dt, P, camera) {
+      eht.update(dt, P);
       clock += dt * (0.6 + P.fall * 1.2);
       diskMat.uniforms.uClock.value = clock;
       diskMat.uniforms.uPixel.value = engine.ratio;

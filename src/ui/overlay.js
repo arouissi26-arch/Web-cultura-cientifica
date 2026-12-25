@@ -20,7 +20,7 @@ export function buildOverlay(stage, calloutLayer) {
   const map = new Map();
 
   for (const b of BEATS) {
-    const el = h('section', `beat beat--${b.layout}${b.pos ? ` beat--pos-${b.pos}` : ''}${b.media?.length ? ' has-media' : ''}`);
+    const el = h('section', `beat beat--${b.layout} beat-${b.id}${b.pos ? ` beat--pos-${b.pos}` : ''}${b.media?.length ? ' has-media' : ''}`);
     el.dataset.id = b.id;
     const parts = {};
 
@@ -97,7 +97,7 @@ export function buildOverlay(stage, calloutLayer) {
       }
       if (b.labels) {
         parts.callouts = b.labels.map((label) => {
-          const c = h('div', 'callout', `<span class="callout__dot"></span><span class="callout__line"></span><span class="callout__text">${esc(label)}</span>`);
+          const c = h('div', `callout callout--${b.id}`, `<span class="callout__dot"></span><span class="callout__line"></span><span class="callout__text">${esc(label)}</span>`);
           calloutLayer.append(c);
           return c;
         });

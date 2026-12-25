@@ -102,8 +102,10 @@ const SEG = RATLLES.flatMap((r) => r.slice(1).map((q, i) => new THREE.Vector4(..
 
 export function createEncelad(engine, SUN) {
   const R = W.EN_R;
-  const g = new THREE.Group();
+  const g = new THREE.Group(); // la lluna i els dolls
+  const tot = new THREE.Group();
   g.position.copy(W.EN);
+  tot.add(g);
   // De cara (encelad): el nord amb cràters i el sud llis al mateix cop d'ull
   const qCara = faceQuat(offset('encelad', W.EN), 168, -14);
   // Des del sud (gueisers): les quatre ratlles, escorçades, i els dolls contra el negre
@@ -114,14 +116,16 @@ export function createEncelad(engine, SUN) {
   const sun = SUN.clone();
   const mat = new THREE.ShaderMaterial({
     defines: { NSEG: SEG.length },
-    uniforms: { uSun: { value: sun }, uMap: { value: loadMap(engine, enceladUrl) }, uSeg: { value: SEG } },
+    uniforms: { uSun: { value: sun }, uMap: { value: loadMap(engine, enceladUrl) }, uSeg: { value: SEG }, uC: { value: new THREE.Vector4(0, 0, 0, 1) }, uTall: { value: 1 }, uQ: { value: new THREE.Matrix3() }, uMarca: { value: 0 } },
     vertexShader: GLOBUS_VS,
     fragmentShader: /* glsl */ `
       ${LLUM}
       ${VEU}
-      uniform vec3 uSun; uniform sampler2D uMap; uniform vec4 uSeg[NSEG];
+      uniform vec3 uSun; uniform sampler2D uMap; uniform vec4 uSeg[NSEG]; uniform vec4 uC; uniform float uTall; uniform mat3 uQ; uniform float uMarca;
       varying vec2 vUv; varying vec3 vO; varying vec3 vN; varying vec3 vE; varying vec3 vW;
       void main(){
+        vec3 q3 = uQ * (vW - uC.xyz) / uC.w;            // un vuitè obert, sempre al mateix lloc de la pantalla
+        if (min(q3.x, min(q3.y, q3.z)) > uTall) discard;
         vec3 N = normalize(vN), E = normalize(vE), B = cross(N, E), V = normalize(cameraPosition - vW);
         float m = texture2D(uMap, vUv).r;
         float loc = texture2D(uMap, vUv, 5.0).r;
@@ -143,12 +147,69 @@ export function createEncelad(engine, SUN) {
         col += vec3(0.8, 0.9, 1.0) * fr * max(dot(N, uSun), 0.0) * 0.12;
         // Reflex de Saturn a la nit d'Encèlad: molt feble, però es distingeix el globus
         col += a * 0.003 * (0.4 + 0.6 * max(dot(n, V), 0.0));
+        // Un meridià pintat al gel: es veu quant es mou
+        float lo = abs(vUv.x - 0.421) * 6.2831853 * length(vO.xz);
+        col = mix(col, vec3(1.0, 0.30, 0.02) * (0.35 + 0.65 * l), uMarca * smoothstep(0.022, 0.014, lo) * smoothstep(0.93, 0.88, abs(vO.y)));
         gl_FragColor = vec4(veu(col * vora(N, V)), 1.0);
       }
     `,
   });
-  const mesh = new THREE.Mesh(globus(R, engine.lowQuality ? 128 : 256), mat);
+  const geoL = globus(R, engine.lowQuality ? 128 : 256);
+  const mesh = new THREE.Mesh(geoL, mat);
   g.add(mesh);
+
+  // ── Dues llunes obertes: una amb el gel enganxat a la roca i l'altra amb oceà ──
+  const mat2 = mat.clone();
+  mat2.uniforms.uMap = mat.uniforms.uMap;
+  mat2.uniforms.uSun.value = SUN;
+  const bessona = new THREE.Mesh(geoL, mat2);
+  tot.add(bessona);
+  // Cares del tall: gel, oceà (o més gel) i roca. Gruixos aproximats (Thomas et al., 2016: 21–26 km de gel)
+  const cares = (mar) => {
+    const gr = new THREE.Group();
+    const cm = new THREE.ShaderMaterial({
+      side: THREE.DoubleSide,
+      uniforms: { uTall: { value: 1 }, uTime: { value: 0 }, uMar: { value: mar ? 1 : 0 }, uE: { value: 0 } },
+      vertexShader: 'attribute float aE; varying vec3 vP; varying float vE; uniform float uTall; void main(){ vP = position; if (aE < 0.5) vP.x += uTall; else if (aE < 1.5) vP.y += uTall; else vP.z += uTall; vE = aE; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: /* glsl */ `
+        ${NOISE}
+        ${LLUM}
+        ${VEU}
+        uniform float uTall; uniform float uTime; uniform float uMar; varying vec3 vP; varying float vE;
+        void main(){
+          if (min(vP.x, min(vP.y, vP.z)) < uTall - 0.002 || length(vP) > 1.0) discard;
+          float r = length(vP);
+          float n = snoise(vP * 7.0), n2 = snoise(vP * 22.0);
+          vec3 gel = vec3(0.80, 0.90, 0.97) * (0.92 + 0.08 * n2);
+          vec3 mar = mix(vec3(0.02, 0.16, 0.42), vec3(0.10, 0.52, 0.86), smoothstep(0.79, 0.9, r)) * (1.0 + 0.35 * pow(abs(snoise(vec3(vP.xy * 14.0, vP.z * 14.0 + uTime * 0.4))), 0.6));
+          vec3 roca = vec3(0.33, 0.27, 0.22) * (0.82 + 0.22 * n + 0.12 * n2);
+          float w = fwidth(r) * 1.2;
+          float fons = mix(0.79, 0.79, uMar);
+          vec3 c = mix(roca, mix(gel, mar, uMar), smoothstep(fons - w, fons + w, r));
+          c = mix(c, gel, smoothstep(0.9 - w, 0.9 + w, r));
+          c *= vE < 0.5 ? 0.62 : vE < 1.5 ? 0.86 : 1.0;                 // cada cara, una mica diferent: es llegeix el volum
+          c *= 0.55 + 0.45 * smoothstep(0.0, 0.45, length(vP) );
+          gl_FragColor = vec4(veu(c * c * 0.95), 1.0);
+        }`,
+    });
+    for (let e = 0; e < 3; e++) {
+      const cg = new THREE.PlaneGeometry(1, 1).translate(0.5, 0.5, 0);
+      if (e === 0) cg.rotateY(-Math.PI / 2);
+      if (e === 1) cg.rotateX(Math.PI / 2);
+      cg.setAttribute('aE', new THREE.BufferAttribute(new Float32Array(4).fill(e), 1));
+      const c = new THREE.Mesh(cg, cm);
+      c.userData.e = e;
+      gr.add(c);
+    }
+    tot.add(gr);
+    return { gr, cm };
+  };
+  const caraA = cares(false), caraB = cares(true);
+  const anchorsE = [new THREE.Vector3(), new THREE.Vector3()];
+  // Base del tall: girada una mica respecte de la càmera perquè es vegin les tres cares
+  const qTall = camQuat(offset('encelad', W.EN)).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0.42, -0.62, 0, 'YXZ')));
+  const dretaE = new THREE.Vector3(1, 0, 0).applyQuaternion(camQuat(offset('encelad', W.EN)));
+  const amuntE = new THREE.Vector3(0, 1, 0).applyQuaternion(camQuat(offset('encelad', W.EN)));
 
   // Dolls: surten de punts repartits per les quatre ratlles
   const N = engine.lowQuality ? 4000 : 9000;
@@ -266,14 +327,49 @@ export function createEncelad(engine, SUN) {
   g.add(vels);
 
   const q = new THREE.Quaternion(), bal = new THREE.Quaternion(), EIX = new THREE.Vector3(0, 1, 0);
+  const M4 = new THREE.Matrix4();
+  M4.makeRotationFromQuaternion(qTall.clone().invert());
+  for (const m of [mat, mat2]) m.uniforms.uQ.value.setFromMatrix4(M4);
   return {
-    group: g,
+    group: tot,
+    lluna: g,
+    anchors: anchorsE,
     solSud,
-    update(t, P) {
+    update(t, P, camera) {
       q.slerpQuaternions(qCara, qSud, P.enSud);
-      // Balanceig: ±0,120° reals (Thomas et al., 2016), exagerat 50 vegades → ±6°
-      bal.setFromAxisAngle(EIX, Math.sin(t * 0.8) * 6 * (Math.PI / 180) * (1 - P.enSud));
+      // Balanceig: ±0,120° mesurats; amb el gel enganxat a la roca serien ±0,032° (Thomas et al., 2016).
+      // Exagerat 60 vegades: ±7,2° i ±1,9°
+      const gir = Math.sin(t * 0.8) * (Math.PI / 180) * (1 - P.enSud);
+      bal.setFromAxisAngle(EIX, gir * 7.2);
       g.quaternion.copy(q).multiply(bal);
+      const dos = P.enDos;
+      const obert = Math.min(Math.max((dos - 0.35) / 0.65, 0), 1);
+      const o = 1.001 - obert * obert * (3 - 2 * obert) * 0.999;
+      const esc = 1 - dos * Math.max(0, 1 - camera.aspect / 1.72);
+      g.scale.setScalar(esc);
+      bessona.visible = caraA.gr.visible = caraB.gr.visible = dos > 0.02;
+      mat.uniforms.uTall.value = dos > 0.02 ? o : 2;
+      mat.uniforms.uMarca.value = mat2.uniforms.uMarca.value = obert;
+      mat.uniforms.uC.value.set(W.EN.x, W.EN.y, W.EN.z, R * esc);
+      if (bessona.visible) {
+        const ample = 5.35 * Math.min(camera.aspect / 1.778, 1) * (1 + (1 - dos) * 1.6);
+        bessona.position.copy(W.EN).addScaledVector(dretaE, -ample);
+        bessona.scale.setScalar(esc);
+        bal.setFromAxisAngle(EIX, gir * 1.9);
+        bessona.quaternion.copy(q).multiply(bal);
+        mat2.uniforms.uTall.value = o;
+        mat2.uniforms.uC.value.set(bessona.position.x, bessona.position.y, bessona.position.z, R * esc);
+        for (const [c, p] of [[caraA, bessona.position], [caraB, W.EN]]) {
+          c.gr.position.copy(p);
+          c.gr.quaternion.copy(qTall);
+          c.gr.scale.setScalar(R * esc);
+          c.cm.uniforms.uTall.value = o;
+          c.cm.uniforms.uTime.value = t;
+          c.gr.children.forEach((m) => m.position.set(m.userData.e === 0 ? o : 0, m.userData.e === 1 ? o : 0, m.userData.e === 2 ? o : 0));
+        }
+        anchorsE[0].copy(bessona.position).addScaledVector(amuntE, -R * esc * 1.22);
+        anchorsE[1].copy(W.EN).addScaledVector(amuntE, -R * esc * 1.22);
+      }
       sun.copy(SUN).lerp(solSud, P.enSud).normalize();
       gMat.uniforms.uSunL.value.copy(sun).applyQuaternion(q.copy(g.quaternion).invert());
       gMat.uniforms.uTime.value = t;

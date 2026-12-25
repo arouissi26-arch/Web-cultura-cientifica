@@ -4,6 +4,10 @@ import { W } from '../core/world.js';
 import { createTerra } from './terra.js';
 import { createEuropa } from './europa.js';
 import { createJupiter, createSaturn } from './gegants.js';
+import { createHuygens } from './huygens.js';
+import { createCamp } from './europa-camp.js';
+import { createEspectre } from './espectre.js';
+import { createFils } from '../core/fils.js';
 import { createCassini } from './cassini.js';
 import { createEncelad, createIo, createTita } from './llunes.js';
 
@@ -111,7 +115,28 @@ export function createOceans(engine, { onGra } = {}) {
   const encelad = createEncelad(engine, SUN);
   const tita = createTita(engine, SUN);
   const nau = createCassini(engine, encelad.solSud, onGra);
+  const huygens = createHuygens(engine);
+  group.add(huygens.group, huygens.capsula);
   group.add(io.group, saturn.sys, encelad.group, tita.group, nau.group);
+
+  // ── Camp magnètic, òrbita ovalada i espectre ──────────────
+  const camp = createCamp(engine);
+  group.add(camp.group);
+  // Òrbita d'Europa vista des d'un punt que gira amb ella: una el·lipse petita (epicicle). Excentricitat, molt exagerada
+  const EXC = 3;
+  const aJ = W.JUP.clone().sub(W.EU).normalize(), deC = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), aJ).normalize().add(new THREE.Vector3(0, 0.55, 0)).normalize(); // inclinada, perquè es vegi l'oval
+  const orb = createFils(1, 97, { gruix: 0.05 });
+  orb.mat.uniforms.uK.value = 0;
+  for (let i = 0; i < 97; i++) {
+    const a = (i / 96) * Math.PI * 2;
+    const v = new THREE.Vector3().addScaledVector(aJ, EXC * Math.cos(a)).addScaledVector(deC, 2 * EXC * Math.sin(a));
+    orb.p.set([v.x, v.y, v.z], i * 3);
+  }
+  orb.puja();
+  orb.color[0].set(0.6, 0.85, 1, 1);
+  group.add(orb.mesh);
+  const espectre = createEspectre(engine, engine.taller.m.webb);
+  group.add(espectre.group);
 
   // ── La Terra i el pas d'Europa Clipper ────────────────────
   const terra = createTerra(engine, SUN);
@@ -122,24 +147,35 @@ export function createOceans(engine, { onGra } = {}) {
     anchors,
     terra,
     nau,
+    encelad,
+    espectre,
+    huygens,
     // quiet: imatge final sense animació (captures del mode segur)
     quiet: false,
     // per a scripts/planetes.cjs: cada astre amb l'angle i la llum d'una foto real
-    prova: { sol: SUN, europa: europaSphere, io: io.group, encelad: encelad.group, saturn: saturn.sys, solSaturn: saturn.sol, jupiter: jupiter.mesh, tita: tita.group, terra: terra.group },
+    prova: { sol: SUN, europa: europaSphere, io: io.group, encelad: encelad.lluna, saturn: saturn.sys, solSaturn: saturn.sol, jupiter: jupiter.mesh, tita: tita.group, terra: terra.group },
     update(t, dt, P, camera) {
-      terra.update(dt, P);
+      terra.update(dt, P, camera);
       jupiter.update(t, dt, P, camera);
       saturn.update(t, P, camera);
       io.update(t, P);
-      encelad.update(t, P);
+      encelad.update(t, P, camera);
+      camp.update(t, P);
+      espectre.update(t, dt, P, camera);
       nau.update(t, dt, P);
+      huygens.update(t, P, camera);
       tita.update(t, dt, P, camera, this.quiet);
       capMat.uniforms.uTime.value = t;
 
       eu.update(P);
       europaSphere.quaternion.premultiply(tideQ); // la superfície no gira amb l'eix de la marea
       // Estirament exagerat: fins al 18 % del radi (el real serien desenes de metres en 1.561 km)
-      const st = 1 + P.tide * 0.18 * (0.5 - 0.5 * Math.cos(t * 1.7));
+      // S'estira més quan és a prop de Júpiter (perigeu de l'el·lipse) i menys quan n'és lluny
+      const M = t * 0.85;
+      europa.position.copy(W.EU).addScaledVector(aJ, P.tide * EXC * Math.cos(M)).addScaledVector(deC, P.tide * 2 * EXC * Math.sin(M));
+      orb.mesh.visible = P.tide > 0.02;
+      orb.mat.uniforms.uK.value = P.tide * 0.5;
+      const st = 1 + P.tide * 0.2 * (0.5 + 0.5 * Math.cos(M));
       tideG.scale.set(st, 1 / Math.sqrt(st), 1 / Math.sqrt(st));
       // El pla avança des de fora (d = 1) fins al centre (d = 0)
       const d = 1.01 - P.europaCut * 1.01;

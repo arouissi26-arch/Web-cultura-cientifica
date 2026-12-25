@@ -64,6 +64,8 @@ const Q = 0.55;
       const r = {};
       const e = U.anchors.europa;
       if (U.scenes.ch1.group.visible && e) r.europa = { x: e.x / w, y: e.y / h, r: e.r / h };
+      const h9 = U.anchors.tita;
+      if (h9) r.tita = { x: h9.x / w, y: h9.y / h, r: h9.r / h };
       const b = U.scenes.ch3.screen;
       if (U.scenes.ch3.group.visible && b && b.on) r.bh = { x: b.x / w, y: b.y / h, r: b.r / h };
       if (U.P.sgra > 0.02) r.cols = U.compareCols.map((c) => ({ x: parseFloat(c.style.left) / w, y: parseFloat(c.style.top) / h }));

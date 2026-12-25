@@ -1,4 +1,5 @@
 import { W, at } from './world.js';
+import { HU_CAM, HU_FOV } from './huygens-cam.js';
 
 // ─────────────────────────────────────────────────────────────
 //  Storyboard: càmera, paràmetres d'escena i so de cada beat.
@@ -21,9 +22,13 @@ export const P0 = {
   euTara: 0, // Europa girada amb Tara Regio al centre
   tide: 0, // marea d'Europa: estirament exagerat cap a Júpiter (metàfora)
   io: 0, // Io i els seus volcans
+  co2: 0, // la llum d'Europa entra al Webb i s'obre en colors
+  enDos: 0, // Encèlad oberta, al costat d'una de sense oceà
   enSud: 0, // Encèlad vist des del pol sud, a contrallum
   ti: 1, // Tità, visible
   tiIR: 0, // Tità: engega l'escombrat de llum visible a infraroig
+  hu: 0, // descens de la Huygens (0 → 1)
+  huOn: 0, // 1: som dins de la boira de Tità
   geyser: 0,
   haze: 0,
   hazeHue: 0,
@@ -52,7 +57,10 @@ export const P0 = {
   bloom: 0.1,
   chirp: 0,
   dim: 0, // enfosqueix l'escena darrere textos llargs (llegenda, mites)
-  ifo: 0, // interferòmetre de LIGO (vista zenital)
+  ifo: 0, // LIGO en 3D: visible
+  kn: 0, // kilonova
+  eht: 0, // la Terra amb els observatoris de l'EHT
+  li: 0, // LIGO: viatge amb la llum (0 → 1)
   blur: 0, // forat negre a la resolució de l'EHT
   face: 0, // forat negre vist de cara (com M87*)
   grain: 1, // gra de pel·lícula (0 al forat negre: la sombra ha de ser negra de debò)
@@ -90,18 +98,18 @@ export const STORY = {
   },
   'europa-co2': {
     dur: 3.4,
-    cam: { p: [-4.2, 1.4, 20.9], l: [0, 0, 0], fov: 38, s: [0.45, 0] },
-    params: { tide: 0, jup: 0, io: 0 },
+    cam: { p: [-7.4, 2.45, 36.6], l: [0, 0, 0], fov: 38, s: [0.6, 0.4] },
+    params: { tide: 0, jup: 0, io: 0, co2: 1 },
   },
   encelad: {
     dur: 5.2, audio: 'ice', ease: 'expo.inOut', whoosh: true,
-    cam: { via: at(W.EN, 40, 14, 120), p: at(W.EN, -1.5, 0.8, 11), l: W.EN.toArray(), fov: 38, s: [0.4, 0] },
-    params: { sat: 1 },
+    cam: { via: at(W.EN, 40, 14, 120), p: at(W.EN, -2.05, 1.1, 15), l: W.EN.toArray(), fov: 38, s: [0.7, 0.04] },
+    params: { sat: 1, co2: 0, enDos: 1 },
   },
   gueisers: {
     dur: 3.4, audio: 'geyser', cue: 'geyser',
     cam: { p: at(W.EN, 1.2, -1.0, 10.6), l: at(W.EN, 0, -1.3, 0), fov: 38, s: [0.42, 0] },
-    params: { geyser: 1, enSud: 1, sat: 0 },
+    params: { geyser: 1, enSud: 1, sat: 0, enDos: 0 },
   },
   'mite-vida': {
     dur: 2.6,
@@ -114,11 +122,26 @@ export const STORY = {
     cam: { via: at(W.TI, 18, 7, 36), p: at(W.TI, 1.5, 3.0, 31), l: W.TI.toArray(), fov: 40, s: [0.44, 0] },
     params: { geyser: 0, pal: 1, skyI: 0.9, dim: 0, ti: 1, tiIR: 1 },
   },
+  // La Huygens: es deixa anar, baixa amb el paracaigudes i toca terra. Acaba amb l'enquadrament de la foto real
+  huygens: {
+    dur: 13, seg: 'descent', ease: 'none',
+    cam: {
+      shots: [
+        { at: 0, p0: at(W.TI, 1.5, 3.0, 31), p1: at(W.TI, 1.3, 2.7, 27.5), l0: W.TI.toArray(), f0: 40, f1: 36, s: [0.44, 0], ease: 'power1.inOut' },
+        { at: 0.3, p0: at(W.HU, 3.2, 298.4, 14.2), p1: at(W.HU, 5.2, 299.2, 12.2), l0: at(W.HU, 0, 304.6, 0), l1: at(W.HU, 0, 304.2, 0), f0: 58, s: [0.4, 0], ease: 'none' },
+        { at: 0.62, p0: at(W.HU, -4, 190, 46), p1: HU_CAM.p, l0: at(W.HU, 0, 0, -30), l1: HU_CAM.l, f0: 58, f1: HU_FOV, s: [0.42, 0], ease: 'expo.out' },
+      ],
+      ...HU_CAM, fov: HU_FOV, s: [0.42, 0],
+    },
+    params: { hu: 1 },
+    track: [{ at: 0.3, d: 0.004, p: { huOn: 1, ti: 0 }, ease: 'none' }],
+    calls: [[0.3, 'chute'], [0.985, 'touch']],
+  },
   clipper: {
     // Un altre lloc i un altre dia: tall net, sense travessar Saturn. Al cel, només la Terra
     dur: 4.2, jump: true, fadeIn: true,
     cam: { p: at(W.EA, 12.8, 6, 74), l: W.EA.toArray(), fov: 40, s: [0.44, -0.2] },
-    params: { earth: 1, haze: 0, skyI: 1, ti: 0, tiIR: 0 },
+    params: { earth: 1, haze: 0, skyI: 1, ti: 0, tiIR: 0, hu: 0, huOn: 0 },
   },
 
   // ── Capítol 2 ──
@@ -135,20 +158,35 @@ export const STORY = {
     track: [{ at: 0, d: 0.45, p: { grid: 0 }, ease: 'power1.out' }],
   },
   weber: { dur: 2.4, cam: { p: at(W.G, 30, 30, 60), l: at(W.G, 0, -5, 0), fov: 44 }, params: { dim: DIM, ns: 0, grid: 0.6 } },
+  // La càmera viatja amb la llum: làser, divisor, 4 km de tub, mirall, tornada i la L sencera
   ligo: {
-    dur: 3.6,
-    cam: { p: at(W.G, 0, 90, 24), l: at(W.G, 0, 0, 2), fov: 40 },
-    params: { dim: 0.7, ifo: 1, grid: 0.25 },
+    dur: 15, seg: 'ligo', ease: 'none', jumpIn: true,
+    cam: {
+      shots: [
+        { at: 0, p0: at(W.LI, -6.2, 1.5, 4.6), p1: at(W.LI, -1.6, 0.75, 2.5), l0: at(W.LI, -3.9, 0, 0), l1: at(W.LI, 0.1, 0, 0), f0: 40, s: [0.3, 0], ease: 'power1.inOut' },
+        { at: 0.24, p0: at(W.LI, 2, 0.12, 90.16), p1: at(W.LI, 316.6, 0.1, 90.2), l0: at(W.LI, 40, 0, 90), l1: at(W.LI, 322, 0, 90), f0: 62, f1: 46, s: [0.24, 0], ease: 'power2.inOut' },
+        { at: 0.565, p0: at(W.LI, 316, 0.12, 90.16), p1: at(W.LI, 6, 0.12, 90.16), l0: at(W.LI, 290, 0, 90), l1: at(W.LI, -30, 0, 90), f0: 62, s: [0.24, 0], ease: 'power3.in' },
+        { at: 0.72, p0: at(W.LI, 1.6, 0.9, 3.4), p1: at(W.LI, 14.5, 11.5, 19), l0: at(W.LI, 0, 0, 0), l1: at(W.LI, 2.4, 0, -0.6), f0: 40, f1: 40, s: [0.4, -0.2], ease: 'power2.inOut' },
+      ],
+      p: at(W.LI, 14.5, 11.5, 19), l: at(W.LI, 2.4, 0, -0.6), fov: 40, s: [0.4, -0.2],
+    },
+    params: { li: 1 },
+    track: [{ at: 0, d: 0.002, p: { ifo: 1, dim: 0, grid: 0, bloom: 0.5, skyI: 0, stars: 0, chroma: 0.05 }, ease: 'none' }],
+    calls: [[0.02, 'laser'], [0.2, 'laser'], [0.55, 'mirall']],
   },
   fusio: {
     dur: 3.4,
     cam: { p: at(W.G, 0, 40, 52), l: at(W.G, 0, -7, 0), fov: 46, s: [0.42, 0.42] },
-    params: { ifo: 0, grid: 1, chirp: 1 },
+    params: { ifo: 0, li: 0, grid: 1, chirp: 1, bloom: 1.1, skyI: 0.7, stars: 1, chroma: 0.3 },
   },
   dades: { dur: 2.6, cam: { p: at(W.G, -24, 20, 52), l: at(W.G, 16, -6, 0), fov: 44 }, params: { dim: 0.5 } },
-  gw170817: { dur: 3.2, cam: { p: at(W.G, 0, 82, 26), l: at(W.G, 0, -12, -4), fov: 44, s: [0.42, 0] }, params: { chirp: 0, dim: 0 } },
-  bicep2: { dur: 2.4, cam: { p: at(W.G, 10, 70, 40), l: at(W.G, 0, -12, -4), fov: 44 }, params: { dim: DIM } },
-  'ones-avui': { dur: 3.4, cam: { p: at(W.G, 32, 24, 52), l: at(W.G, 0, -6, 0), fov: 44, s: [0.42, 0] }, params: { dim: 0 } },
+  gw170817: {
+    dur: 4.0, jump: true, fadeIn: true,
+    cam: { p: at(W.KN, 2.6, 4.4, 20), l: W.KN.toArray(), fov: 42, s: [0.42, 0] },
+    params: { chirp: 0, dim: 0, grid: 0, kn: 1, skyI: 0.6, bloom: 0.8 },
+  },
+  bicep2: { dur: 2.4, cam: { p: at(W.KN, 2.6, 4.4, 20), l: W.KN.toArray(), fov: 44 }, params: { dim: DIM } },
+  'ones-avui': { dur: 3.4, cam: { p: at(W.G, 32, 24, 52), l: at(W.G, 0, -6, 0), fov: 44, s: [0.42, 0] }, params: { dim: 0, kn: 0, grid: 1 } },
 
   // ── Capítol 3 ──
   // Arribada: primer només una estrella de fons deformada (no hi ha disc: «no es veu»)
@@ -170,8 +208,6 @@ export const STORY = {
     params: { jet: 1 },
     track: [{ at: 0.05, d: 0.7, p: { disk: 1 }, ease: 'power2.inOut' }],
   },
-  // Òrbita: de cantell a vist des de dalt (com veiem M87*)
-  eht: { dur: 6.5, ease: 'power2.inOut', cam: { p: at(W.B, 11, 40, 27), l: W.B.toArray(), fov: 40, s: [0.46, 0] }, params: { jet: 0 } },
   // Caiguda (inspirada en la visualització de NASA Goddard, 2024): aberració, blueshift, l'horitzó
   caiguda: {
     dur: 9.0, audio: 'falling', seg: 'fall', ease: 'none', camEase: 'power2.in',
@@ -189,10 +225,16 @@ export const STORY = {
     params: { fade: 1, chroma: 0.12, trauma: 0 },
     after: { fall: 0 },
   },
+  // Del negre de l'horitzó surt la Terra de nit: com es fotografia una cosa tan petita?
+  eht: {
+    dur: 4.4, jump: true, fadeIn: true, ease: 'power2.inOut',
+    cam: { p: at(W.EH, 0, 0, 74), l: W.EH.toArray(), fov: 32, s: [0.16, -0.04] },
+    params: { eht: 1, disk: 0, lens: 0, bgStar: 0, skyI: 0.2, stars: 0.7, chroma: 0.05, bloom: 0.5 },
+  },
   m87: {
     dur: 4.2, audio: 'ring', jump: true,
     cam: { p: at(W.B, 0, 52, 15.9), l: W.B.toArray(), fov: 30, s: [0.42, 0] },
-    params: { face: 1, skyI: 0.08, stars: 0.4, chroma: 0.1, bgStar: 0 },
+    params: { eht: 0, face: 1, disk: 1, lens: 1, skyI: 0.08, stars: 0.4, chroma: 0.1, bgStar: 0, bloom: 0.3 },
     fadeIn: true,
   },
   'mites-fn': { dur: 2.2, cam: { p: at(W.B, 0, 56, 17.1), l: W.B.toArray(), fov: 30 }, params: { dim: 0.45 } },

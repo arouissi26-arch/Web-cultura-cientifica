@@ -18,11 +18,16 @@ export const W = {
   TI: new Vector3(36, 30, -700),
   TI_R: 9,
 
+  HU: new Vector3(2400, 0, -700), // el terra de Tità, on va baixar la Huygens (1 = 1 metre)
+
   // Lluny de tot: a l'escena de Clipper només hi ha la Terra (ni Saturn ni Tità al darrere)
   EA: new Vector3(900, 0, -700),
   EA_R: 12,
 
   G: new Vector3(0, -12, -1650), // malla de l'espai-temps
+  LI: new Vector3(1500, 0, -1650), // LIGO, en una sala a part
+  EH: new Vector3(-1600, 0, -2650), // la Terra amb els observatoris de l'EHT
+  KN: new Vector3(-1500, 0, -1650), // kilonova GW170817
   B: new Vector3(0, 0, -2650),   // forat negre amb disc
   R: new Vector3(0, 0, -3000),   // anells de M87* i Sgr A*
   D: new Vector3(0, 0, -3900),   // camp profund
