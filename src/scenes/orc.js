@@ -12,22 +12,27 @@ export function createOrc(engine) {
   g.position.copy(W.OR);
   const u = { uT: { value: 0 }, uK: { value: 0 }, uC: { value: 0 }, uR: { value: 1 }, uO: { value: new THREE.Vector3() } };
   const bola = new THREE.Mesh(new THREE.SphereGeometry(1.12, 48, 32), new THREE.ShaderMaterial({
-    side: THREE.BackSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: u, defines: { PASSOS: engine.lowQuality ? 13 : engine.tier.aa === 'msaa' ? 60 : 40 },
+    side: THREE.BackSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: u, defines: { PASSOS: engine.lowQuality ? 10 : engine.tier.aa === 'msaa' ? 22 : 16 },
     vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: /* glsl */ `
       ${NOISE}
       uniform float uT; uniform float uK; uniform float uC; uniform float uR; uniform vec3 uO; varying vec3 vP;
       void main(){
         vec3 d = normalize(vP - uO), o = uO;
-        float b = dot(o, d), c = dot(o, o) - 1.166, h = b * b - c; if (h < 0.0) discard; h = sqrt(h);
-        float t0 = max(-b - h, 0.0), t1 = -b + h, st = (t1 - t0) / float(PASSOS);
-        float t = t0 + st * fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
+        // Només es recorren els trams que travessen la closca (entre els radis 0,79 i 1,02), no el buit de dins
+        float b = dot(o, d), oo = dot(o, o), h = b * b - oo + 1.0404; if (h < 0.0) discard; h = sqrt(h);
+        float hi = b * b - oo + 0.6241, k = hi > 0.0 ? sqrt(hi) : 0.0;
+        float t0 = max(-b - h, 0.0), llarg = hi > 0.0 ? h - k : h, st = 2.0 * llarg / float(PASSOS);
+        float az = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
         vec3 col = vec3(0.0);
         for (int i = 0; i < PASSOS; i++) {
-          vec3 p = o + d * t; float r = length(p); t += st;
-          if (r < 0.70 * uR || r > 1.07) continue;
-          vec3 n = p / r; float s = snoise(n * 2.6 + 3.0), s2 = snoise(p * 6.5 + uT * 0.02);
+          float q = (float(i) + az) * st, t = t0 + q + (q > llarg ? 2.0 * k : 0.0);
+          vec3 p = o + d * t; float r = length(p);
+          if (abs(r - 0.9 * uR) > 0.125) continue;
+          vec3 n = p / r; float s = snoise(n * 2.6 + 3.0);
           float R = uR * (0.90 + 0.035 * s), x = (r - R) / 0.036;
+          if (abs(x) > 2.1) continue;
+          float s2 = snoise(p * 6.5 + uT * 0.02);
           float e = exp(-x * x) * (0.62 + 0.38 * s2) * (0.75 + 0.35 * s);
           float a = atan(p.x, p.z) - 0.75;                                       // tros obert (uC: 0 tancat → 1 obert)
           float ob = 1.0 - smoothstep(uC * 0.95 - 0.02, uC * 0.95 + 0.02, abs(a)) * 1.0;

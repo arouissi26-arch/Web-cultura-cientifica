@@ -346,11 +346,14 @@ Ahora son 46 beats: `weber` y `bicep2` se han unido en `mites-ones`, y hay uno n
 
 | Gama | espaitemps | gw170817 | ligo | ones-avui | que-es | disc | frb | magnetar | peryton | webb | lrd | orc |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| Alta | 85 → 168 | 84 → 130 | 99 → 168 | 95 → 165 | 196 → 106 | 195 → 243 | 111 → 145 | 73 → 115 | 74 → 133 | 72 → 140 | 77 → 119 | 84 → sin medir |
-| Baja | 57 → 56 | 55 → 54 | 62 → 71 | 57 → 60 | 89 → 51 | 82 → 102 | 56 → 73 | 46 → 58 | 50 → 57 | 44 → 58 | 43 → 55 | 46 → 89 |
+| Alta | 85 → 168 | 84 → 130 | 99 → 168 | 95 → 165 | 196 → 106 | 195 → 243 | 111 → 145 | 73 → 115 | 74 → 133 | 72 → 140 | 77 → 119 | 84 → 223 |
+| Baja | 57 → 56 | 55 → 54 | 62 → 71 | 57 → 60 | 89 → 51 | 82 → 102 | 56 → 73 | 46 → 58 | 50 → 57 | 44 → 58 | 43 → 55 | 46 → 76 |
 
-En alta cuesta más en casi todo, hasta el doble. En baja, parecido, menos `orc`, que casi se dobla. Son medidas por software,
-con dos procesos a la vez: comparan versiones, no dicen los fps de un portátil.
+En alta cuesta más en casi todo: hasta el doble, y 2,7 veces en `orc` (llegó a 414 ms; se optimizó sin cambio visible).
+En baja, entre igual y un 30 % más, menos `orc` (65 % más). Sin equivalente en la versión original, en alta: `huygens` 337, `europa-tall` 258,
+`encelad` 237, `marees` 229, `europa-co2` 215, `mites-ones` 176, `clipper` 164 y `terra` 114. **La más pesada es `huygens`**: es la primera
+que hay que mirar en el ordenador de clase. Son medidas por software, casi todas con dos procesos a la vez: comparan versiones, no dicen los
+fps de un portátil. Si no llega, la resolución baja sola, y están `?gamma=baixa` y la tecla `S`.
 
 ### No comprobado
 - Fluidez con una tarjeta gráfica real, aspecto en un proyector y sonido en altavoces. Hay que probarlo en el ordenador de clase.
