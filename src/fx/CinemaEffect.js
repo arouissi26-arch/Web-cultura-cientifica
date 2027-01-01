@@ -1,5 +1,6 @@
 import { Effect, EffectAttribute } from 'postprocessing';
 import { Uniform, Vector2, Vector3, DataTexture, RGBAFormat, RepeatWrapping, LinearFilter } from 'three';
+import { NET } from '../core/segur.js';
 
 // Soroll fBm periòdic (es repeteix sense costures) precalculat un sol cop: la boira el mostreja
 // en lloc de calcular 6 sorolls simplex per píxel cada frame.
@@ -73,13 +74,14 @@ uniform float uChroma;
 uniform float uHaze;
 uniform vec3 uHazeColor;
 
+${NET}
 vec3 sampleScene(vec2 st, float ca){
-  if (ca < 1e-5) return texture2D(inputBuffer, st).rgb; // sense aberració: una lectura en lloc de tres
+  if (ca < 1e-5) return valorNet(texture2D(inputBuffer, st).rgb); // sense aberració: una lectura en lloc de tres
   vec2 d = st - 0.5;
   float r = texture2D(inputBuffer, 0.5 + d * (1.0 + ca)).r;
   float g = texture2D(inputBuffer, st).g;
   float b = texture2D(inputBuffer, 0.5 + d * (1.0 - ca)).b;
-  return vec3(r, g, b);
+  return valorNet(vec3(r, g, b));
 }
 
 void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor){
@@ -185,6 +187,13 @@ export class CinemaEffect extends Effect {
   }
   u(name) {
     return this.uniforms.get(name);
+  }
+}
+
+// Píxels sense valor (NaN): fora, abans de la resta de filtres (vegeu src/core/segur.js)
+export class NetejaEffect extends Effect {
+  constructor() {
+    super('NetejaEffect', `${NET} void mainImage(const in vec4 i, const in vec2 uv, out vec4 o){ o = vec4(valorNet(i.rgb), i.a); }`);
   }
 }
 

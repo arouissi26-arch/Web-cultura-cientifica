@@ -1,4 +1,5 @@
 import { sorollLlegit } from './core/soroll3.js';
+import { materialsSegurs } from './core/segur.js';
 import { createUll } from './core/ull.js';
 import './styles/main.css';
 import gsap from 'gsap';
@@ -146,6 +147,7 @@ async function boot() {
     scenes.ch3.hooks.onExit = () => document.body.classList.remove('bh-inside');
     for (const s of Object.values(scenes)) engine.scene.add(s.group);
     if (lowQuality && !query.has('calculat')) sorollLlegit(engine.scene); // ?calculat: el soroll es calcula com a les altres gammes (per comparar)
+    materialsSegurs(engine.scene); // després del soroll: cap shader pot donar un píxel sense valor
   }
   // Fotos reals i moments en temps real (barrids, zoom del Webb, EHT, FRB, Pale Blue Dot)
   const photos = createPhotos(BEATS);

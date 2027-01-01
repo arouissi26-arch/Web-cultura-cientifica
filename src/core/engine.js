@@ -14,7 +14,8 @@ import {
   SMAAPreset,
   FXAAEffect,
 } from 'postprocessing';
-import { CinemaEffect, FosaEffect } from '../fx/CinemaEffect.js';
+import { CinemaEffect, FosaEffect, NetejaEffect } from '../fx/CinemaEffect.js';
+import { NET } from './segur.js';
 
 // Motor de render: un únic renderer, una única càmera, una única escena.
 // Soroll de valor 1D suau (interpolació quíntica): el temblor sense salts ni freqüències altes
@@ -50,7 +51,8 @@ export function createEngine(canvas, { reducedMotion = false, tier, noShake = fa
   renderer.toneMapping = THREE.NoToneMapping; // el to el fa ToneMappingEffect
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.05, 9000);
+  // Fins a 20000: a «vora» la càmera és a 12000 de l'esfera de l'univers; amb 9000 el límit de dibuix li mossegava el contorn
+  const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.05, 20000);
 
   // ── Postprocessat ─────────────────────────────────────────
   // Antialiàsing: 4 mostres per píxel a la gamma alta, SMAA (un filtre d'imatge, més barat) a la
@@ -77,6 +79,11 @@ export function createEngine(canvas, { reducedMotion = false, tier, noShake = fa
     radius: 0.78,
     levels: tier.bloomLevels,
   });
+  // El filtre de claror és el que escampa un píxel sense valor (NaN) per mitja pantalla: se'l treu abans d'entrar-hi
+  const lum = bloom.luminancePass.fullscreenMaterial;
+  lum.fragmentShader = lum.fragmentShader.replace('varying vec2 vUv;', NET + 'varying vec2 vUv;').replace('vec4 texel=texture2D(inputBuffer,vUv);', '$&texel.rgb=valorNet(texel.rgb);');
+  if (!lum.fragmentShader.includes('texel.rgb=valorNet')) console.error('El filtre de claror ha canviat: falta la neteja de valors');
+  lum.needsUpdate = true;
   if (tier.low) {
     // Gamma baixa: la claror es calcula a la meitat de resolució, i amb un nivell menys perquè tingui la mateixa amplada.
     // És una taca difusa: no es nota, i era la meitat del cost dels filtres
@@ -92,9 +99,10 @@ export function createEngine(canvas, { reducedMotion = false, tier, noShake = fa
   grain.blendMode.opacity.value = 0.14;
   // Gamma baixa: FXAA, el filtre més barat (una lectura a les zones llises, unes quantes a les vores)
   const smaa = tier.aa === 'smaa' ? new SMAAEffect({ preset: SMAAPreset.MEDIUM }) : tier.aa === 'fxaa' ? new FXAAEffect() : null;
+  const neteja = new NetejaEffect();
   // El filtre necessita la imatge ja comprimida a 0–1: va en una passada pròpia, després del to
-  if (smaa) composer.addPass(new EffectPass(camera, bloom, fosa, tone, vignette));
-  const last = smaa ? [smaa] : [bloom, fosa, tone, vignette];
+  if (smaa) composer.addPass(new EffectPass(camera, neteja, bloom, fosa, tone, vignette));
+  const last = smaa ? [smaa] : [neteja, bloom, fosa, tone, vignette];
   if (tier.grain) last.push(grain);
   const finalPass = new EffectPass(camera, ...last);
   // Tramat (dithering) a la sortida de 8 bits: sense franges als degradats foscos del forat negre

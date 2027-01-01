@@ -510,3 +510,22 @@ en un Chromebook serán otros, y el porcentaje también puede cambiar. La máqui
 
 **Comprobado:** las 46 pantallas comparadas antes/después; los 46 beats avanzando, retrocediendo y saltando, 0 errores; las escenas tocadas, también en gama media, alta y modo seguro, 0 errores.
 **Sin comprobar:** sigue sin probarse en un Chromebook.
+
+## 12. Dos fallos vistos en un ordenador real (vídeos)
+
+**1. Pantalla negra a bloques en el púlsar.** El 3D desaparecía y solo asomaban trozos rectangulares; el texto seguía.
+- Causa: en el borde de una forma, un shader hacía `pow()` de un número negativo por una milésima. Cada tarjeta gráfica responde algo distinto: unas, cero; otras, «no es un número» (NaN).
+  El filtro de brillo extiende ese píxel y tapa la pantalla. El emulador con el que se había revisado todo responde cero: por eso no se vio.
+- Alcance: imitando una tarjeta estricta, salía también en otros 12 puntos en gama baja (`encelad`, `europa-tall`, `marees`, `europa-co2`, `ligo`, `mites-fn`, `frb`, `magnetar`, `peryton`, `orc`, `vora`, `c4`).
+- Arreglo: `src/core/segur.js` cambia esas operaciones por versiones que siempre dan un número, en todos los shaders. Segunda barrera en los filtros: un píxel sin valor queda negro y no se extiende.
+- Herramienta nueva: `scripts/valors.cjs` imita la tarjeta estricta y busca esos píxeles. Hay que pasarla si se toca un shader.
+
+**2. Contorno dentado en la esfera del universo (`vora`).** La cámara está a unas 12.000 unidades y el límite de dibujo era 9.000: se comía el borde. Ahora es 20.000.
+Este sí se veía en las capturas de revisión y se pasó por alto.
+
+**Comprobado:** 46 beats con la tarjeta imitada, en gama baja y alta: 0 píxeles sin valor. Con un NaN metido a propósito, la versión anterior se queda negra como en el vídeo y la nueva mantiene la escena.
+Píxel a píxel, con y sin arreglo sobre el mismo fotograma, los 46 puntos en gama baja son iguales salvo píxeles sueltos de borde y `vora` (que es lo que se quería cambiar).
+Esa comparación sirvió: la primera versión del arreglo rellenaba de blanco el agujero negro de `lrd`, y se corrigió.
+Los 46 beats avanzando, retrocediendo y saltando, 0 errores (pasado antes de esa última corrección, que solo toca `pow(x, 2.0)`).
+Coste, con el mismo fotograma: 101 → 102 ms (huygens), 82 → 83 (disc), 39 → 39 (gw170817).
+**Sin comprobar:** no se ha vuelto a probar en el ordenador del vídeo.
