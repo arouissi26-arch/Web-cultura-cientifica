@@ -156,7 +156,7 @@ Les 15 respostes repeteixen dades de les taules. Comprovacions afegides:
 | «Vuit telescopis» de l'EHT el 2017 | ESO eso1907: vuit radiotelescopis | O | Correcte |
 | «En un forat petit, les marees t'haurien trencat molt abans» | NASA SVS 14576 | O | Correcte |
 | LRD: «un sol objecte i hi ha altres explicacions» | NASA, 10/6/2026 | O | Correcte |
-| «Cap imatge generada que es faci passar per real» | Revisat `media.js`: 25 fotos amb autor, llicència i enllaç | O | Correcte |
+| «Cap imatge generada que es faci passar per real» | Revisat `media.js`: 25 fotos amb autor i enllaç, i la llicència de cada grup | O | Correcte |
 
 ## El que s'ha tret
 

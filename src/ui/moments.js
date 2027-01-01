@@ -184,6 +184,7 @@ function preguntes(layer, beat, items) {
 // Forat negre: nítid (simulació) → borrós (resolució de l'EHT) → imatge real de M87*
 function m87(layer, beat, until, bh) {
   const M = MEDIA['eht-m87-square'];
+  let sortida = null;
   return base({
     id: 'm87',
     from: beat.id,
@@ -204,11 +205,13 @@ function m87(layer, beat, until, bh) {
       m.tl = tl;
     },
     onEnter() {
-      gsap.killTweensOf(bh);
+      // Només s'atura la sortida pendent. (Abans es feia killTweensOf(bh), que també matava els passos d'aquest moment:
+      // el desenfocament no es veia mai i, en tornar-hi, el forat es continuava calculant sota la foto.)
+      sortida?.kill();
     },
     onLeave() {
       // La simulació nítida no torna fins que la foto ja s'ha fos
-      gsap.to(bh, { blur: 0, real: 0, duration: 0.3, delay: 1.3 });
+      sortida = gsap.to(bh, { blur: 0, real: 0, duration: 0.3, delay: 1.3, overwrite: false });
     },
   });
 }

@@ -21,17 +21,17 @@ export function createBlackHole(engine, { ull } = {}) {
   const GIR = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.04, 0, 0.1)); // el disc, una mica inclinat
 
   // ── Resolució de l'EHT: la mateixa simulació, desenfocada com la veuria el telescopi ─────
-  const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false });
+  const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
   const bScene = new THREE.Scene(), bCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const blurMat = new THREE.ShaderMaterial({
     depthTest: false, depthWrite: false,
-    uniforms: { uTex: { value: rt.texture }, uInv: { value: new THREE.Vector2() }, uR: { value: 0 }, uK: { value: 1 } },
+    uniforms: { uTex: { value: rt.texture }, uInv: { value: new THREE.Vector2() }, uR: { value: 0 }, uK: { value: 1 }, uLod: { value: 0 } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 1.0, 1.0); }',
     fragmentShader: /* glsl */ `
-      uniform sampler2D uTex; uniform vec2 uInv; uniform float uR; uniform float uK; varying vec2 vUv;
-      void main(){ // gaussiana: espiral daurada de 32 mostres
-        vec3 a = texture2D(uTex, vUv).rgb; float s = 1.0;
-        for (int i = 1; i <= 32; i++) { float f = float(i), r = sqrt(f / 32.0) * 2.3, t = f * 2.39996, w = exp(-0.5 * r * r); a += texture2D(uTex, vUv + vec2(cos(t), sin(t)) * r * uR * uInv).rgb * w; s += w; }
+      uniform sampler2D uTex; uniform vec2 uInv; uniform float uR; uniform float uK; uniform float uLod; varying vec2 vUv;
+      void main(){ // gaussiana: espiral daurada de 32 mostres, cada una ja suavitzada (mipmap) perquè no es vegin els buits
+        vec3 a = textureLod(uTex, vUv, uLod).rgb; float s = 1.0;
+        for (int i = 1; i <= 32; i++) { float f = float(i), r = sqrt(f / 32.0) * 2.3, t = f * 2.39996, w = exp(-0.5 * r * r); a += textureLod(uTex, vUv + vec2(cos(t), sin(t)) * r * uR * uInv, uLod).rgb * w; s += w; }
         gl_FragColor = vec4(a / s * uK, 1.0);
       }`,
   });
@@ -107,7 +107,19 @@ export function createBlackHole(engine, { ull } = {}) {
         }
       } else rc = 99;
       forat.mesh.visible = blurQ.visible = false;
+      // On és el forat a la pantalla: la foto real s'hi col·loca a sobre. Cal saber-ho encara que la simulació ja no es dibuixi
+      // (si no, en saltar directament a M87* la foto quedava sense col·locar)
       screen.on = false;
+      if (P.lens > 0.5 && P.fade < 0.995) {
+        camera.updateMatrixWorld();
+        up.set(0, 1, 0).applyQuaternion(camera.quaternion);
+        c0.copy(W.B).project(camera);
+        c1.copy(W.B).addScaledVector(up, BH_SHADOW).project(camera);
+        screen.x = ((c0.x + 1) / 2) * window.innerWidth;
+        screen.y = ((1 - c0.y) / 2) * window.innerHeight;
+        screen.r = (Math.abs(c1.y - c0.y) / 2) * window.innerHeight;
+        screen.on = c0.z < 1;
+      }
       if (on) {
         const U = forat.U;
         U.uClock.value = clock;
@@ -123,12 +135,6 @@ export function createBlackHole(engine, { ull } = {}) {
         up.set(0, 1, 0).applyQuaternion(camera.quaternion);
         c1.set(1, 0, 0).applyQuaternion(camera.quaternion);
         U.uStarD.value.copy(sd).addScaledVector(up, 0.016).addScaledVector(c1, -0.010).normalize();
-        c0.copy(W.B).project(camera);
-        c1.copy(W.B).addScaledVector(up, BH_SHADOW).project(camera);
-        screen.x = ((c0.x + 1) / 2) * window.innerWidth;
-        screen.y = ((1 - c0.y) / 2) * window.innerHeight;
-        screen.r = (Math.abs(c1.y - c0.y) / 2) * window.innerHeight;
-        screen.on = c0.z < 1;
         if (mstate.blur > 0.004) {
           const r = engine.renderer, k = 1 - 0.65 * suau(0, 0.5, mstate.blur);
           r.getDrawingBufferSize(buf);
@@ -145,6 +151,7 @@ export function createBlackHole(engine, { ull } = {}) {
           // Feix de l'EHT: ~20 µas (FWHM) per a un anell de ~42 µas de diàmetre → σ ≈ 0,42 del radi (EHT, L4, 2019)
           blurMat.uniforms.uInv.value.set(1 / window.innerWidth, 1 / window.innerHeight);
           blurMat.uniforms.uR.value = mstate.blur * screen.r * 0.42;
+          blurMat.uniforms.uLod.value = Math.max(0, Math.log2(Math.max(1e-3, (blurMat.uniforms.uR.value * 0.8 * w) / window.innerWidth)));
           blurMat.uniforms.uK.value = 1 - mstate.real;
           blurQ.visible = true;
         } else forat.mesh.visible = true;

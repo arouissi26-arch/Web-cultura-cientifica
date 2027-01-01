@@ -170,7 +170,7 @@ export function createForat(engine) {
   };
   const mat = new THREE.ShaderMaterial({
     depthTest: false, depthWrite: false,
-    defines: { CAPES: 3, SUB: low ? 4 : 6 },
+    defines: { CAPES: low ? 1 : 3, DENS: low ? '0.05' : '0.12', SUB: low ? 3 : 6 }, // gamma baixa: una sola capa de gas (20 % menys de feina, mateix aspecte)
     uniforms: U,
     // Triangle de pantalla completa: la direcció de cada raig surt de la càmera real (amb el seu desplaçament òptic)
     vertexShader: /* glsl */ `
@@ -288,7 +288,7 @@ export function createForat(engine) {
           float r2 = max(dot(hp, hp), 1.0);
           vec2 gx = vec2((hp.x * hx.y - hp.y * hx.x) / r2 / TAU, dot(hp, hx) / r2 / LSP), gy = vec2((hp.x * hy.y - hp.y * hy.x) / r2 / TAU, dot(hp, hy) / r2 / LSP);
           for (int j = 0; j < CAPES; j++) {
-            float h = float(1 - j);
+            float h = float(CAPES / 2 - j);
             float f = base - asin(clamp(0.026 * h / M, -0.95, 0.95));
             if (f <= 0.0) continue;
             float u = traj(x, f);
@@ -297,7 +297,7 @@ export function createForat(engine) {
             vec3 p = cos(f) * e1 + sin(f) * e2;
             vec3 n = gas(atan(p.z, p.x), v, 5.2 / (r * sqrt(r)), gx, gy, h == 0.0 ? -1.0 : 2.5);
             float vora = smoothstep(RIN - 0.03, RIN + 0.35, r) * (1.0 - smoothstep(mix(0.45, 0.18, uFace), 1.0, v + 0.16 * (n.b - 0.5)));
-            float den = h == 0.0 ? n.r * 1.25 - 0.12 : (n.b - 0.47) * 1.9;
+            float den = h == 0.0 ? n.r * 1.25 - DENS : (n.b - 0.47) * 1.9;
             float a = (1.0 - exp(-max(den, 0.0) * (h == 0.0 ? 4.2 : 1.6))) * vora;
             a *= mix(1.0, 0.93 - 0.3 * v, step(0.5, 1.0 - abs(h)));
             float g = gDisc(r, bz) * gobs;

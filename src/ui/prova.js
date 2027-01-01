@@ -12,11 +12,11 @@ const n1 = (v) => v.toFixed(1).replace('.', ',');
 export function consell({ mitjana, lents, gamma, segur }) {
   if (segur) return { to: 'mal', t: 'USEU EL MODE SEGUR', d: 'El 3D no funciona en aquest ordinador. Es veuran vídeos i imatges fixes.' };
   if (gamma === 'baixa') {
-    if (mitjana >= 24 && lents <= 2) return { to: 'be', t: 'VA PERFECTO', d: 'Obriu-la com sempre.' };
+    if (mitjana >= 24 && lents <= 2) return { to: 'be', t: 'VA BÉ', d: 'Obriu-la com sempre.' };
     if (mitjana >= 15) return { to: 'mig', t: 'ES POT FER SERVIR, PERÒ VA JUSTA', d: 'Tanqueu la resta de pestanyes, endolleu el carregador i repetiu la prova. Si es veu a batzegades, tecla S: mode segur.' };
     return { to: 'mal', t: 'USEU EL MODE SEGUR', d: 'Premeu S a la pantalla d\'inici: vídeos i imatges fixes, amb els mateixos textos i sons.' };
   }
-  if (mitjana >= 40 && lents <= 2) return { to: 'be', t: 'VA PERFECTO', d: 'Obriu-la com sempre.' };
+  if (mitjana >= 40 && lents <= 2) return { to: 'be', t: 'VA BÉ', d: 'Obriu-la com sempre.' };
   return { to: 'mig', t: 'OBRIU-LA EN GAMMA BAIXA', d: 'Afegiu ?gamma=baixa al final de l\'adreça, o premeu B a la pantalla d\'inici. Després, repetiu la prova.' };
 }
 

@@ -1272,15 +1272,15 @@ body[data-espera='fusio'] #chirp, body[data-espera] #photos { visibility: hidden
 #prova { position: fixed; inset: 0; z-index: 90; pointer-events: none; color: #fff; }
 .prova__barra { position: absolute; left: 0; right: 0; bottom: 0; display: flex; gap: 2em; align-items: baseline; padding: 0.8em 1.6em; background: #000; font-size: calc(1.8 * var(--u)); }
 .prova__barra i { margin-left: auto; font-style: normal; color: #b9c4cc; }
-.prova__cos { position: absolute; inset: 0; overflow: auto; background: #05070a; padding: 4.5vh 5vw; pointer-events: auto; }
+.prova__cos { position: absolute; inset: 0; overflow: auto; background: #05070a; padding: 3.2vh 5vw 2vh; pointer-events: auto; }
 .prova__que { margin: 0; font-size: calc(1.8 * var(--u)); color: #b9c4cc; }
 .prova__cos h1 { margin: 0.1em 0 0.15em; font-stretch: 118%; font-weight: 800; font-size: calc(5 * var(--u)); line-height: 1; }
 .es-be h1 { color: var(--c-fet, #4fdc8b); } .es-mig h1 { color: #ffc23d; } .es-mal h1 { color: #ff5468; }
-.prova__d { margin: 0 0 1.1em; font-size: calc(2.2 * var(--u)); }
+.prova__d { margin: 0 0 0.7em; font-size: calc(2.2 * var(--u)); }
 .prova__cos table { border-collapse: collapse; width: 100%; font-size: calc(1.75 * var(--u)); }
-.prova__cos th, .prova__cos td { text-align: left; padding: 0.34em 1em 0.34em 0; border-top: 1px solid #27313a; vertical-align: top; }
+.prova__cos th, .prova__cos td { text-align: left; padding: 0.24em 1em 0.24em 0; border-top: 1px solid #27313a; vertical-align: top; }
 .prova__cos th { width: 24%; font-weight: 600; color: #b9c4cc; }
-.prova__peu { font-size: calc(1.6 * var(--u)); color: #b9c4cc; }
+.prova__peu { margin: 0.8em 0 0; font-size: calc(1.6 * var(--u)); color: #b9c4cc; }
 body.en-prova .hud-layer, body.en-prova #cursor { display: none; }
 
 /* ── Mode segur: imatges fixes en lloc del 3D (mai pantalla negra) ── */
@@ -1459,3 +1459,5 @@ html:not(.is-safe) body.fa-3d:not(.bh-inside) .beat[data-id='caiguda'] .block { 
   color: #fff;
   text-shadow: 0 0 6px #000, 0 1px 2px #000;
 }
+/* Portada del capítol 2: la làmina és clara; sota el número i el títol s'enfosqueix */
+.beat-c2::before { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.5) 50vh, transparent 82vh); }

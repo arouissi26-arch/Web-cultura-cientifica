@@ -25,9 +25,10 @@ No se ha publicado en ninguna web. Si queréis un enlace, tenéis que decidirlo 
 ## La víspera (o en cuanto podáis), en el Chromebook de verdad
 
 - [ ] Abrir `ULTIMA-HORA.html` y, en la pantalla de inicio, pulsar **`T`**. Son 2 minutos: mide ese ordenador y dice una de estas cosas:
-  - **Podéis presentar en 3D** → clic para empezar.
-  - **Id con gama baja** → pulsad `B` y empezad.
-  - **Usad el modo seguro** → pulsad `S` y empezad. Hay vídeo en los momentos grandes y lo demás son imágenes fijas.
+  - **«Va bé»** → clic para empezar.
+  - **«Obriu-la en gamma baixa»** → pulsad `B` y repetid la prueba.
+  - **«Es pot fer servir, però va justa»** → cerrad pestañas, enchufad el cargador y repetid. Si se ve a tirones, `S`.
+  - **«Useu el mode segur»** → pulsad `S`. Hay vídeo en los momentos grandes y lo demás son imágenes fijas.
 - [ ] Hacerle una foto al resultado de la prueba.
 - [ ] Pasar los 46 beats con `→`. Mirad sobre todo `caiguda` (agujero negro), `tornada` y la introducción.
 - [ ] **Sonido**, con los altavoces del aula: `fusio` (el chirp, el más fuerte), `peryton` (el «ding») y la caída. Subid y bajad el volumen con `+` y `−`.
