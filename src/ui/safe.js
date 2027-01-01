@@ -45,11 +45,11 @@ export function createSafeMode({ on = false, locked = false, auto = true } = {})
   let slowFor = 0;
   const st = { on: false };
 
-  function say(text) {
+  function say(text, seg = 5) {
     toast.textContent = text;
     gsap.killTweensOf(toast);
     gsap.fromTo(toast, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: 'power2.out' });
-    gsap.to(toast, { autoAlpha: 0, duration: 0.6, delay: 5 });
+    gsap.to(toast, { autoAlpha: 0, duration: 0.6, delay: seg });
   }
 
   function stillFor(i) {
@@ -94,16 +94,18 @@ export function createSafeMode({ on = false, locked = false, auto = true } = {})
       return st.on;
     },
     set,
+    say,
     show,
     toggle() {
       manual = true;
       set(!st.on, 'manual');
     },
-    // Mode segur automàtic: si la mitjana és inferior a 9 fps durant 8 s seguits
-    watch(fps, dt) {
+    // Mode segur automàtic. fps: mediana del ritme REAL; seg: segons reals des de l'últim fotograma; alMinim: la
+    // resolució ja no pot baixar més. Menys de 9 fps durant 6 s (o 12 s si encara podia baixar) → vídeo i imatges.
+    watch(fps, seg, alMinim = true) {
       if (!auto || manual || st.on) return;
-      slowFor = fps < 9 ? slowFor + dt : 0;
-      if (slowFor > 8) set(true, 'auto');
+      slowFor = fps < 9 ? slowFor + Math.min(seg, 2) : 0;
+      if (slowFor > (alMinim ? 6 : 12)) set(true, 'auto');
     },
     // Posicions (en fraccions de pantalla) on queden Europa, el forat negre i les columnes de Sgr A*
     anchors(i) {

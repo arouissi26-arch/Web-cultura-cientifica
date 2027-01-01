@@ -126,8 +126,7 @@ export function createMysteries(engine, { audio, reducedMotion }) {
 
   // ── Una escena per beat ───────────────────────────────────
   const hooks = {
-    onEsclat: () => { audio.ping({ pan: 0.4, intensity: 1.2 }); audio.impact({ intensity: 0.35, low: 40 }); },
-    onPic: () => audio.ping({ pan: 0.3, intensity: 0.8 }),
+    onPic: () => audio.play('microones'),
   };
   const frb = createFrb(engine), magnetar = createMagnetar(engine, hooks, reducedMotion), microones = createMicroones(engine, hooks);
   const webb = createWebb(engine), punt = createPuntVermell(engine), orc = createOrc(engine), voyager = createVoyager(engine);

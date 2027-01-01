@@ -92,8 +92,8 @@ export function createGwPlot(canvas) {
   function draw(s = st) {
     Object.assign(st, s);
     ctx.clearRect(0, 0, W, H);
-    const x0 = 18 * dpr;
-    const x1 = W - 18 * dpr;
+    const x0 = 3.4 * U() * dpr; // hi cap mitja marca de l'eix («0,25 s») sense tallar-se
+    const x1 = W - 3.4 * U() * dpr;
     const top = (st.mode === 'dades' ? 5.4 : 3.2) * U() * dpr;
     const bot = H - 2.6 * U() * dpr;
     axes(x0, x1, top, bot);

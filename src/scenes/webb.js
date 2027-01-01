@@ -81,7 +81,7 @@ export function createWebb(engine) {
   nau.position.set(5.0, -2.9, 0);
   nau.scale.setScalar(0.62);
   // L'ona, de lluny fins al mirall: la longitud d'ona creix i el color passa de blau a vermell i a infraroig
-  const A = new THREE.Vector3(-1.4, 9.2, -5), B = new THREE.Vector3(4.05, -0.45, 1.3);
+  const A = new THREE.Vector3(-3.6, 5.6, -5), B = new THREE.Vector3(4.05, -0.45, 1.3);
   const ona = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 1, 1), new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uS: { value: 0 }, uA: { value: 0 }, uK: { value: 0 } },
     vertexShader: 'varying vec2 vQ; void main(){ vQ = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',

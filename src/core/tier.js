@@ -10,10 +10,10 @@
 //     portàtils reals): si dubta, tria la gama inferior.
 // ─────────────────────────────────────────────────────────────
 export const TIERS = {
-  alta: { label: 'alta', aa: 'msaa', maxRatio: 2, scale: 1, low: false, dof: true, grain: true, chroma: 1, bloomLevels: 7, fpsCap: 0 },
-  mitja: { label: 'mitjana', aa: 'smaa', maxRatio: 1.25, scale: 1, low: false, dof: true, grain: true, chroma: 1, bloomLevels: 6, fpsCap: 0 },
-  baixa: { label: 'baixa', aa: null, maxRatio: 1, scale: 0.75, low: true, dof: false, grain: false, chroma: 0, bloomLevels: 4, fpsCap: 30 },
-  segur: { label: 'mode segur', aa: null, maxRatio: 1, scale: 1, low: true, dof: false, grain: false, chroma: 0, bloomLevels: 4, fpsCap: 0, safe: true },
+  alta: { label: 'alta', aa: 'msaa', maxRatio: 2, mpx: 3.7, low: false, dof: true, grain: true, chroma: 1, bloomLevels: 7, fpsCap: 0 },
+  mitja: { label: 'mitjana', aa: 'smaa', maxRatio: 1.25, mpx: 2.1, low: false, dof: true, grain: true, chroma: 1, bloomLevels: 6, fpsCap: 0 },
+  baixa: { label: 'baixa', aa: 'fxaa', maxRatio: 1, mpx: 0.72, low: true, dof: false, grain: false, chroma: 0, bloomLevels: 4, fpsCap: 30 },
+  segur: { label: 'mode segur', aa: 'fxaa', maxRatio: 1, mpx: 0.72, low: true, dof: false, grain: false, chroma: 0, bloomLevels: 4, fpsCap: 30, safe: true },
 };
 
 const VS = `#version 300 es

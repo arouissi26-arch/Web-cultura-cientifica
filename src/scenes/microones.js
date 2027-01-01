@@ -126,10 +126,8 @@ export function createMicroones(engine, hooks) {
     let s = rel.pas(dt, P.per > 0.5);
     if (!g.visible) { so = 0; return; }
     if (s >= 60) s = OBRE + 1.25;
-    if (!engine.quiet && P.per > 0.98) {
-      if (so === 0 && s > 0.8) { so = 1; hooks.onPic?.(0); }
-      if (so === 1 && s > OBRE + 0.25) { so = 2; hooks.onPic?.(1); }
-    }
+    // El brunzit, el «ding» (1,6 s) i la porta (2,36 s) són una sola mostra, al ritme d'aquesta animació
+    if (!engine.quiet && P.per > 0.98 && so === 0) { so = 1; hooks.onPic?.(); }
     const llum = suau(OBRE - 1.3, OBRE - 0.5, s) * P.per;
     const ob = suau(OBRE, OBRE + 0.8, s) * (1 - suau(0.05, 0.75, P.fade)); // en marxar, la porta es tanca i tot queda negre
     porta.rotation.y = -1.95 * ob;

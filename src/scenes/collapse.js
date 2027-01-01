@@ -70,11 +70,11 @@ export function createCollapse(engine, hooks) {
   o.renderOrder = 4;
   const rel = crono(engine);
   let fet = 0;
-  const st = { group: o, fons: 0 };
+  const st = { group: o, fons: 0, resta: 0, edat: 0, acosta: 0 };
   st.update = (t, dt, P) => {
     o.visible = P.estel > 0.01;
     const s = rel.pas(dt, P.estel > 0.97);
-    if (!o.visible) { fet = 0; st.fons = 0; return; }
+    if (!o.visible) { fet = 0; st.fons = st.resta = st.acosta = 0; return; }
     if (s < 0.1) fet = 0;
     if (!engine.quiet) {
       if (fet === 0 && s >= 3) { fet = 1; hooks.onCau?.(); }
@@ -87,7 +87,11 @@ export function createCollapse(engine, hooks) {
     u.uX.value = sat(1 - Math.exp(-Math.max(s - 3.7, 0) / 2.6));
     if (s > 12) u.uX.value = 1;
     u.uFora.value = suau(3.8, 4.3, s);
-    st.fons = suau(6.5, 9.5, s) * P.estel; // el forat que queda, amb la llum d'una estrella del fons desviada
+    st.fons = suau(5.5, 9, s) * P.estel; // el forat que queda, amb la llum d'una estrella del fons desviada
+    // Les restes continuen obrint-se i la càmera s'hi acosta mentre dura tot el guió: mai queda un cercle quiet
+    st.resta = suau(4.2, 8, s) * P.estel;
+    st.edat = 1 - Math.exp(-Math.max(s - 3.7, 0) / 22);
+    st.acosta = 0.56 * suau(5, 30, s) * P.estel;
   };
   return st;
 }

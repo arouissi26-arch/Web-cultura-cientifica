@@ -5,7 +5,7 @@ import { kindHTML } from './marks.js';
 import { stillUrl } from './safe.js';
 
 // ─────────────────────────────────────────────────────────────
-//  Introducció (≈43 s): un teletip «EN DIRECTE» amb vuit titulars reals i
+//  Introducció (≈41 s, més 4 s de compte enrere): un teletip «EN DIRECTE» amb vuit titulars reals i
 //  datats; després de cada titular, un flaix del fenomen amb la seva etiqueta
 //  (imatge real / dades / simulació / metàfora). Clímax: muntatge ràpid,
 //  col·lapse de la pantalla (com un televisor antic que s'apaga), 1 s de
@@ -91,7 +91,7 @@ export function createIntro({ audio, reducedMotion, title, P }) {
           el.innerHTML = `${esc(text.slice(0, n))}<span class="intro__cur"></span>`;
           if (sound && n - last >= 3) {
             last = n;
-            audio.beep(2400 + Math.random() * 500, 0.016, 0.03);
+            audio.play('tecla', { level: 0.7 + Math.random() * 0.5, pan: Math.random() * 0.6 - 0.3 });
           }
         },
         onStart: () => (last = 0),
@@ -105,14 +105,16 @@ export function createIntro({ audio, reducedMotion, title, P }) {
 
   function build({ onTitle } = {}) {
     const tl = gsap.timeline({ paused: true });
-    const T0 = 1.4; // primer titular
-    const STEP = 4.3; // durada de cada titular + flaix
+    // T0, STEP i la cadència del muntatge són els mateixos que a scripts/sons.py: la música hi està composta a sobre
+    const T0 = 1.2; // primer titular
+    const STEP = 4.05; // durada de cada titular + flaix
     const N = items.length;
-    const END = T0 + N * STEP; // ≈ 35,8 s
+    const END = T0 + N * STEP; // ≈ 33,6 s
 
     // ── 0 s: negre, «EN DIRECTE», rellotge, soroll de transmissió ──
     tl.call(() => {
-      audio.staticOn(0.05);
+      if (reducedMotion) audio.play('intro', { dur: END + 0.6, fade: 1.2 });
+      else audio.play('intro');
       const c = { t: 0 };
       clockTw = gsap.to(c, {
         t: 60,
@@ -146,8 +148,7 @@ export function createIntro({ audio, reducedMotion, title, P }) {
         kind.innerHTML = `${kindHTML(it.img.kind, it.img.t)}`;
         cap.date.textContent = it.date;
         cap.head.textContent = it.head;
-        audio.impact({ intensity: 0.32, low: 48 });
-        if (!reducedMotion) audio.whoosh({ dur: 0.9, intensity: 0.35 });
+        audio.play(`flaix-${i % 4}`);
       }, null, f);
       tl.to(type.box, { autoAlpha: 0, duration: reducedMotion ? 0.4 : 0.12 }, f);
       if (reducedMotion) {
@@ -165,12 +166,7 @@ export function createIntro({ audio, reducedMotion, title, P }) {
     const M = END + 0.1;
     let S;
     if (!reducedMotion) {
-      // Muntatge que s'accelera, amb el xiscle (chirp) de dues masses que xoquen
-      tl.call(() => {
-        audio.chirp({ duration: 3.4, f0: 40, f1: 420 });
-        audio.whoosh({ dur: 3.6, intensity: 1.2 });
-        audio.staticOn(0.12);
-      }, null, M);
+      // Muntatge que s'accelera: el clímax ja és dins de la mostra «intro»
       tl.call(() => ticker && gsap.to(ticker, { timeScale: 8, duration: 3, ease: 'power2.in' }), null, M);
       let tt = M;
       for (let k = 0; k < 16; k++) {
@@ -187,26 +183,18 @@ export function createIntro({ audio, reducedMotion, title, P }) {
       tl.to(screen, { scaleX: 0, duration: 0.24, ease: 'power4.in' }, C + 0.22);
       tl.fromTo(dot, { autoAlpha: 1, scale: 1 }, { autoAlpha: 0, scale: 0.2, duration: 0.5, ease: 'power2.in', immediateRender: false }, C + 0.42);
       // 1 s de silenci absolut
-      tl.call(() => {
-        audio.staticOff(0.03);
-        audio.setScene('silence', 0.1);
-      }, null, C + 0.46);
+      tl.call(() => audio.stopAll(0.03), null, C + 0.46);
       S = C + 0.46 + 1.0;
     } else {
       tl.to(screen, { autoAlpha: 0, duration: 1 }, M);
-      tl.call(() => {
-        audio.staticOff(0.3);
-        audio.setScene('silence', 0.3);
-      }, null, M + 0.6);
+      tl.call(() => audio.stopAll(0.3), null, M + 0.6);
       S = M + 1.6;
     }
 
     // ── ÚLTIMA HORA ──
     tl.call(() => {
       fitTitle();
-      audio.setScene('title', 3);
-      audio.impact({ intensity: 1.25 });
-      audio.swell({ dur: 7 });
+      audio.play('titol');
       ticker && ticker.kill();
       clockTw && clockTw.kill();
       onTitle && onTitle();
@@ -231,8 +219,7 @@ export function createIntro({ audio, reducedMotion, title, P }) {
     finish() {
       ticker && ticker.kill();
       clockTw && clockTw.kill();
-      audio.staticOff(0.1);
-      audio.setScene('title', 1);
+      audio.stopAll(0.25);
       fitTitle();
       gsap.set(root, { autoAlpha: 0 });
       gsap.set(title.split.chars, { autoAlpha: 1 });

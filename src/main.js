@@ -23,7 +23,6 @@ import { createBlackHole } from './scenes/ch3-blackhole.js';
 import { createMysteries } from './scenes/ch4-mysteries.js';
 import { createEdge } from './scenes/edge.js';
 import { W } from './core/world.js';
-import perseusUrl from './assets/audio/perseus-chandra.mp3';
 import { createPhotos } from './ui/photos.js';
 import { createPresenter } from './ui/presenter.js';
 import { buildOverlay, splitAll, buildHud, createKindTag } from './ui/overlay.js';
@@ -122,26 +121,21 @@ async function boot() {
     sky = createSky();
     stars = createStars(lowQuality ? 5000 : undefined);
     engine.scene.add(sky.mesh, stars.mesh);
-    sky.mesh.layers.enable(1); // capa 1: el que veu la captura del cel del forat negre
-    stars.mesh.layers.enable(1);
+    document.body.classList.add('fa-3d');
     engine.taller = await createTaller(engine).prepara();
     scenes = {
-      ch1: createOceans(engine, { onGra: (i) => audio.ping({ pan: 0.3, intensity: 0.35 + 0.1 * i }) }),
+      ch1: createOceans(engine, { onGra: (i) => audio.play(`gra-${i}`, { pan: 0.25 }) }),
       ch2: createWaves(engine, { audio, fx, chirpCanvas, reducedMotion }),
-      ch3: createBlackHole(engine, { reducedMotion, ull }),
+      ch3: createBlackHole(engine, { ull }),
       ch4: createMysteries(engine, { audio, reducedMotion }),
       edge: createEdge(),
     };
-    engine.setBass(() => audio.bass());
     // Horitzó de successos: tall sec a silenci (el shader ja ho fa tot negre)
     scenes.ch3.hooks.onHorizon = () => {
       audio.hardCut();
       document.body.classList.add('bh-inside');
     };
-    scenes.ch3.hooks.onCau = () => audio.whoosh({ dur: 0.9, intensity: 1 });
-    scenes.ch3.hooks.onEsclat = () => audio.impact({ intensity: 0.9, low: 28 });
     scenes.ch3.hooks.onExit = () => document.body.classList.remove('bh-inside');
-    document.body.classList.add('has-bh');
     for (const s of Object.values(scenes)) engine.scene.add(s.group);
   }
   // Fotos reals i moments en temps real (barrids, zoom del Webb, EHT, FRB, Pale Blue Dot)
@@ -155,9 +149,10 @@ async function boot() {
   }
   moments.extra.fusio = () => (has3D ? scenes.ch2.moment.seq : 1);
   const kindTag = createKindTag();
+  const avisa = safe.say;
   pre.setProgress(0.45);
 
-  // Compila tots els shaders ara, i no a mig espectacle
+  // Compila tots els shaders i puja textures i geometria ara (també el que està amagat), i no a mig espectacle
   if (has3D) {
     try {
       // Si la gràfica triga massa, no ens quedem penjats: la resta es compila sobre la marxa
@@ -165,13 +160,17 @@ async function boot() {
     } catch {
       engine.renderer.compile(engine.scene, engine.camera);
     }
+    if (!tier.safe) {
+      const grups = Object.values(scenes).map((s) => s.group), n = grups.reduce((a, g) => a + (g.children.length || 1), 0);
+      let k = 0;
+      await engine.escalfa(grups, () => pre.setProgress(0.5 + (0.48 * ++k) / n));
+    }
     // Si la gràfica es perd (controlador, memòria), no es queda la pantalla negra
     canvas.addEventListener('webglcontextlost', (e) => {
       e.preventDefault();
       safe.set(true, 'auto');
     });
   }
-  pre.setProgress(0.8);
 
   const director = createDirector({
     engine,
@@ -194,39 +193,21 @@ async function boot() {
   const total = String(director.count).padStart(2, '0');
   let lastCount = -1;
 
-  // ── So per tram: sonificació real a l'arribada, remor de caiguda, viatge de tornada ──
-  const SOUND_BEATS = ['c3', 'disc'];
+  // ── So: els sons que pengen d'un punt exacte de la transició (storyboard: calls) ──
+  const SOUND_BEATS = ['c3'];
   function onSegStart(b, live) {
-    const seg = b.story.seg;
-    if (!live) {
-      // Salt o enrere: res de sons llargs que quedin sonant fora de lloc
-      audio.cutRumble(0.3);
-      if (!SOUND_BEATS.includes(b.id)) audio.stopSample(0.6);
-      return;
-    }
-    if (seg === 'arrive') audio.playSample('perseus', perseusUrl, { level: 0.6, fadeIn: 2.5 });
-    else if (!SOUND_BEATS.includes(b.id)) audio.stopSample(1.5);
-    if (seg === 'fall') audio.rumble({ dur: b.story.dur * 0.86, level: 0.34 });
+    if (!live) audio.stopAll(0.3);
+    else if (b.story.seg === 'fall') audio.play('caiguda');
   }
   function onCall(name) {
-    if (name === 'dive') audio.whoosh({ dur: 3, intensity: 0.8 });
-    else if (name === 'bh') {
-      audio.impact({ intensity: 0.8, low: 30 });
-      audio.whoosh({ dur: 1.4, intensity: 1 });
-    } else if (name === 'gw') {
-      audio.chirp({ duration: 1.1, f0: 50, f1: 420 });
-      if (has3D) fx.shock(0.5, 0.5);
-    } else if (name === 'geyser') audio.hiss({ dur: 1.2, intensity: 1 });
-    else if (name === 'jupiter') audio.whoosh({ dur: 1.1, intensity: 1.3 });
-    else if (name === 'brake') audio.hardCut();
-    else if (name === 'laser') audio.ping({ pan: -0.2, intensity: 0.35 });
-    else if (name === 'mirall') audio.ping({ pan: 0.4, intensity: 0.7 });
-    else if (name === 'chute') audio.whoosh({ dur: 2.4, intensity: 0.8 });
-    else if (name === 'touch') audio.impact({ intensity: 0.45, low: 46 });
+    if (name === 'tall') audio.hardCut();
+    // Sonificació real de Perseu: s'apaga sola abans que ningú parli
+    else if (name === 'perseus') audio.play('perseus', { level: 0.62, ent: 0.9, dur: 7.4, fade: 2.2 });
+    else audio.play(name);
   }
 
   // ── Tecla O: el presentador fa girar el forat negre amb el ratolí ──
-  const ORBIT_BEATS = ['c3', 'disc', 'm87', 'mites-fn'];
+  const ORBIT_BEATS = ['disc', 'm87'];
   const orbit = { on: false, k: 0, az: 0, el: 0.2, dist: 40, drag: false, px: 0, py: 0 };
   const orbitCam = new THREE.Vector3();
   function toggleOrbit() {
@@ -323,11 +304,17 @@ async function boot() {
         ['webb', scenes.ch4.webb.anchors, () => P.web > 0.5, false, scenes.ch4.webb.vist],
         ['lrd', scenes.ch4.punt.anchors, () => P.lrdb > 0.5, false, scenes.ch4.punt.vist],
         ['eht', scenes.ch3.eht.anchors, () => P.eht > 0.02, false, scenes.ch3.eht.vist],
-      ].map(([id, pts, on, column, vist]) => ({ pts, on, column, vist, eht: id === 'eht', els: items.get(id).parts.callouts || [] }))
+      ].map(([id, pts, on, column, vist]) => ({ pts, on, column, vist, eht: id === 'eht', aparta: id === 'hulse', off: 0, ant: {}, w: [], h: [], els: items.get(id).parts.callouts || [] }))
     : [];
   const anchors = { europa: null, bh: null, tita: null };
+  // Mides de les etiquetes: es llegeixen un sol cop (i en canviar la finestra), mai a cada fotograma
+  const mida = (c, i, el) => {
+    if (!c.w[i]) { c.w[i] = el.offsetWidth; c.h[i] = el.offsetHeight; }
+    return c.w[i];
+  };
+  window.addEventListener('resize', () => calloutSets.forEach((c) => (c.w.length = 0)));
   let introOn = true;
-  const compareCols = items.get('sgra').parts.cols;
+  const compareCols = { 'eht-avui': items.get('eht-avui').parts.cols, sgra: items.get('sgra').parts.cols };
   const cin = has3D ? engine.cinema : null;
   let frame = 0;
   // Gamma baixa: tot (3D, textos i introducció) a 30 fps: ritme constant i menys calor
@@ -342,14 +329,17 @@ async function boot() {
     }
   }
 
-  function onFrame(time, deltaMs) {
-    const dt = Math.min(deltaMs / 1000, 0.05);
+  let rellotge = performance.now();
+  function onFrame(time) {
+    const ara = performance.now(), dt = Math.min((ara - rellotge) / 1000, 0.1); // temps real; 0,1 s com a molt (un parón no fa saltar l'animació)
+    rellotge = ara;
     const st = director.tick();
     if (!has3D || safe.on) {
       safeFrame(st, dt);
       return;
     }
-    if (!introOn) safe.watch(engine.fps, dt);
+    const real = engine.mesura(!introOn && (!director.navigating || P.fade > 0.985 || P.cardDip > 0.985));
+    if (!introOn) safe.watch(engine.fps, real, engine.alMinim);
     // Temblor: només on toca (fusió, caiguda, clímax final). Dins de l'horitzó, quietud total
     engine.rig.trauma = scenes.ch3.camR < 1 ? 0 : P.trauma;
     if (!scenes.ch2.group.visible) engine.rig.sceneTrauma = 0;
@@ -372,7 +362,8 @@ async function boot() {
 
     engine.taller.llums.frame();
     detector();
-    if (scenes.ch3.group.visible) scenes.ch3.captureSky(engine.renderer, engine.scene, cam, [], stars);
+    // Amb el forat negre a pantalla, el cel el dibuixa ell (desviat): el normal no cal
+    sky.mesh.visible = stars.mesh.visible = !(scenes.ch3.group.visible && scenes.ch3.cobreix);
 
     // Postprocessat
     // Velocitat relativa a la distància al que mirem: a escala còsmica (final) 800 u/s no és «ràpid»
@@ -383,16 +374,8 @@ async function boot() {
     cin.u('uWarp').value = warp;
     cin.u('uChroma').value = (P.chroma + FX.chroma + warp * 0.9) * engine.tier.chroma;
     // Lent gravitacional: el forat negre del capítol 3, o la parella del capítol 2 (sense anell)
-    const lens = scenes.ch3.lens;
     const l2 = scenes.ch2.lens;
-    if (scenes.ch3.group.visible && lens.on > 0) {
-      cin.u('uLens').value = lens.on;
-      cin.u('uLensCenter').value.set(lens.cx, lens.cy);
-      cin.u('uShadowR').value = lens.rS;
-      cin.u('uLensR').value = lens.rS * 1.34;
-      cin.u('uRingK').value = 1;
-      cin.u('uLens2').value = 0;
-    } else if (scenes.ch2.group.visible && l2.on > 0) {
+    if (scenes.ch2.group.visible && l2.on > 0) {
       cin.u('uLens').value = l2.on;
       cin.u('uLensCenter').value.set(l2.a.cx, l2.a.cy);
       cin.u('uShadowR').value = l2.a.rS;
@@ -408,7 +391,7 @@ async function boot() {
     }
     cin.u('uHaze').value = P.haze;
     cin.u('uHazeColor').value.lerpVectors(hazeA, hazeB, P.hazeHue);
-    cin.u('uFade').value = 1 - (1 - P.fade) * (1 - P.cardDip) * (1 - P.dim);
+    engine.fosa.value = 1 - (1 - P.fade) * (1 - P.cardDip) * (1 - P.dim);
     cin.u('uShockRadius').value = FX.shockR;
     cin.u('uShockAmp').value = FX.shockAmp;
     cin.u('uSqueeze').value = FX.squeeze;
@@ -438,23 +421,33 @@ async function boot() {
       c.els.forEach((el, i) => {
         v.copy(c.pts[i]).project(cam);
         const x = ((v.x + 1) / 2) * window.innerWidth;
-        const y = ((1 - v.y) / 2) * window.innerHeight;
+        let y = ((1 - v.y) / 2) * window.innerHeight;
         // EHT: si el nom hauria de tapar la imatge del costat, va a l'esquerra de l'antena
-        const flip = !!c.eht && x + el.offsetWidth > window.innerWidth * 0.74;
+        const w = mida(c, i, el);
+        const flip = !!c.eht && x + w > window.innerWidth * 0.74;
         if (c.eht) el.classList.toggle('is-flip', flip);
+        // Dues etiquetes que es creuen (les estrelles del púlsar): la segona s'aparta cap avall, a poc a poc
+        if (c.aparta) {
+          const a = c.ant, h = c.h[i] * 1.35, xoca = i > 0 && Math.abs(x - a.x) < Math.max(w, a.w) && Math.abs(y - a.y) < h;
+          c.off += ((xoca ? a.y + h * (y >= a.y ? 1 : 1) - y : 0) - c.off) * Math.min(1, dt * 7);
+          if (i > 0) y += c.off;
+          else Object.assign(a, { x, y, w });
+        }
         el.style.transform = `translate(${x}px, ${y}px) translate(${flip ? '-100%' : c.eht ? '0' : '-4.5px'}, -50%)`;
         // Fora de la pantalla no hi ha etiqueta (mai un text tallat a la vora)
-        el.style.visibility = (c.vist && c.vist[i] < 0.5) || x < 0 || x > window.innerWidth - el.offsetWidth || y < 20 || y > window.innerHeight - 20 ? 'hidden' : '';
+        el.style.visibility = (c.vist && c.vist[i] < 0.5) || x < 0 || x > window.innerWidth - w || y < 20 || y > window.innerHeight - 20 ? 'hidden' : '';
         // Tall d'Europa: la línia surt de l'esfera i el text queda sobre negre
         if (c.column && anchors.europa) el.children[1].style.width = `${Math.max(20, anchors.europa.x + anchors.europa.r * 1.06 - x)}px`;
       });
     }
     // Columnes de la comparació M87* / Sgr A*
-    if (P.sgra > 0.02) {
+    if (P.ring > 0.02) {
       scenes.ch3.ringAnchors.forEach((a, i) => {
         v.copy(a).project(cam);
-        compareCols[i].style.left = `${((v.x + 1) / 2) * window.innerWidth}px`;
-        compareCols[i].style.top = `${((1 - v.y) / 2) * window.innerHeight}px`;
+        for (const c of Object.values(compareCols)) {
+          c[i].style.left = `${((v.x + 1) / 2) * window.innerWidth}px`;
+          c[i].style.top = `${((1 - v.y) / 2) * window.innerHeight}px`;
+        }
       });
     }
 
@@ -506,7 +499,7 @@ async function boot() {
       if (introOn) kindTag.hide();
       else if (seq && seq.t !== '') {
         const extra = b.id === 'vora' ? { k: 'fant', t: 'Fantasia: no hi ha un «fora»' } : null;
-        const snd = SOUND_BEATS.includes(b.id) && audio.playing ? BEATS.find((x) => x.id === 'c3').sound : '';
+        const snd = SOUND_BEATS.includes(b.id) && audio.playing('perseus') ? BEATS.find((x) => x.id === 'c3').sound : '';
         kindTag.set(seq.k, seq.t, extra, snd);
       }
       else kindTag.hide();
@@ -519,10 +512,12 @@ async function boot() {
     safe.show(st.segment);
     const a = safe.anchors(st.segment);
     moments.frame(a);
-    if (a.cols && P.sgra > 0.02) {
+    if (a.cols && P.ring > 0.02) {
       a.cols.forEach((c, i) => {
-        compareCols[i].style.left = `${c.x}px`;
-        compareCols[i].style.top = `${c.y}px`;
+        for (const k of Object.values(compareCols)) {
+          k[i].style.left = `${c.x}px`;
+          k[i].style.top = `${c.y}px`;
+        }
       });
     }
     domFrame(st);
@@ -545,6 +540,13 @@ async function boot() {
     audio.setMuted(muted);
     btnSound.setAttribute('aria-pressed', String(!muted));
     btnSound.setAttribute('aria-label', muted ? META.soundOff : META.soundOn);
+    avisa(muted ? 'So desactivat (M)' : 'So activat (M)', 1.6);
+  };
+  // Volum en directe (+ i −): es nota als sons que encara sonen i queda fixat per als següents
+  const volum = (d) => {
+    const v = audio.nudge(d);
+    btnSound.setAttribute('aria-pressed', String(!audio.muted));
+    avisa(`Volum: ${Math.round(v * 100)} %`, 1.6);
   };
   const toggleFs = () => {
     if (document.fullscreenElement) document.exitFullscreen?.();
@@ -585,11 +587,12 @@ async function boot() {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key;
     if (k === 'p' || k === 'P') {
-      presenter.open(director.index);
+      if (!presenter.open(director.index)) avisa('El navegador ha bloquejat la finestra del presentador. Permet les finestres emergents d\'aquesta pàgina o feu servir el guió imprès (GUIO.md).', 9);
       return;
     }
     if (k === 'f' || k === 'F') return toggleFs();
     if (k === 'm' || k === 'M') return toggleSound();
+    if (k === '+' || k === '=' || k === '-' || k === '_') return volum(k === '+' || k === '=' ? 1 : -1);
     if (k === 's' || k === 'S') return safe.toggle();
     if ((k === 'o' || k === 'O') && !introOn) return toggleOrbit();
     // Durant la introducció: qualsevol tecla la salta (excepte en mode presentació)
@@ -627,7 +630,7 @@ async function boot() {
   await pre.waitForStart({
     onPresenter: () => {
       presentMode = true;
-      presenter.open(0);
+      return presenter.open(0);
     },
   });
   window.addEventListener('keydown', handleKey);
@@ -638,7 +641,6 @@ async function boot() {
     document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => {});
   }
   await audio.init();
-  audio.setScene('title', 6);
   if (query.has('debug')) window.__ULTIMA = { director, P, engine, audio, moments, intro: true };
   await pre.countdown(audio);
 

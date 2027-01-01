@@ -86,8 +86,8 @@ export function createPreloader({ reducedMotion }) {
           if (e.type === 'keydown' && ['Shift', 'Control', 'Alt', 'Meta', 'Tab'].includes(e.key)) return;
           if (e.type === 'keydown' && (e.key === 'p' || e.key === 'P') && onPresenter) {
             e.preventDefault();
-            onPresenter();
-            document.getElementById('pre-start-hint').textContent = META.presentMode;
+            const ok = onPresenter();
+            document.getElementById('pre-start-hint').textContent = ok ? META.presentMode : META.presentBlocked;
             return;
           }
           e.preventDefault();
@@ -105,20 +105,18 @@ export function createPreloader({ reducedMotion }) {
       tl.to(btn, { autoAlpha: 0, duration: 0.3 });
       tl.to(signal, { duration: 0.8, scrambleText: { text: META.locked, chars: '01░▒' } }, 0);
       tl.to(S, { noise: 1, amp: 0.6, duration: 0.6 }, 0);
-      tl.call(() => audio.staticOn(0.2), null, 0);
       const step = reducedMotion ? 0.7 : 0.9;
       ['3', '2', '1'].forEach((n, i) => {
         const at = 0.7 + i * step;
         tl.call(() => {
           count.textContent = n;
-          audio.beep(i === 2 ? 1320 : 880);
+          audio.play(i === 2 ? 'compte-1' : 'compte');
         }, null, at);
         tl.fromTo(count, { autoAlpha: 1, scale: 1.08 }, { autoAlpha: 0.0, scale: 1, duration: step * 0.95, ease: 'power2.in' }, at);
         tl.to(S, { lock: (i + 1) / 3, noise: 1 - (i + 1) / 3, spike: 1, duration: 0.15, yoyo: true, repeat: 1 }, at);
       });
       const end = 0.7 + 3 * step;
       tl.to(S, { spike: 2.5, amp: 0.9, duration: 0.2, ease: 'power4.in' }, end);
-      tl.call(() => audio.staticOff(0.2), null, end + 0.2);
       tl.to(S, { alpha: 0, duration: 0.4 }, end + 0.25);
       tl.to(root, { autoAlpha: 0, duration: 0.5, ease: 'power2.inOut' }, end + 0.3);
       tl.call(() => gsap.ticker.remove(draw), null, end + 0.9);

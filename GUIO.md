@@ -2,25 +2,29 @@
 
 Generat automàticament a partir de `src/content/ca.js` amb `npm run guio`. **No l'editeu a mà**: canvieu el camp `say` de cada beat a `ca.js` i torneu a generar-lo.
 
-Ritme de referència: 130 paraules per minut. Els noms `[Nom 1]`…`[Nom 4]` es canvien a `PRESENTERS` de `ca.js`.
+Ritme de referència: 130 paraules per minut. Les xifres compten com les paraules que es diuen en veu alta. Els textos entre parèntesis són indicacions: no es diuen.
+
+**So:** quan una fitxa diu «🔊 So: 5 s. Espereu», no parleu fins que s'acabi. La resta del temps hi ha silenci: la presentació no té cap so de fons.
+
+**Si aneu tard:** les frases ~~marcades així~~ es poden saltar sense perdre el fil (uns 15–18 s per persona).
 
 ## Resum
 
-| Part | Qui | Paraules | Temps objectiu |
-|---|---|---:|---:|
-| Introducció, crèdits i llegenda | [Nom 1] (i tots) | 114 | 1:19 |
-| Capítol 01. Llunes amb oceans? | [Nom 1] | 631 | 4:59 |
-| Capítol 02. Ones gravitacionals | [Nom 2] | 557 | 4:22 |
-| Capítol 03. Les primeres fotos de forats negres | [Nom 3] | 501 | 4:02 |
-| Capítol 04. Misteris actuals | [Nom 4] | 563 | 4:39 |
-| Final | Tots | 11 | 0:08 |
-| **Total** | | **2377** | **19:29** |
+| Part | Qui | Paraules | Temps objectiu | Es pot estalviar |
+|---|---|---:|---:|---:|
+| Introducció, crèdits i llegenda | Fernando (i tots) | 85 | 1:35 | 0 s |
+| Capítol 01. Llunes amb oceans? | Fernando | 605 | 5:15 | 18 s |
+| Capítol 02. Ones gravitacionals | Lucas | 464 | 4:15 | 13 s |
+| Capítol 03. Les primeres fotos de forats negres | Aissa | 377 | 3:40 | 18 s |
+| Capítol 04. Misteris actuals | Aram | 539 | 5:00 | 18 s |
+| Final | Tots | 13 | 0:15 | 0 s |
+| **Total** | | **2083** | **19:59** | |
 
-La introducció (42 s) i el silenci del forat negre (6 s) no tenen text. El torn de preguntes no compta.
+El temps inclou la introducció (45 s, comptant el compte enrere), els moments en què només parla la imatge i els sons. El torn de preguntes no compta.
 
 ## Llegenda
 
-- Segells: **Fet provat** (Mesurat i replicat.) · **Hipòtesi** (Encaixa, però falta confirmar-ho.) · **Especulació** (Possible, sense cap dada.) · **Fals** (S'ha desmentit.)
+- Segells: **Fet provat** (Mesurat i contrastat.) · **Hipòtesi** (Encaixa, però falta confirmar-ho.) · **Especulació** (Possible, sense cap dada.) · **Fals** (S'ha desmentit.)
 - Imatges: **Imatge real** (Feta per un instrument.) · **A partir de dades** (Calculada amb mesures.) · **Simulació** (Feta per ordinador.) · **Metàfora** (Per entendre-ho. No és així.)
 
 
@@ -28,65 +32,67 @@ La introducció (42 s) i el silenci del forat negre (6 s) no tenen text. El torn
 
 ### 01 · ÚLTIMA HORA
 
-- **Qui parla:** Tots · **Temps:** 24 s · **Paraules:** 0
+- **Qui parla:** Tots · **Temps:** 45 s · **Paraules:** 0
+- 🔊 **So: 45 s. Espereu.** La introducció sencera
 - **Imatge:** Simulació (Júpiter i Saturn mai no es veuen així de junts)
 
-> (Introducció de 40 segons: no parleu. Deixeu que passin els titulars i els flaixos; cada imatge porta la seva etiqueta.)
+> *(Compte enrere i introducció: 45 segons. No parleu. Quan surti el títol i es faci el silenci, passeu al següent.)*
 
 ### 02 · Una presentació de Cultura Científica
 
-- **Qui parla:** [Nom 1] · **Temps:** 17 s · **Paraules:** 32
+- **Qui parla:** Fernando · **Temps:** 13 s · **Paraules:** 18
 - **Imatge:** Simulació (Mapes reals, no a escala)
 
-> Bon dia a tothom. Som [Nom 1], [Nom 2], [Nom 3] i [Nom 4]. Avui us expliquem quatre notícies de l'univers que encara són d'última hora: algunes s'han publicat aquest mateix any.
+> Bon dia! Som Fernando, Lucas, Aissa i Aram. Us portem quatre notícies de l'univers que encara s'estan escrivint.
 
 ### 03 · Com llegir aquesta presentació
 
-- **Qui parla:** [Nom 1] · **Temps:** 38 s · **Paraules:** 82
+- **Qui parla:** Fernando · **Temps:** 36 s · **Paraules:** 67
 - **Imatge:** —
 
-> No tot el que surt a les notícies és igual de segur: aquí cada frase porta un segell. Fet provat, el cercle ple: mesurat i comprovat per altres equips. Hipòtesi, el mig cercle: encaixa amb les dades, però no està confirmada. Especulació, el cercle buit: és possible, però cap dada no la recolza. I fals, la creu: s'ha demostrat que no és cert. A dalt a l'esquerra veureu què és la imatge: foto real, calculada a partir de dades, simulació o metàfora.
+> A les notícies no tot és igual de segur. Per això, aquí cada frase porta un segell. Cercle ple, fet provat: s'ha mesurat i contrastat. Mig cercle, hipòtesi: encaixa, però no està confirmada. Cercle buit, especulació: és possible, però cap dada ho recolza. I la creu vol dir fals. A dalt, a l'esquerra, sempre veureu què és la imatge: foto real, feta amb dades, simulació o metàfora.
 
 
 ## Capítol 01. Llunes amb oceans?
 
 ### 04 · 01 Llunes amb oceans?
 
-- **Qui parla:** [Nom 1] · **Temps:** 5 s · **Paraules:** 9
+- **Qui parla:** Fernando · **Temps:** 13 s · **Paraules:** 22
+- 🔊 **So: 2 s. Espereu.** Cop de gel de la portada
 - **Imatge:** Simulació (Mapes reals, no a escala)
 
-> Primera notícia, amb interrogant: hi ha llunes amb oceans?
+> Comencem amb una pregunta: on buscaríeu vida fora de la Terra? A Mart? Potser hauríeu de mirar sota el gel d'una lluna.
 
 ### 05 · Una lluna coberta de gel.
 
-- **Qui parla:** [Nom 1] · **Temps:** 30 s · **Paraules:** 64
+- **Qui parla:** Fernando · **Temps:** 28 s · **Paraules:** 57
 - **Imatge:** Simulació (Mapa i foto reals. Relleu estimat)
 - **Frases a la pantalla:**
-  - [FET PROVAT] Gel d'aigua, amb esquerdes de centenars de quilòmetres.
+  - [FET PROVAT] Gel d'aigua, ple d'esquerdes.
   - [FET PROVAT] Gairebé no té cràters: és una superfície jove.
 - **Font a la pantalla:** NASA · Galileo i Voyager
 - **Enllaços:**
   - NASA, Europa Clipper: https://science.nasa.gov/mission/europa-clipper/
   - Imatge PIA19048: https://photojournal.jpl.nasa.gov/catalog/PIA19048
 
-> Això és Europa, una lluna de Júpiter una mica més petita que la nostra. Aquesta esfera és una recreació en 3D, però la pell és real: són els mapes i les fotos de les sondes Voyager i Galileo. I aquesta n'és la foto original, sense retocar. Tota la superfície és gel d'aigua, ple d'esquerdes vermelloses de centenars de quilòmetres. Això és un fet provat.
+> Això és Europa, una lluna de Júpiter una mica més petita que la nostra. ~~La forma està feta amb ordinador, però la pell és real: són fotos de les sondes Voyager i Galileo.~~ Tot és gel d'aigua, ple d'esquerdes. I hi falta una cosa: cràters. Quasi no n'hi ha. Vol dir que alguna cosa renova la superfície.
 
 ### 06 · Sota el gel, probablement un oceà.
 
-- **Qui parla:** [Nom 1] · **Temps:** 38 s · **Paraules:** 81
+- **Qui parla:** Fernando · **Temps:** 33 s · **Paraules:** 66
 - **Imatge:** Simulació (Camp esquemàtic. Gruixos no a escala)
 - **Frases a la pantalla:**
-  - [HIPÒTESI] La pista: el camp magnètic de Júpiter la fa respondre, com faria aigua salada.
-- **Font a la pantalla:** Kivelson et al., Science (2000) · Juno, Nature Astronomy (2025)
+  - [HIPÒTESI] La pista: respon al camp magnètic de Júpiter com ho faria l'aigua salada.
+- **Font a la pantalla:** NASA · Kivelson et al., Science (2000) · Levin et al., Nature Astronomy (2025)
 - **Enllaços:**
   - Kivelson et al., Science 289, 1340 (2000): https://doi.org/10.1126/science.289.5483.1340
   - NASA, oceà d'Europa: https://science.nasa.gov/jupiter/jupiter-moons/europa/
 
-> Si la tallem com una taronja, els models diuen que hi trobaríem això: gel, un oceà d'aigua salada, roca i ferro. Com ho sabem? Júpiter té un camp magnètic enorme, i quan escombra Europa, la lluna hi respon amb un camp propi. És el que faria una capa d'aigua salada. El gel tindria uns quinze o trenta quilòmetres; la sonda Juno n'ha mesurat uns 29 en una zona. Però fixeu-vos en el segell: hipòtesi. Aquest oceà no l'ha vist mai ningú.
+> Si la talléssim com una taronja, creiem que hi trobaríem això: gel, un oceà d'aigua salada, roca i ferro. Com ho sabem? Pel camp magnètic de Júpiter. Quan escombra Europa, la lluna hi respon amb un camp propi, com faria una capa d'aigua salada. El gel faria uns quinze o vint-i-cinc quilòmetres, potser més. Però mireu el segell: hipòtesi. Aquest oceà no l'ha vist mai ningú.
 
 ### 07 · Júpiter l'estira i l'arronsa.
 
-- **Qui parla:** [Nom 1] · **Temps:** 33 s · **Paraules:** 70
+- **Qui parla:** Fernando · **Temps:** 26 s · **Paraules:** 53
 - **Imatge:** Metàfora (L'estirament està exagerat milers de vegades)
 - **Frases a la pantalla:**
   - [FET PROVAT] A Io, la lluna veïna, aquesta calor fa centenars de volcans.
@@ -97,138 +103,147 @@ La introducció (42 s) i el silenci del forat negre (6 s) no tenen text. El torn
   - NASA, Evidence for an Ocean: https://europa.nasa.gov/why-europa/evidence-for-an-ocean/
   - NASA, Io: https://science.nasa.gov/jupiter/jupiter-moons/io/
 
-> Però si Europa és tan lluny del Sol, per què aquesta aigua no es glaça? Per Júpiter. A cada volta, la seva gravetat estira la lluna i l'afluixa, i això l'escalfa per dins, com un clip que doblegueu moltes vegades. A Io, la lluna groga, aquesta calor fa centenars de volcans: a la vora en veieu els plomalls. A Europa, els models diuen que basta per mantenir l'oceà líquid: hipòtesi.
+> I per què no s'ha glaçat tot? Per Júpiter. A cada volta, la seva gravetat estira la lluna i la deixa anar, i això l'escalfa per dins, com un filferro que dobleguem moltes vegades. A Io, la lluna groga del costat, aquesta calor alimenta centenars de volcans. A Europa, podria mantenir l'oceà líquid.
 
 ### 08 · El Webb hi troba diòxid de carboni.
 
-- **Qui parla:** [Nom 1] · **Temps:** 27 s · **Paraules:** 58
+- **Qui parla:** Fernando · **Temps:** 30 s · **Paraules:** 63
 - **Imatge:** Simulació (Mapa real. Espectre esquemàtic, en colors falsos)
 - **Frases a la pantalla:**
   - [FET PROVAT] Cada molècula deixa la seva empremta en la llum.
-  - [HIPÒTESI] Probablement ve de l'oceà de sota.
+  - [HIPÒTESI] El carboni vindria de l'oceà de sota.
 - **Font a la pantalla:** Villanueva et al. i Trumbo i Brown, Science (2023) · ESA/Webb
 - **Enllaços:**
   - ESA/Webb, Spectroscopy with Webb: https://esawebb.org/about/general/spectroscopy-with-webb/
   - Villanueva et al., Science 381, 1305 (2023): https://doi.org/10.1126/science.adg4270
   - Trumbo i Brown, Science 381, 1308 (2023): https://doi.org/10.1126/science.adg4155
 
-> El 2023, el telescopi James Webb hi va detectar diòxid de carboni, en una zona de gel jove. Com, des de tan lluny? Descompon la llum en colors, i cada molècula s'hi «menja» uns colors concrets: és la seva empremta dactilar. Que hi ha CO₂ és un fet. Que vingui de l'oceà de sota, de moment, una hipòtesi.
+> El 2023, el telescopi James Webb hi va trobar diòxid de carboni, en una zona de gel jove. Com se sap des de tan lluny? Obrint la llum en colors. Cada molècula se'n menja uns de concrets: és la seva empremta dactilar. Que hi ha CO₂ és un fet. Que el carboni vingui de l'oceà de sota, de moment, una hipòtesi.
 
 ### 09 · Es balanceja massa: hi ha un oceà.
 
-- **Qui parla:** [Nom 1] · **Temps:** 28 s · **Paraules:** 60
+- **Qui parla:** Fernando · **Temps:** 27 s · **Paraules:** 55
 - **Imatge:** Simulació (Mapa real, relleu estimat. Balanceig exagerat 60 vegades)
 - **Frases a la pantalla:**
-  - [FET PROVAT] Amb el gel enganxat, gairebé no es mouria.
+  - [FET PROVAT] Amb el gel enganxat a la roca, gairebé no es mouria.
 - **Font a la pantalla:** Thomas et al., Icarus (2016) · Cassini
 - **Enllaços:**
   - Thomas et al., Icarus 264, 37 (2016): https://doi.org/10.1016/j.icarus.2015.08.037
 
-> Ara anem fins a Saturn. Aquesta boleta és Encèlad, una lluna de només 500 quilòmetres: més o menys la distància de Barcelona a Madrid. La sonda Cassini va mesurar que, quan gira, es balanceja massa. I això només s'explica si la closca de gel no està enganxada a la roca, sinó que sura sobre un oceà global. Aquí, fet provat.
+> Ara, cap a Saturn. Aquesta boleta és Encèlad: cinc-cents quilòmetres de punta a punta, com de Barcelona a Madrid. La sonda Cassini va veure que, mentre gira, es balanceja massa. Si el gel estigués enganxat a la roca, gairebé no es mouria. Només quadra si la closca sura sobre un oceà. Aquí sí: fet provat.
 
-### 10 · Dispara aigua a l'espai.
+### 10 · Dispara el seu oceà a l'espai.
 
-- **Qui parla:** [Nom 1] · **Temps:** 31 s · **Paraules:** 67
+- **Qui parla:** Fernando · **Temps:** 34 s · **Paraules:** 59
+- 🔊 **So: 6 s. Espereu.** Un toc per cada gra que detecta la Cassini
 - **Imatge:** Simulació (Mapa i nau de la NASA. Dolls recreats, no a escala)
 - **Frases a la pantalla:**
-  - [FET PROVAT] Cassini va travessar els dolls i en va tastar els grans.
+  - [FET PROVAT] Cassini va travessar els dolls i en va analitzar els grans.
 - **Font a la pantalla:** Porco et al., Science (2006) · Postberg et al., Nature (2023)
 - **Enllaços:**
   - Porco et al., Science 311, 1393 (2006): https://doi.org/10.1126/science.1123013
   - Postberg et al., Nature 618, 489 (2023): https://doi.org/10.1038/s41586-023-05987-9
 
-> I a més, aquest oceà s'escapa. Pel pol sud surten guèisers que llancen aigua a l'espai; a sota en teniu la foto real. I mireu qui passa: la sonda Cassini, que els va travessar i en va tastar els grans. Primer, aigua. Després, sals, com les del mar. Després, molècules orgàniques. I el 2023, repassant aquelles dades, fosfats: una peça del nostre ADN. Tot això està mesurat.
+> *(Espereu que la nau travessi els dolls.)* Aquest oceà s'escapa. Pel pol sud surten dolls que llancen gel i vapor a l'espai. Cada toc que heu sentit és un gra que xoca amb la sonda Cassini, que els va travessar. Hi va trobar aigua, sals com les del mar i molècules orgàniques. I el 2023, repassant aquelles dades, fosfats: una peça del nostre ADN.
 
 ### 11 · «Ja s'ha trobat vida a Europa o a Encèlad.»
 
-- **Qui parla:** [Nom 1] · **Temps:** 26 s · **Paraules:** 55
+- **Qui parla:** Fernando · **Temps:** 24 s · **Paraules:** 46
 - **Imatge:** Simulació (Encèlad, amb el mapa real de Cassini)
 - **Frases a la pantalla:**
   - [FALS] Hi ha ingredients, però cap ésser viu.
   - [ESPECULACIÓ] Que n'hi hagi, avui, és especulació.
 - **Font a la pantalla:** NASA · ESA
 - **Enllaços:**
-  - NASA Astrobiology: https://astrobiology.nasa.gov/
+  - NASA, Encèlad: https://science.nasa.gov/saturn/moons/enceladus/
+  - Postberg et al., Nature 618, 489 (2023): https://doi.org/10.1038/s41586-023-05987-9
 
-> I ara, una pregunta per a vosaltres: fet o mite? «Ja s'ha trobat vida a Europa o a Encèlad.» Aixequeu la mà si creieu que és veritat… Doncs és fals. Tenim ingredients, però cap ésser viu. Que n'hi hagi és, ara com ara, una especulació: no es pot descartar, però cap dada no ho demostra.
+> Ara voteu vosaltres. Fet o mite: «ja s'ha trobat vida a Europa o a Encèlad»? Mans amunt si creieu que és veritat… *(Espereu les mans.)* Doncs és fals. Hi ha aigua, calor i ingredients, però cap ésser viu. Que n'hi hagi és possible, però avui cap dada ho diu.
 
 ### 12 · Què hi ha sota la boira?
 
-- **Qui parla:** [Nom 1] · **Temps:** 19 s · **Paraules:** 40
+- **Qui parla:** Fernando · **Temps:** 22 s · **Paraules:** 43
 - **Imatge:** Simulació (Boira recreada; a sota, el mapa infraroig real)
 - **Frases a la pantalla:**
   - [FET PROVAT] Rius, llacs i mars. Però de metà líquid, a −179 °C.
 - **Font a la pantalla:** NASA/ESA, Cassini-Huygens
 - **Enllaços:**
-  - Iess et al., Science 337, 457 (2012): https://doi.org/10.1126/science.1219631
-  - Petricca et al., Nature 648, 556 (2025)
-  - Huygens, PIA07232: https://photojournal.jpl.nasa.gov/catalog/PIA07232
+  - NASA, Tità: https://science.nasa.gov/saturn/moons/titan/facts/
 
-> L'última lluna, Tità, és la més estranya. A simple vista només hi veiem boira; amb infraroig, apareix el terra. Té rius, llacs i mars, però no d'aigua: de metà líquid, a 179 graus sota zero. I nosaltres hi hem aterrat.
+> L'última és Tità. A simple vista, només boira. Però amb infraroig apareix el terra. I hi ha rius, llacs i mars, com aquí! Només que no són d'aigua: són de metà líquid, a 179 graus sota zero. I nosaltres hi hem aterrat.
 
 ### 13 · La Huygens toca terra.
 
-- **Qui parla:** [Nom 1] · **Temps:** 34 s · **Paraules:** 68
+- **Qui parla:** Fernando · **Temps:** 44 s · **Paraules:** 71
+- 🔊 **So: 11 s. Espereu.** El paracaigudes i el contacte
 - **Imatge:** Simulació (Descens recreat, temps comprimit) → Imatge real (El terra de Tità. Color aproximat)
 - **Frases a la pantalla:**
-  - [FET PROVAT] Les «pedres» són de gel d'aigua.
+  - [FET PROVAT] Les «pedres» són de gel.
   - [HIPÒTESI] Oceà a sota? El 2025 es va posar en dubte.
 - **Font a la pantalla:** ESA/NASA · Iess et al., Science (2012) · Petricca et al., Nature (2025)
+- **Enllaços:**
+  - Huygens, PIA07232: https://photojournal.jpl.nasa.gov/catalog/PIA07232
+  - Iess et al., Science 337, 457 (2012): https://doi.org/10.1126/science.1219631
+  - Petricca et al., Nature 648, 556 (2025)
 
-> El 2005, la sonda Huygens es va deixar caure: dues hores i mitja en paracaigudes, enmig de la boira, fins a tocar terra. (Deixeu que aterri.) I aquesta foto és real: el terra de Tità. Les pedres són de gel d'aigua, dures com la roca. A sota hi ha un oceà? El 2012 es va proposar; un estudi del 2025 diu que potser només és fang de gel. Hipòtesi en revisió.
+> *(Deixeu que la sonda baixi i aterri.)* El 2005, la sonda Huygens va baixar dues hores i mitja penjada d'un paracaigudes, enmig de la boira. I aquesta foto és real: el terra de Tità. Les pedres són de gel. I a sota, hi ha un oceà? El 2012 semblava que sí. El 2025, un altre estudi va dir que potser només hi ha gel mig desfet, com un granissat. Encara s'ho discuteixen.
 
-### 14 · Arribarà a Júpiter l'11 d'abril de 2030.
+### 14 · Arribarà a Júpiter l'abril de 2030.
 
-- **Qui parla:** [Nom 1] · **Temps:** 28 s · **Paraules:** 59
+- **Qui parla:** Fernando · **Temps:** 34 s · **Paraules:** 70
 - **Imatge:** Simulació (Trajectòria esquemàtica, no a escala)
 - **Frases a la pantalla:**
-  - [—] El 3 de desembre va passar arran de la Terra per agafar impuls.
-- **Font a la pantalla:** NASA (desembre de 2026)
+  - [—] Desembre de 2026: passa arran de la Terra per agafar impuls.
+- **Font a la pantalla:** NASA (2024 i 2026)
 - **Enllaços:**
   - https://science.nasa.gov/mission/europa-clipper/
   - Dragonfly: https://science.nasa.gov/mission/dragonfly/
 
-> Per sortir de dubtes, ja hi ha naus en camí. Europa Clipper va sortir l'octubre de 2024; el 3 de desembre va passar a prop de la Terra per agafar impuls, i arribarà a Júpiter el 2030. I el 2028 sortirà Dragonfly, un helicòpter de la NASA que volarà per Tità. Ara, [Nom 2] us explicarà com s'escolta l'univers.
+> Com sortirem de dubtes? Anant-hi. Europa Clipper ja hi va: el desembre del 2026 va passar arran de la Terra per agafar impuls, i arribarà a Júpiter l'abril del 2030. ~~I cap a Tità anirà Dragonfly, un dron de la mida d'un cotxe, que ha de sortir el 2028.~~ Potser haurem de canviar algun segell. Lucas, i si en lloc de mirar l'univers, l'escoltem?
 
 
 ## Capítol 02. Ones gravitacionals
 
 ### 15 · 02 Ones gravitacionals
 
-- **Qui parla:** [Nom 2] · **Temps:** 5 s · **Paraules:** 9
+- **Qui parla:** Lucas · **Temps:** 6 s · **Paraules:** 9
+- 🔊 **So: 2 s. Espereu.** Cop de la portada: una ona que s'allunya
 - **Imatge:** Metàfora (La malla representa l'espai-temps)
 
-> Segona notícia: per primera vegada, hem sentit vibrar l'espai.
+> I si pogués tremolar l'espai mateix? Com ho notaríem?
 
 ### 16 · La massa corba l'espai-temps.
 
-- **Qui parla:** [Nom 2] · **Temps:** 27 s · **Paraules:** 58
+- **Qui parla:** Lucas · **Temps:** 28 s · **Paraules:** 59
 - **Imatge:** Metàfora (L'espai-temps no és una làmina elàstica)
 - **Frases a la pantalla:**
   - [FET PROVAT] Fins i tot el GPS ho ha de tenir en compte.
   - [FET PROVAT] Dues masses que giren de pressa fan ones gravitacionals.
-- **Font a la pantalla:** Einstein (1916) · Abbott et al., PRL (2016)
+- **Font a la pantalla:** Abbott et al., PRL (2016) · Ashby, Living Rev. Relativ. (2003)
 - **Enllaços:**
+  - GPS i relativitat: Ashby, Living Rev. Relativ. 6, 1 (2003): https://doi.org/10.12942/lrr-2003-1
   - Abbott et al., PRL 116, 061102 (2016): https://doi.org/10.1103/PhysRevLett.116.061102
 
-> Fa més de cent anys, Einstein va dir que la massa corba l'espai i el temps, i que dues masses enormes girant molt de pressa fan onades: les ones gravitacionals. Ho dibuixem com una malla que s'enfonsa, però mireu l'etiqueta: és una metàfora. L'espai no és un llit elàstic, i no hi ha cap «a sota» on enfonsar-se.
+> Fa més de cent anys, Einstein va dir que la massa corba l'espai i el temps. I que dues masses enormes, girant de pressa, hi fan onades: les ones gravitacionals. Ho dibuixem com una malla, però és una metàfora: l'espai no és un llit elàstic. ~~Sembla teoria pura, però sense tenir-ho en compte el GPS del mòbil no serviria.~~
 
 ### 17 · La primera prova, indirecta.
 
-- **Qui parla:** [Nom 2] · **Temps:** 29 s · **Paraules:** 61
+- **Qui parla:** Lucas · **Temps:** 31 s · **Paraules:** 57
+- 🔊 **So: 4 s. Espereu.** El tic-tac del púlsar, al seu ritme real
 - **Imatge:** Simulació (Òrbita real; mides i ritme, exagerats)
 - **Frases a la pantalla:**
   - [FET PROVAT] Dues estrelles de neutrons s'acosten, any rere any, tal com prediu Einstein.
 - **Font a la pantalla:** Hulse i Taylor, ApJ (1975) · Weisberg i Taylor (2005) · Nobel de 1993
 - **Enllaços:**
   - Hulse i Taylor, ApJ 195, L51 (1975): https://doi.org/10.1086/181708
+  - Weisberg i Taylor (2005): https://arxiv.org/abs/astro-ph/0407149
   - Nobel 1993: https://www.nobelprize.org/prizes/physics/1993/summary/
 
-> El 1974, Hulse i Taylor van trobar dues estrelles de neutrons que giren l'una al voltant de l'altra. Una és un púlsar: un far que ens apunta 17 vegades per segon. Van caldre anys de cronometrar-lo per veure que l'òrbita s'encongeix, uns tres mil·límetres per volta: just el que prediu Einstein si perden energia en ones. Però era una prova indirecta.
+> *(Deixeu sonar el púlsar.)* Això és el ritme d'un púlsar: una estrella morta que gira com un far, disset vegades per segon. El 1974 en van trobar un que feia voltes amb una companya. I l'òrbita s'encongeix uns tres mil·límetres a cada volta: just el que prediu Einstein si perden energia en forma d'ones. Però era una prova indirecta.
 
 ### 18 · Llum contra llum.
 
-- **Qui parla:** [Nom 2] · **Temps:** 39 s · **Paraules:** 82
+- **Qui parla:** Lucas · **Temps:** 28 s · **Paraules:** 54
 - **Imatge:** Simulació (Moviment molt exagerat. El làser real és infraroig)
 - **Frases a la pantalla:**
   - [FET PROVAT] En calma, les dues llums s'anul·len. Si passa una ona, el detector s'encén.
@@ -237,40 +252,42 @@ La introducció (42 s) i el silenci del forat negre (6 s) no tenen text. El torn
   - LIGO Caltech: https://www.ligo.caltech.edu/page/what-is-interferometer
   - LIGO’s Interferometer (300 rebots): https://www.ligo.caltech.edu/page/ligos-ifo
 
-> Llavors, com es detecten de debò? Amb LIGO, als Estats Units. Seguiu la llum: un làser es divideix en dos camins de 4 quilòmetres, rebota en un mirall de 40 quilos i torna. Quan les dues llums es troben, s'anul·len: el detector queda a les fosques. Però quan passa una ona gravitacional, un braç s'allarga i l'altre s'escurça. Les llums ja no encaixen… i el detector s'encén. El moviment està exageradíssim, i el làser real és infraroig: aquí el pintem de vermell.
+> Per notar-les de debò hi ha LIGO. Un làser es parteix en dos, recorre braços de quatre quilòmetres, rebota als miralls i torna. Quan les dues llums es troben, s'anul·len: al detector, foscor. Però si passa una ona gravitacional, un braç s'allarga i l'altre s'escurça. Les llums ja no encaixen, i el detector s'encén.
 
 ### 19 · 14 de setembre de 2015.
 
-- **Qui parla:** [Nom 2] · **Temps:** 29 s · **Paraules:** 61
+- **Qui parla:** Lucas · **Temps:** 32 s · **Paraules:** 39
+- 🔊 **So: 13 s. Espereu.** El xirp, el so més important de tots
 - **Imatge:** Simulació (Simulació de la fusió i del senyal) → A partir de dades (Dades reals de LIGO Hanford (GWOSC))
 - **Frases a la pantalla:**
-  - [FET PROVAT] Dos forats negres xoquen. El senyal puja de 35 a 250 Hz en 0,2 s.
+  - [FET PROVAT] Dos forats negres xoquen. El senyal puja de 35 a 150 Hz en 0,2 s.
   - [—] Aquí sona alentit.
 - **Font a la pantalla:** Abbott et al., PRL 116, 061102 (2016)
 - **Enllaços:**
   - Abbott et al., PRL 116, 061102 (2016): https://doi.org/10.1103/PhysRevLett.116.061102
   - GWOSC: https://gwosc.org/events/GW150914/
 
-> I el 14 de setembre de 2015, va passar. Escolteu el senyal, alentit perquè l'oïda el pugui sentir. Dos forats negres que giren cada cop més de pressa i xoquen. La línia blanca és la simulació que fan els ordinadors amb les equacions d'Einstein. I ara, a sobre, en taronja, les dades reals que va registrar el detector de Hanford. Encaixen.
+> *(No digueu res: deixeu que xoquin i que torni el silenci.)* 14 de setembre del 2015. Dos forats negres xoquen a mil tres-cents milions d'anys llum, i LIGO ho nota. La línia blanca surt de les equacions d'Einstein. La taronja és el que va mesurar el detector. Encaixen.
 
 ### 20 · El mateix senyal, a 3.000 km.
 
-- **Qui parla:** [Nom 2] · **Temps:** 41 s · **Paraules:** 88
+- **Qui parla:** Lucas · **Temps:** 39 s · **Paraules:** 79
 - **Imatge:** A partir de dades (LIGO (GWOSC), entre 35 i 350 Hz)
 - **Frases a la pantalla:**
   - [FET PROVAT] Arriba als dos detectors amb 7 ms de diferència: no és soroll.
   - [FET PROVAT] Tres masses solars es van convertir en ones.
-- **Font a la pantalla:** GWOSC (CC BY 4.0) · Nobel de Física 2017
+- **Font a la pantalla:** GWOSC (CC BY 4.0) · Abbott et al. (2016) · Nobel de Física 2017
 - **Enllaços:**
   - Per què dos detectors: https://www.ligo.caltech.edu/page/ligo-detectors
   - GWOSC (dades de la figura 1, CC BY 4.0): https://gwosc.org/events/GW150914/
   - Nobel 2017: https://www.nobelprize.org/prizes/physics/2017/summary/
 
-> Aquestes dades són públiques: el senyal dels dos detectors, separats per 3.000 quilòmetres. Per què dos? Perquè són tan sensibles que un camió o un terratrèmol en sacseja un; una ona de debò arriba als dos gairebé alhora. Van ser 7 mil·lisegons de diferència. Eren dos forats negres de 36 i 29 sols que en van fer un de 62: les tres masses solars que falten es van convertir en ones. I els braços es van moure quatre-centes vegades menys que l'amplada d'un protó. Nobel de Física, 2017.
+> I si era un camió que passava? Per això hi ha dos detectors, a 3.000 quilòmetres. Un camió en sacseja un. Aquesta ona va arribar a tots dos, amb 7 mil·lisegons de diferència. Eren dos forats negres de 36 i 29 sols, i en va quedar un de 62. Els tres que falten es van tornar ones. I els miralls es van moure quatre-centes vegades menys que l'amplada d'un protó. Nobel de Física del 2017.
 
-### 21 · Ones i llum, alhora.
+### 21 · Ones i llum del mateix xoc.
 
-- **Qui parla:** [Nom 2] · **Temps:** 31 s · **Paraules:** 67
+- **Qui parla:** Lucas · **Temps:** 35 s · **Paraules:** 57
+- 🔊 **So: 8 s. Espereu.** El senyal, 1,7 segons d'espera real i el flaix
 - **Imatge:** Simulació (Dies comprimits en segons. Colors aproximats)
 - **Frases a la pantalla:**
   - [FET PROVAT] Dues estrelles de neutrons xoquen i fabriquen elements pesants, com l'estronci.
@@ -279,28 +296,28 @@ La introducció (42 s) i el silenci del forat negre (6 s) no tenen text. El torn
   - Abbott et al., PRL 119, 161101 (2017): https://doi.org/10.1103/PhysRevLett.119.161101
   - Watson et al., Nature (2019), estronci: https://doi.org/10.1038/s41586-019-1676-3 (arXiv:1910.10510)
 
-> El 2017, una altra fita: el xoc de dues estrelles de neutrons. Primer van arribar les ones, i 1,7 segons després, un esclat de raigs gamma: per primer cop vam sentir i veure el mateix esdeveniment. I en aquella llum s'hi va trobar estronci acabat de fer: aquests xocs fabriquen elements pesants. Potser fins i tot l'or de les vostres joies, però això encara és una hipòtesi.
+> *(Deixeu passar el senyal, l'espera i el flaix.)* Heu notat l'espera? Va ser així: el 2017 van arribar les ones de dues estrelles de neutrons, i 1,7 segons després, els raigs gamma. Per primera vegada notàvem i vèiem el mateix xoc. En aquella llum hi havia estronci acabat de fabricar. ~~Potser també l'or va néixer així, però això és una hipòtesi.~~
 
 ### 22 · «Abans de LIGO ja n'havien trobat.»
 
-- **Qui parla:** [Nom 2] · **Temps:** 30 s · **Paraules:** 64
+- **Qui parla:** Lucas · **Temps:** 28 s · **Paraules:** 57
 - **Imatge:** Simulació (Recreació: el cilindre de Weber i, al fons, pols)
 - **Frases a la pantalla:**
-  - [FALS] 1969, el cilindre de Weber: ningú no ho va repetir.
+  - [FALS] 1969, el cilindre de Weber: ningú no ho va poder repetir.
   - [FALS] 2014, BICEP2: era pols de la nostra galàxia.
-- **Font a la pantalla:** Weber, PRL (1969) · BICEP2/Keck i Planck, PRL 114, 101301 (2015)
+- **Font a la pantalla:** Weber, PRL (1969) · Aguiar (2010) · BICEP2/Keck i Planck, PRL (2015)
 - **Enllaços:**
   - Weber, PRL 22, 1320 (1969): https://doi.org/10.1103/PhysRevLett.22.1320
   - BICEP2/Keck i Planck, PRL 114, 101301 (2015): https://doi.org/10.1103/PhysRevLett.114.101301
 
-> Fet o mite: abans de LIGO, dues vegades es va anunciar que s'havien detectat. El 1969, Joseph Weber, amb un cilindre d'alumini de més d'una tona penjat d'un cable. Ningú més no ho va poder repetir. I el 2014, el telescopi BICEP2 va dir que veia les del Big Bang: era pols de la nostra galàxia. No és un fracàs: és la ciència corregint-se.
+> Fet o mite: abans de LIGO ja n'havien trobat? Ho van anunciar dos cops. El 1969, Joseph Weber, amb un cilindre d'alumini de més d'una tona: ningú més ho va poder repetir. I el 2014, BICEP2, que creia veure les del Big Bang: era pols de la nostra galàxia. ~~És la ciència corregint-se.~~
 
-### 23 · La primera, el 2015. Ara, 490.
+### 23 · La primera, el 2015. Ja en són 490.
 
-- **Qui parla:** [Nom 2] · **Temps:** 31 s · **Paraules:** 67
+- **Qui parla:** Lucas · **Temps:** 27 s · **Paraules:** 53
 - **Imatge:** A partir de dades (Masses de 350 fusions (GWOSC). Posicions il·lustratives)
 - **Frases a la pantalla:**
-  - [FET PROVAT] Cada parella és una fusió real.
+  - [FET PROVAT] Senyals amb més d'un 50 % de probabilitat de ser reals.
   - [HIPÒTESI] I un brunzit de fons, potser de forats negres gegants.
 - **Font a la pantalla:** LVK, GWTC-6.0, arXiv:2612.29073 (2026) · NANOGrav, ApJL 951, L8 (2023)
 - **Enllaços:**
@@ -309,24 +326,25 @@ La introducció (42 s) i el silenci del forat negre (6 s) no tenen text. El torn
   - NANOGrav, ApJL 951, L8 (2023): https://doi.org/10.3847/2041-8213/acdac6
   - NANOGrav, ApJL 951, L11 (2023): https://doi.org/10.3847/2041-8213/acdc91
 
-> La del mig és la primera, del 2015. I aquestes són les altres. El catàleg d'aquest mateix desembre ja en recull 490, i cada parella que veieu és de debò: la mida és la massa. A més, el 2023 es va notar un brunzit de fons, potser de parelles de forats negres gegants. És una hipòtesi. I ara, [Nom 3] us porta fins a un forat negre.
+> La del mig és la primera. I aquestes, les que han vingut després: el catàleg de desembre del 2026 en té 490. Algun pot ser soroll: hi entra tot el que té més d'un 50 per cent de probabilitats de ser real. Aissa, i un forat negre, es pot veure?
 
 
 ## Capítol 03. Les primeres fotos de forats negres
 
 ### 24 · 03 Les primeres fotos de forats negres
 
-- **Qui parla:** [Nom 3] · **Temps:** 11 s · **Paraules:** 24
+- **Qui parla:** Aissa · **Temps:** 20 s · **Paraules:** 28
+- 🔊 **So: 7 s. Espereu.** Sonificació real de Perseu (NASA/Chandra). S'apaga sola
 - **Imatge:** Simulació (La llum d'una estrella, desviada per un forat negre)
 
-> Tercera notícia: hem fotografiat el que no es pot veure. (Deixeu un moment de silenci: la remor que sona és una sonificació real del forat negre del cúmul de Perseu, feta per la NASA amb dades del telescopi Chandra.) Mireu l'estrella del fons: alguna cosa invisible la deforma i en fa un anell.
+> *(Deixeu sonar Perseu fins que s'apagui.)* Com es fa la foto d'una cosa que no deixa escapar la llum? Mireu aquella estrella: alguna cosa invisible li doblega la llum i en fa un anell.
 
 ### 25 · Ni la llum en pot sortir.
 
-- **Qui parla:** [Nom 3] · **Temps:** 35 s · **Paraules:** 75
+- **Qui parla:** Aissa · **Temps:** 29 s · **Paraules:** 55
 - **Imatge:** Simulació (Esquemàtic: temps i mides no a escala)
 - **Frases a la pantalla:**
-  - [FET PROVAT] Els estel·lars neixen quan s'enfonsa el nucli d'una estrella enorme.
+  - [FET PROVAT] Els petits neixen quan s'enfonsa el nucli d'una estrella enorme.
   - [—] L'origen dels gegants encara s'investiga.
 - **Font a la pantalla:** NASA, «Black Hole Types»
 - **Enllaços:**
@@ -334,12 +352,12 @@ La introducció (42 s) i el silenci del forat negre (6 s) no tenen text. El torn
   - NASA, Black Hole Types: https://science.nasa.gov/universe/black-holes/types/
   - Radi de Schwarzschild de la Terra: 2GM/c² = 2 · 6,674·10⁻¹¹ · 5,972·10²⁴ / (2,998·10⁸)² ≈ 8,87 mm
 
-> Què és un forat negre? Tanta massa en tan poc espai que ni la llum en pot sortir. Mireu com neix un dels petits: a una estrella enorme se li acaba el combustible, el nucli s'enfonsa, la resta surt disparada i al mig queda el forat. Els gegants, com el de M87, no sabem ben bé com es van formar. Per fer-ne un amb la Terra, l'hauríem d'esprémer fins a una bola de dos centímetres.
+> És tanta massa en tan poc espai que ni la llum se n'escapa. Els petits neixen així: una estrella enorme es queda sense combustible, el nucli cau sobre si mateix i la resta surt disparada. Al mig, queda el forat. ~~Per fer-ne un amb la Terra, l'hauríem d'esprémer fins a una bola de dos centímetres.~~
 
 ### 26 · No es veu. El que l'envolta, sí.
 
-- **Qui parla:** [Nom 3] · **Temps:** 34 s · **Paraules:** 73
-- **Imatge:** Simulació (Física real, raig a raig. El raig de gas és il·lustratiu)
+- **Qui parla:** Aissa · **Temps:** 23 s · **Paraules:** 36
+- **Imatge:** Simulació (Llum calculada raig a raig. La textura del gas és il·lustrativa)
 - **Frases a la pantalla:**
   - [FET PROVAT] El gas gira, s'escalfa i brilla.
   - [FET PROVAT] El costat que ve cap a nosaltres brilla més.
@@ -347,43 +365,45 @@ La introducció (42 s) i el silenci del forat negre (6 s) no tenen text. El torn
 - **Enllaços:**
   - EHT, ApJL 875, L5 (2019): https://doi.org/10.3847/2041-8213/ab0f43
 
-> Un forat negre no emet llum. El que veiem és el gas que hi cau: gira, s'escalfa moltíssim i brilla. Aquí l'ordinador segueix cada raig de llum amb les equacions d'Einstein. Per això veieu el disc per sobre i per sota: la llum de darrere es corba i ens arriba per dalt. I un costat brilla més perquè aquell gas ve cap a nosaltres, a la meitat de la velocitat de la llum. (Si voleu, premeu O i gireu-lo amb el ratolí; fletxa dreta per continuar.)
+> *(Deixeu uns segons la imatge sola.)* El forat no es veu: es veu el gas que hi dona voltes, roent. El disc és pla. L'arc de dalt és la part de darrere: la llum fa la corba i ens arriba per sobre. *(Si voleu, premeu O i gireu-lo amb el ratolí.)*
 
-### 27 · D'aquí, ni la llum en surt.
+### 27 · D'aquí ja no se surt.
 
-- **Qui parla:** [Nom 3] · **Temps:** 28 s · **Paraules:** 59
-- **Imatge:** Simulació (El que veuria algú que cau. Temps comprimit)
+- **Qui parla:** Aissa · **Temps:** 30 s · **Paraules:** 41
+- 🔊 **So: 10 s. Espereu.** Creix durant la caiguda i es talla en sec
+- **Imatge:** Simulació (El que veuria algú que cau. Temps alentit)
 - **Frases a la pantalla:**
-  - [FET PROVAT] L'ombra que vèiem és unes 2,5 vegades més gran que l'horitzó.
+  - [FET PROVAT] Segons Einstein, en creuar-lo no notaries res. Encara veuries el cel.
   - [ESPECULACIÓ] Un túnel a un altre univers?
-- **Font a la pantalla:** EHT Collaboration, ApJL 875, L1 (2019) · NASA Goddard (2024)
+- **Font a la pantalla:** NASA Goddard, SVS 14576 (2024)
 - **Enllaços:**
-  - ESO, eso1907: https://www.eso.org/public/news/eso1907/
+  - NASA Goddard, SVS 14576: https://svs.gsfc.nasa.gov/14576/
 
-> (Mentre caiem, no parleu.) Ara hi caiem. El cel de darrere s'encongeix i la llum es torna blava, perquè caiem a una velocitat enorme. En creuar l'horitzó de successos: negre i silenci. D'aquí, ni la llum en surt. I a dins? Hi ha qui diu que un túnel cap a un altre univers: especulació, perquè des de fora no ho podrem observar mai.
+> *(Mentre caiem, no parleu.)* Ja som a dins. I no hem notat res: cap paret, cap xoc. Encara veiem el cel. Però ja no podem tornar, ni avisar ningú. ~~Un túnel cap a un altre univers? Especulació: des de fora no ho podrem mirar mai.~~
 
-### 28 · Silenci (6 s)
+### 28 · Silenci
 
-- **Qui parla:** [Nom 3] · **Temps:** 6 s · **Paraules:** 0
+- **Qui parla:** Aissa · **Temps:** 6 s · **Paraules:** 0
+- 🔊 **So: 6 s. Espereu.** Silenci total
 - **Imatge:** Metàfora
 
-> (Silenci total. Compteu fins a tres mentalment i passeu al següent.)
+> *(Silenci total. El cel s'enfosqueix fins que no queda res. Compteu fins a tres i passeu al següent.)*
 
 ### 29 · Un telescopi de la mida de la Terra.
 
-- **Qui parla:** [Nom 3] · **Temps:** 31 s · **Paraules:** 65
+- **Qui parla:** Aissa · **Temps:** 22 s · **Paraules:** 43
 - **Imatge:** Simulació (Posicions reals. Antenes fora d'escala. Càlcul simplificat)
 - **Frases a la pantalla:**
   - [FET PROVAT] Moltes antenes en fan una. La Terra gira i omple forats.
-- **Font a la pantalla:** EHT Collaboration, ApJL 875, L2 (2019)
+- **Font a la pantalla:** EHT Collaboration, ApJL 875, L2 (2019) · ESO eso1907
 - **Enllaços:**
   - ESO, eso1907: https://www.eso.org/public/news/eso1907/
 
-> I com se'n fa una foto, d'això? Caldria una antena de la mida de la Terra. No la tenim, així que se'n fan servir moltes alhora, de Granada a Hawaii. Cada parella d'antenes omple un punt del mirall, i com que la Terra gira, s'omplen forats. Mireu la imatge: de taca a anell. Amb aquesta vista llegiríeu un diari a Nova York des de París.
+> I la foto? Caldria una antena com tota la Terra. Solució: moltes alhora, de Granada a Hawaii. Cada parella omple un tros de la imatge, i la Terra, girant, n'omple més. Amb aquesta vista, des de París llegiríeu un diari a Nova York.
 
 ### 30 · La primera imatge d'un forat negre.
 
-- **Qui parla:** [Nom 3] · **Temps:** 37 s · **Paraules:** 80
+- **Qui parla:** Aissa · **Temps:** 33 s · **Paraules:** 65
 - **Imatge:** Simulació (Vista des de 17°, com M87*) → Simulació (La mateixa, amb la resolució de l'EHT) → A partir de dades (M87*, EHT, abril de 2017)
 - **Frases a la pantalla:**
   - [FET PROVAT] Quatre equips separats van obtenir el mateix anell.
@@ -393,65 +413,67 @@ La introducció (42 s) i el silenci del forat negre (6 s) no tenen text. El torn
   - EHT, ApJL 875, L1 (2019): https://doi.org/10.3847/2041-8213/ab0ec7
   - EHT, ApJL 875, L4 (2019): https://doi.org/10.3847/2041-8213/ab0e85
 
-> Tornem a mirar-lo de cara. Així el veu la nostra simulació, amb tot detall. Però l'EHT no té tanta resolució: el veuria així, borrós. I ara, la imatge de veritat: M87*, publicada el 2019. Té 6.500 milions de vegades la massa del Sol i és a 55 milions d'anys llum. És una reconstrucció a partir de dades de ràdio, i el taronja és afegit. Quatre equips la van calcular per separat, sense parlar-se, i tots van obtenir el mateix anell.
+> Aquesta és la nostra simulació, de cara. L'EHT la veuria així. I aquesta ja és de veritat: M87*, del 2019. Té 6.500 milions de vegades la massa del Sol i és a 55 milions d'anys llum. Està feta amb ones de ràdio, i el taronja és afegit. Quatre equips la van calcular per separat, i a tots els va sortir l'anell.
 
-### 31 · «Un forat negre ho aspira tot.»
+### 31 · Un any després, l'anell hi torna a ser.
 
-- **Qui parla:** [Nom 3] · **Temps:** 17 s · **Paraules:** 36
-- **Imatge:** A partir de dades (M87* (EHT). Color fals)
+- **Qui parla:** Aissa · **Temps:** 20 s · **Paraules:** 39
+- **Imatge:** A partir de dades (M87*, EHT. Color fals)
 - **Frases a la pantalla:**
-  - [FALS] De lluny atrau igual que una estrella de la mateixa massa.
-- **Font a la pantalla:** NASA · EHT
+  - [FET PROVAT] Mateixa mida. El que canvia és la part brillant: el gas es mou.
+- **Font a la pantalla:** EHT, A&A 681, A79 (2024) · Dahale et al. (EHT), arXiv:2505.10333, CC BY 4.0
 - **Enllaços:**
-  - NASA, Black holes: https://science.nasa.gov/universe/black-holes/
+  - EHT, M87* 2018, A&A 681, A79 (2024): https://doi.org/10.1051/0004-6361/202347932
+  - Imatge de 2018: Dahale et al. (EHT), https://arxiv.org/abs/2505.10333 (CC BY 4.0)
+  - EHT, M87* 2017, 2018 i 2021: https://arxiv.org/abs/2509.24593
 
-> Un mite molt estès: «un forat negre ho aspira tot». Fals. Si el Sol es convertís en un forat negre de la mateixa massa, la Terra continuaria girant igual. Només és perillós si t'hi acostes molt.
+> I si va ser casualitat? A l'esquerra, 2017. A la dreta, 2018. La mateixa mida. Només ha canviat la part brillant, perquè el gas es mou. ~~I el 2021 va tornar a sortir.~~
 
 ### 32 · El nostre: Sagitari A*.
 
-- **Qui parla:** [Nom 3] · **Temps:** 19 s · **Paraules:** 39
-- **Imatge:** A partir de dades (EHT, 2019 i 2022. Color fals)
+- **Qui parla:** Aissa · **Temps:** 15 s · **Paraules:** 28
+- **Imatge:** A partir de dades (EHT, dades de 2017. Color fals)
 - **Frases a la pantalla:**
   - [FET PROVAT] Al cel es veuen gairebé iguals.
-- **Font a la pantalla:** EHT Collaboration, ApJL 930, L12 (2022)
+- **Font a la pantalla:** EHT Collaboration, ApJL 930, L12 (2022) · ESO eso2208
 - **Enllaços:**
+  - ESO, eso2208: https://www.eso.org/public/news/eso2208-eht-mw/
   - EHT, ApJL 930, L12 (2022): https://doi.org/10.3847/2041-8213/ac6674
 
-> El 2022 van presentar el del centre de la nostra galàxia, Sagitari A*. És més de mil vegades menys massiu que M87*, però com que està moltíssim més a prop, al cel es veu gairebé de la mateixa mida.
+> I al centre de la nostra galàxia hi ha Sagitari A*: més de mil vegades menys massa, però molt més a prop. Per això es veuen gairebé iguals.
 
-### 33 · L'anell torna a sortir.
+### 33 · «Un forat negre ho aspira tot.»
 
-- **Qui parla:** [Nom 3] · **Temps:** 24 s · **Paraules:** 50
-- **Imatge:** A partir de dades (M87* (EHT, 2019). Color fals)
+- **Qui parla:** Aissa · **Temps:** 22 s · **Paraules:** 42
+- **Imatge:** Simulació (El Sol, canviat per un forat negre. Mides exagerades)
 - **Frases a la pantalla:**
-  - [FET PROVAT] Surt igual el 2018 i el 2021: no era casualitat.
-  - [HIPÒTESI] Gener de 2026: primera pista d'on neix el seu raig.
-- **Font a la pantalla:** ESO eso2406 (2024) · Saurabh et al., A&A (2026)
+  - [FALS] De lluny, atrau igual que una estrella de la mateixa massa.
+- **Font a la pantalla:** NASA, «Black Hole Basics»
 - **Enllaços:**
-  - ESO, eso2406 (2024): https://www.eso.org/public/news/eso2406/
-  - EHT, M87* 2021 (16/9/2025): https://eventhorizontelescope.org/
-  - Base del raig, A&A (2026): https://arxiv.org/abs/2512.08970 · https://www.mpg.de/26046785/probing-the-jet-base-of-m87-s-supermassive-black-hole
+  - NASA, Black Hole Basics: https://science.nasa.gov/universe/black-holes/
 
-> I les últimes notícies. L'anell de M87* ha tornat a sortir el 2018 i el 2021: no era casualitat. I aquest gener s'ha publicat la primera pista d'on neix el seu raig de gas. De moment, hipòtesi. Per acabar, [Nom 4] ens porta als misteris que encara no tenen resposta.
+> Últim mite: un forat negre ho aspira tot? Fals. Canviem el Sol per un forat negre de la mateixa massa… i la Terra continua girant igual. Això sí, a les fosques. Aram, què més hi ha allà fora que encara no entenem?
 
 
 ## Capítol 04. Misteris actuals
 
 ### 34 · 04 Misteris actuals
 
-- **Qui parla:** [Nom 4] · **Temps:** 5 s · **Paraules:** 7
+- **Qui parla:** Aram · **Temps:** 10 s · **Paraules:** 18
+- 🔊 **So: 2 s. Espereu.** Cop de la portada, greu i llunyà
 - **Imatge:** Simulació (Recreació d'un camp profund)
 
-> Última notícia: el que encara no entenem.
+> Què fas quan un telescopi troba una cosa que no surt a cap llibre? Us en porto quatre.
 
 ### 35 · Un flaix de mil·lisegons.
 
-- **Qui parla:** [Nom 4] · **Temps:** 41 s · **Paraules:** 89
+- **Qui parla:** Aram · **Temps:** 47 s · **Paraules:** 84
+- 🔊 **So: 7 s. Espereu.** L'esclat que es dispersa, al ritme del gràfic
 - **Imatge:** Simulació (Retard real de FRB 20200428. Colors falsos)
 - **Frases a la pantalla:**
   - [FET PROVAT] El gas de l'espai frena més les freqüències baixes.
   - [FET PROVAT] El retard diu quant gas hi ha.
-- **Font a la pantalla:** Lorimer et al., Science (2007) · CHIME/FRB, Nature 587, 54 (2020) · Macquart et al., Nature (2020) · CHIME/FRB, ApJL (2025)
+- **Font a la pantalla:** Lorimer et al. (2007) · CHIME/FRB, Nature 587, 54 (2020) · Macquart et al., Nature (2020)
 - **Enllaços:**
   - FRB 20250316A, ApJL 989 (2025): https://arxiv.org/abs/2506.19006
   - Macquart et al., Nature (2020): https://doi.org/10.1038/s41586-020-2300-2 (arXiv:2005.13161)
@@ -459,24 +481,26 @@ La introducció (42 s) i el silenci del forat negre (6 s) no tenen text. El torn
   - CHIME/FRB, Nature 587, 54 (2020): https://doi.org/10.1038/s41586-020-2863-y
   - Segon catàleg CHIME/FRB: https://arxiv.org/abs/2601.09399
 
-> Els FRB són flaixos de ràdio de mil·lisegons; gairebé tots vénen d'altres galàxies. Mireu i escolteu: el pols entra blanc al gas i en surt separat. Les freqüències baixes arriben més tard; en aquest esclat real, més de sis segons. Com més retard, més gas ha travessat: així, el 2020, es va «pesar» la matèria que hi ha entre galàxies i que no es veia. I el 2025 se'n va situar un de molt brillant a 130 milions d'anys llum, que per a un FRB és aquí al costat.
+> *(Deixeu que l'esclat travessi el gas.)* Això és un FRB: un esclat de ràdio de mil·lisegons que gairebé sempre ve d'una altra galàxia. Entra al gas de l'espai tot junt i en surt desfet: les freqüències baixes es queden enrere, aquí més de sis segons. Com més retard, més gas ha travessat. Així, el 2020, es va trobar matèria que faltava: era entre les galàxies. ~~El 2025 se'n va localitzar un a 130 milions d'anys llum. Per a un FRB, és el veí del costat.~~
 
 ### 36 · Un va sortir d'un magnetar.
 
-- **Qui parla:** [Nom 4] · **Temps:** 32 s · **Paraules:** 68
+- **Qui parla:** Aram · **Temps:** 33 s · **Paraules:** 66
 - **Imatge:** Simulació (Línies de camp i esclat, alentits)
 - **Frases a la pantalla:**
   - [FET PROVAT] Una estrella morta amb un camp magnètic descomunal.
   - [HIPÒTESI] Molts FRB podrien venir d'aquí.
-- **Font a la pantalla:** CHIME/FRB i STARE2, Nature (2020)
+- **Font a la pantalla:** CHIME/FRB i Bochenek et al. (STARE2), Nature 587 (2020)
 - **Enllaços:**
+  - Kaspi i Beloborodov / revisió de camps: https://arxiv.org/abs/2005.10828
   - Bochenek et al., Nature 587, 59 (2020): https://doi.org/10.1038/s41586-020-2872-x
 
-> Què els produeix? El 28 d'abril de 2020 vam tenir una pista: un magnetar de la nostra galàxia en va emetre un. És el que queda d'una estrella morta, amb un camp magnètic fins a mil bilions de vegades el de la Terra. El camp es retorça, l'escorça s'esquerda i l'energia surt de cop. Que molts FRB vinguin d'aquí és una hipòtesi sòlida, però no ho explica tot.
+> I què els fa? El 28 d'abril del 2020 en va arribar un de la nostra galàxia. Venia d'un magnetar: una estrella morta amb un camp magnètic més de cent bilions de vegades el de la Terra. Quan es retorça, deixa anar energia de cop. Que molts FRB vinguin d'aquí és una bona hipòtesi, però no ho explica tot: n'hi ha que es repeteixen.
 
-### 37 · «Perytons: senyals misteriosos d'un radiotelescopi.»
+### 37 · «Un radiotelescopi capta senyals misteriosos.»
 
-- **Qui parla:** [Nom 4] · **Temps:** 24 s · **Paraules:** 50
+- **Qui parla:** Aram · **Temps:** 27 s · **Paraules:** 48
+- 🔊 **So: 4 s. Espereu.** El «ding» del microones
 - **Imatge:** Simulació (Recreació. Senyal esquemàtic)
 - **Frases a la pantalla:**
   - [FALS] Era el microones de la cuina, quan l'obrien abans d'hora.
@@ -484,107 +508,117 @@ La introducció (42 s) i el silenci del forat negre (6 s) no tenen text. El torn
 - **Enllaços:**
   - Petroff et al., MNRAS 451, 3933 (2015): https://doi.org/10.1093/mnras/stv1242
 
-> Fet o mite: durant anys, el radiotelescopi de Parkes, a Austràlia, va captar uns senyals estranys, com els FRB. Els van dir perytons. Què eren? El microones de la cuina de l'observatori, quan algú l'obria abans que acabés. Això també és ciència: investigar fins al final, encara que faci riure.
+> *(Espereu el ding.)* Aquest «ding» va resoldre un misteri. Durant anys, el radiotelescopi de Parkes captava uns senyals estranys que s'assemblaven als FRB. Era el microones de la cuina de l'observatori, quan algú tenia gana i obria la porta abans d'hora. ~~Van haver de fer de detectius. Això també és ciència.~~
 
 ### 38 · Mirar lluny és mirar enrere.
 
-- **Qui parla:** [Nom 4] · **Temps:** 34 s · **Paraules:** 73
+- **Qui parla:** Aram · **Temps:** 32 s · **Paraules:** 65
 - **Imatge:** Simulació (Ona i desplegament esquemàtics)
 - **Frases a la pantalla:**
   - [FET PROVAT] Veiem les galàxies com eren fa milers de milions d'anys.
-  - [FET PROVAT] L'espai n'ha estirat la llum.
+  - [FET PROVAT] L'expansió de l'espai n'ha estirat la llum.
 - **Font a la pantalla:** NASA, Webb FAQ · ESA/Webb
 - **Enllaços:**
   - NASA, Webb FAQ: https://science.nasa.gov/mission/webb/webb-faqs/
   - Foto: NASA/Chris Gunn, https://esawebb.org/images/weic2201a/
 
-> Per a què serveix el James Webb? La llum triga a arribar: mirar lluny és mirar enrere en el temps. La de les primeres galàxies va sortir blava, però l'univers s'ha anat expandint i l'ha estirat fins a l'infraroig, que no veiem. Per això el Webb mira en infraroig. El mirall fa sis metres i mig, i el para-sol, com una pista de tennis, el manté a més de 220 graus sota zero.
+> Abans del tercer misteri, una idea: mirar lluny és mirar enrere, perquè la llum triga a arribar. I pel camí s'estira, perquè l'univers s'expandeix. La de les primeres galàxies surt ultraviolada i arriba infraroja. Per veure-la es va fer el James Webb: un mirall de sis metres i mig i un para-sol com una pista de tennis, a més de 220 graus sota zero.
 
 ### 39 · Punts vermells a l'univers primitiu.
 
-- **Qui parla:** [Nom 4] · **Temps:** 32 s · **Paraules:** 69
+- **Qui parla:** Aram · **Temps:** 39 s · **Paraules:** 74
 - **Imatge:** Simulació (Recreació dels punts vermells) → Imatge real (Webb (JADES), infraroig. Zoom ×16) → Simulació (Tall imaginat de la hipòtesi, dins la foto real)
 - **Frases a la pantalla:**
   - [FET PROVAT] El Webb n'ha trobat centenars.
   - [HIPÒTESI] Potser són forats negres dins d'una bola de gas densa.
-- **Font a la pantalla:** Matthee et al., ApJ (2024) · de Graaff et al. i Naidu et al. (2025)
+- **Font a la pantalla:** Matthee et al., ApJ (2024) · Naidu et al. (2025) · NASA (juny de 2026)
 - **Enllaços:**
-  - Matthee et al., ApJ 963, 129 (2024)
+  - Matthee et al., ApJ 963, 129 (2024): https://arxiv.org/abs/2306.05448
+  - Naidu et al.: https://arxiv.org/abs/2503.16596
+  - de Graaff et al.: https://arxiv.org/abs/2511.21820
   - JADES (ESA/Webb): https://esawebb.org/images/JADES2/
 
-> Això és una imatge real del Webb: galàxies de quan l'univers era un nadó. Fem zoom, cada pas quatre vegades més a prop. Hi ha centenars de punts vermells, petits i molt brillants, que ningú esperava. Aquest n'és un candidat. Què són? Obrim-lo. La hipòtesi més nova, del 2025, diu que a dins hi ha un forat negre embolcallat en gas tan dens que per fora sembla una estrella.
+> Això és una imatge real del Webb. Fem zoom. Veieu aquest puntet vermell? N'han trobat centenars, de quan l'univers era molt jove, i ningú no se'ls esperava. Què són? Obrim-ne un. La idea que guanya força: a dins hi ha un forat negre, embolcallat en gas tan dens que de fora sembla una estrella. El juny del 2026 en va sortir la prova més forta fins ara, però continua sent una hipòtesi.
 
 ### 40 · «El James Webb ha refutat el Big Bang.»
 
-- **Qui parla:** [Nom 4] · **Temps:** 31 s · **Paraules:** 66
+- **Qui parla:** Aram · **Temps:** 21 s · **Paraules:** 43
 - **Imatge:** Imatge real (Webb: sis Little Red Dots. Infraroig)
 - **Frases a la pantalla:**
-  - [FALS] Les dades hi encaixen. Es revisa com es van formar les primeres galàxies.
-- **Font a la pantalla:** Labbé et al., Nature (2023) · Space.com (2022)
+  - [FALS] Les dades hi encaixen. Es revisa com van néixer les primeres galàxies.
+- **Font a la pantalla:** Chworowsky et al., AJ (2024) · NASA (agost de 2024)
 - **Enllaços:**
-  - Labbé et al., Nature 616, 266 (2023): https://doi.org/10.1038/s41586-023-05786-2
+  - Chworowsky et al. (2024): https://arxiv.org/abs/2311.14804
   - Little Red Dots (ESA/Webb): https://esawebb.org/images/littlereddots/
 
-> Aquí en teniu sis de confirmats. I compte amb els titulars: el Webb no ha refutat el Big Bang. Les dades hi encaixen; el que es revisa és com es van formar les primeres galàxies. I les «galàxies impossibles» del 2023, massa grans per a la seva edat? Bona part de la seva llum sembla venir d'un forat negre: el problema s'ha fet molt més petit.
+> El James Webb ha refutat el Big Bang? Fals. Sí que hi ha més galàxies brillants de les que s'esperaven. Però algunes semblaven massa grans perquè la llum del seu forat negre enganyava. El que es revisa és com de pressa van néixer.
 
 ### 41 · Semblen anells. Són bombolles?
 
-- **Qui parla:** [Nom 4] · **Temps:** 27 s · **Paraules:** 57
+- **Qui parla:** Aram · **Temps:** 29 s · **Paraules:** 58
 - **Imatge:** Simulació (Closca buida, oberta per veure-hi. Colors falsos)
 - **Frases a la pantalla:**
-  - [FET PROVAT] Només es veuen en ràdio. Descoberts el 2019 amb ASKAP.
+  - [FET PROVAT] Només s'han vist en ràdio. Descoberts el 2019 amb ASKAP.
   - [HIPÒTESI] Closques buides, d'ones de xoc de galàxies.
-- **Font a la pantalla:** Norris et al., PASA (2021) · Coil et al., Nature (2024)
+- **Font a la pantalla:** Norris et al., PASA (2021) · Norris et al., MNRAS (2022) · Coil et al., Nature (2024)
 - **Enllaços:**
   - Norris et al., PASA 38, e003 (2021): https://doi.org/10.1017/pasa.2020.52
   - Coil et al., Nature 625, 459 (2024): https://doi.org/10.1038/s41586-023-06752-8
 
-> L'últim misteri: els ORC, cercles de ràdio d'un milió d'anys llum. No els va descobrir el Webb, sinó un radiotelescopi australià, el 2019. Semblen anells, però segurament són bombolles buides: a la vora hi mirem més gas de cop, i per això brilla més. La hipòtesi principal és que són ones de xoc que surten de galàxies.
+> I l'últim: els ORC, cercles de ràdio que fan cap a un milió d'anys llum. Els va descobrir un radiotelescopi australià. Semblen anells, però segurament són bombolles buides: a la vora hi travessem més gas de cop, i per això brilla més. ~~Com quan mires una bombolla de sabó.~~ Podrien ser ones de xoc que surten de galàxies.
 
 ### 42 · L'univers que podem veure.
 
-- **Qui parla:** [Nom 4] · **Temps:** 23 s · **Paraules:** 49
+- **Qui parla:** Aram · **Temps:** 26 s · **Paraules:** 46
+- 🔊 **So: 5 s. Espereu.** La música del viatge comença baixa
 - **Imatge:** A partir de dades (Fons de microones (Planck, ESA))
 - **Frases a la pantalla:**
-  - [FET PROVAT] La paret és la llum més antiga: té 13.800 milions d'anys.
-  - [—] No és una vora: només fins on hi veiem.
+  - [FET PROVAT] La llum més antiga: fa uns 13.800 milions d'anys que viatja.
+  - [—] No és una paret: és fins on hi veiem.
 - **Font a la pantalla:** ESA i Planck Collaboration, A&A 641, A6 (2020)
+- **Enllaços:**
+  - Planck Collaboration, A&A 641, A6 (2020): https://arxiv.org/abs/1807.06209
 
-> Ens allunyem fins a la llum més antiga que existeix: el fons de microones, de fa 13.800 milions d'anys. Aquest mapa és real, del satèl·lit Planck. Però l'esfera és una fantasia: no hi ha un «fora» de l'univers, només la part que podem veure. I ara, tornem a casa.
+> *(Deixeu que ens allunyem.)* I ara, enrere, fins on s'acaba el que podem veure. Aquesta és la llum més antiga que existeix: fa 13.800 milions d'anys que viatja. El mapa és real, del satèl·lit Planck. Però no és cap paret: és fins on hi veiem. Tornem a casa?
 
-### 43 · Silenci (6 s)
+### 43 · La tornada (ningú parla)
 
-- **Qui parla:** [Nom 4] · **Temps:** 10 s · **Paraules:** 0
+- **Qui parla:** Aram · **Temps:** 10 s · **Paraules:** 0
+- 🔊 **So: 10 s. Espereu.** La música del viatge de tornada, fins al tall
 - **Imatge:** Simulació (Les mateixes simulacions, en ordre invers)
 
-> (No parleu: deixeu que el viatge de tornada soni. Dura deu segons.)
+> *(No parleu: el viatge de tornada dura deu segons i s'atura en sec.)*
 
 ### 44 · Som aquí.
 
-- **Qui parla:** [Nom 4] · **Temps:** 20 s · **Paraules:** 35
+- **Qui parla:** Aram · **Temps:** 26 s · **Paraules:** 37
+- 🔊 **So: 9 s. Espereu.** Res: el silenci és l'efecte
 - **Imatge:** Simulació (Voyager 1. Model de la NASA) → Imatge real (Voyager 1, 1990. Restaurada el 2020)
 - **Frases a la pantalla:**
   - [FET PROVAT] Aquest punt blau és la Terra, vista per la Voyager 1 des de 6.000 milions de km.
 - **Font a la pantalla:** NASA/JPL-Caltech, PIA23645
+- **Enllaços:**
+  - PIA23645: https://photojournal.jpl.nasa.gov/catalog/PIA23645
 
-> (Deixeu que la nau giri i dispari, en silenci.) Aquesta foto és real. La va fer la Voyager 1 el 1990, des de 6.000 milions de quilòmetres. I aquest punt blau, que no arriba ni a un píxel, és la Terra. Som aquí. Tots.
+> *(Silenci. Espereu que surti la foto i compteu fins a tres.)* Aquesta foto és real. La va fer la Voyager 1 el 1990, des de 6.000 milions de quilòmetres. Veieu aquest punt blau, més petit que un píxel? És la Terra. Som aquí. Tots.
 
 
 ## Final
 
 ### 45 · Com més lluny mirem… més preguntes trobem.
 
-- **Qui parla:** Tots · **Temps:** 8 s · **Paraules:** 11
+- **Qui parla:** Tots · **Temps:** 15 s · **Paraules:** 13
+- 🔊 **So: 6 s. Espereu.** Un acord que s'apaga. Després, silenci
 - **Imatge:** Metàfora (Decoració: camp d'estrelles)
 
-> Com més lluny mirem, més preguntes trobem. Moltes gràcies. Teniu preguntes? (Deixeu aquesta pantalla quieta tota l'estona que calgui.)
+> *(Deixeu que l'acord s'apagui.)* Com més lluny mirem, més preguntes trobem. Moltes gràcies. I ara, les vostres. *(Deixeu aquesta pantalla quieta tota l'estona que calgui.)*
 
 ### 46 · Crèdits finals i fonts
 
 - **Qui parla:** Tots · **Temps:** 0 s · **Paraules:** 0
 - **Imatge:** Metàfora
 
-> (Crèdits i fonts: ensenyeu-los si el professor ho demana, o al final del torn de preguntes.)
+> *(Crèdits i fonts: ensenyeu-los si el professor ho demana, o al final del torn de preguntes.)*
 
 
 ## Xifres clau (per si us pregunten)
@@ -592,45 +626,68 @@ La introducció (42 s) i el silenci del forat negre (6 s) no tenen text. El torn
 | Dada | Valor | Font |
 |---|---|---|
 | Diàmetre d'Europa | 3.122 km | NASA |
-| Gel d'Europa | 15–25 km (NASA); ~29 ± 10 km on va mesurar Juno | NASA; Levin et al., Nat. Astron. (2025) |
+| Gel d'Europa | 15–25 km (NASA); 29 ± 10 km on va passar Juno el 2022, si és gel pur | NASA; Levin et al., Nat. Astron. (2025) |
 | Oceà d'Europa | 60–150 km de fondària; ~2 vegades l'aigua dels oceans de la Terra | NASA |
 | Diàmetre d'Encèlad | ~500 km | NASA |
 | Temperatura de Tità | −179 °C | ESA/NASA |
-| Europa Clipper | Llançament 14/10/2024; assistència de la Terra 3/12/2026; Júpiter 11/4/2030 | NASA |
-| Dragonfly | Llançament previst el juliol de 2028 | NASA |
-| GW150914 | 36 + 29 → 62 masses solars; ~3 masses solars en ones; 35 → 250 Hz en 0,2 s | Abbott et al., PRL 116, 061102 |
+| Europa Clipper | Llançament 14/10/2024; assistència de la Terra 3/12/2026; Júpiter, abril del 2030 | NASA |
+| Dragonfly | Llançament, no abans del juliol de 2028 | NASA |
+| GW150914 | 36 + 29 → 62 masses solars; ~3 masses solars en ones; 35 → 150 Hz en 0,2 s (fins a 250 Hz en el xoc) | Abbott et al., PRL 116, 061102 |
 | Retard Livingston–Hanford | 6,9 ms (+0,5/−0,4) | Abbott et al. (2016) |
 | Moviment dels miralls | ~4·10⁻¹⁸ m (deformació ~10⁻²¹ × 4 km), ~400 vegades menys que un protó | Càlcul a partir de LIGO |
-| Catàleg GWTC-4.0 | 218 candidats (2025) | arXiv:2508.18080 |
+| Catàleg GWTC-6.0 | 490 candidats amb més d'un 50 % de probabilitat de ser reals (desembre de 2026) | LIGO, arXiv:2612.29073 |
 | GW170817 | Raigs gamma 1,7 s després de les ones | Abbott et al., PRL 119, 161101 |
 | M87* | 6.500 milions de masses solars; 55 milions d'anys llum; publicada el 10/4/2019 | EHT, ApJL 875 |
 | Sagitari A* | 4 milions de masses solars; 27.000 anys llum; publicada el 12/5/2022 | EHT, ApJL 930 |
 | Ombra vs. horitzó | ~2,5 vegades més gran | ESO, eso1907 |
 | FRB 20200428 | DM = 332,7 pc/cm³ → ~6,5 s de retard entre 800 i 400 MHz | CHIME/FRB, Nature 587, 54 |
 | CHIME | 4 cilindres de 20 × 100 m, 400–800 MHz; 4.539 esclats al segon catàleg | CHIME/FRB, arXiv:2601.09399 |
-| Magnetar | Camp de fins a ~10¹⁵ vegades el terrestre | NASA |
-| ORC | ~1 milió d'anys llum; descoberts el 2019 amb ASKAP | Norris et al., PASA (2021) |
+| Púlsar de Hulse i Taylor | 59,03 ms (16,94 voltes per segon); òrbita de 7,75 h que s'encongeix uns 3 mm per volta | Weisberg i Taylor (2005) |
+| Magnetar | Camp de més de 10¹⁴ gauss: més de cent bilions de vegades el terrestre (~0,5 gauss) | arXiv:2005.10828 |
+| ORC | Al voltant d'un milió d'anys llum (300–500 kpc); descoberts amb el radiotelescopi ASKAP | Norris et al., PASA (2021); arXiv:2312.06387 |
 | Pale Blue Dot | 14/2/1990, a ~6.000 milions de km; la Terra ocupa ~0,12 píxels | NASA/JPL, PIA23645 |
 
-## 10 preguntes probables del professor (i respostes curtes)
+## 15 preguntes probables del professor
 
-1. **Com sabeu que Europa té un oceà si ningú no l'ha vist?**  
-   No ho sabem del cert: per això porta el segell d'hipòtesi. La prova principal és el camp magnètic induït que va mesurar Galileo (Kivelson, 2000), que s'explica bé amb una capa d'aigua salada conductora. Europa Clipper ho comprovarà a partir del 2030.
-2. **Per què Encèlad és «fet provat» i Europa només «hipòtesi»?**  
-   A Encèlad hi ha dues proves independents: el balanceig (libració) mesurat per Cassini, que exigeix un oceà global, i els guèisers que la sonda va travessar i analitzar. A Europa encara no hi ha cap mesura directa equivalent.
-3. **Les imatges dels forats negres són fotos?**  
-   No. Són reconstruccions a partir de dades de ràdio de molts telescopis (interferometria). El color és fals: la llum és de ràdio. Quatre equips independents van obtenir el mateix anell.
-4. **Com pot LIGO mesurar una cosa més petita que un protó?**  
-   Amb interferometria: compara dos feixos de làser que fan molts viatges pels braços de 4 km, amb miralls aïllats de les vibracions. No mesura la mida directament, sinó un canvi de fase de la llum.
-5. **Per què el senyal va arribar abans a Livingston?**  
-   Perquè l'ona venia del sud i va passar primer per Louisiana. Amb el retard de ~7 ms i la velocitat de la llum es calcula la zona del cel d'on venia.
-6. **Què és la dispersió d'un FRB?**  
-   El gas ionitzat de l'espai frena més les ones de freqüència baixa: arriben més tard. El retard és proporcional a la quantitat d'electrons travessats (DM), i per tant dona una idea de la distància.
-7. **Per què dieu que BICEP2 és «fals» si eren científics seriosos?**  
-   El resultat anunciat era fals perquè el senyal venia de la pols de la Via Làctia. Els mateixos equips ho van corregir amb Planck: és un exemple de com la ciència s'autocorregeix.
-8. **Què són exactament els Little Red Dots?**  
-   Encara no se sap: és el debat obert. La hipòtesi més recent (2025) és que són forats negres embolcallats en gas dens («black hole stars»). Abans es pensava que eren galàxies massa massives.
-9. **Qui va descobrir els ORC?**  
-   El radiotelescopi ASKAP (Austràlia) el 2019 (Norris et al., 2021). Només es veuen en ràdio; el Webb no els va descobrir.
-10. **Les imatges 3D de la presentació són reals?**  
-   No: totes porten l'etiqueta. Les esferes són recreacions (algunes amb mapes reals), el forat negre és una simulació física i la malla de l'espai-temps és una metàfora. Les fotos reals porten l'etiqueta «Imatge real» i el crèdit.
+Cadascuna té un nom: respon qui ha fet el capítol. Si no ho sabeu, dir «no ho sé segur» també és una bona resposta.
+
+### Fernando
+
+- **Com sabeu que Europa té un oceà si ningú no l'ha vist?**  
+  No ho sabem del cert: per això porta el segell d'hipòtesi. La prova principal és el camp magnètic induït que va mesurar la sonda Galileo (Kivelson, 2000), que s'explica bé amb una capa d'aigua salada, que condueix l'electricitat. La NASA mateixa diu que la seva presència s'ha de confirmar. Europa Clipper ho mirarà a partir del 2030.
+- **Per què Encèlad és «fet provat» i Europa només «hipòtesi»?**  
+  Perquè a Encèlad hi ha dues proves diferents que diuen el mateix: el balanceig que va mesurar Cassini, massa gran per a una closca enganxada, i els dolls, que la sonda va travessar i analitzar. A Europa tenim una sola pista forta i és indirecta.
+- **Els colors de les llunes són reals?**  
+  Els mapes són fets amb fotos reals, però alguns tenen el color reforçat i el relleu és estimat. Tità sota la boira és un mapa infraroig: aquells tons no els veuríeu amb els ulls. Per això cada imatge porta la seva etiqueta.
+- **Quant gel té Europa: quinze, vint-i-cinc o vint-i-nou quilòmetres?**  
+  No se sap del cert. La NASA parla de 15 a 25. Juno va calcular, el 2022, uns 29 amb un marge de 10 en la zona que va sobrevolar, suposant gel pur. Són dues mesures compatibles fetes amb mètodes diferents.
+
+### Lucas
+
+- **Com pot LIGO mesurar una cosa més petita que un protó?**  
+  No mesura la posició d'un àtom: compara dues llums. El làser fa uns 300 viatges per cada braç, i això multiplica l'efecte. I la llum rebota en milers de milions d'àtoms del mirall alhora: se'n mesura la mitjana. Un canvi minúscul de longitud es veu com un canvi de brillantor al detector.
+- **Si els 490 són «candidats», per què hi poseu «fet»?**  
+  El que és un fet és la definició: 490 senyals amb més d'un 50 % de probabilitat de ser reals. Això vol dir que algun pot ser soroll, i ho diem en veu alta. GW150914, en canvi, és segur: la probabilitat que fos soroll era de menys d'una entre 200.000 anys d'observació.
+- **El so del xirp és real?**  
+  Les ones gravitacionals no són so. La freqüència sí que és de les que l'oïda sent, de 35 a 250 hertzs, i per això es poden passar a un altaveu. Nosaltres l'hem alentit perquè dura només 0,2 segons, i hi hem afegit cos perquè se senti a l'aula. La gràfica sí que són les dades de LIGO.
+- **Per què dieu que BICEP2 és «fals» si eren científics seriosos?**  
+  El que era fals és l'anunci, no els científics. El senyal hi era, però venia de la pols de la Via Làctia. Ells mateixos ho van comprovar amb les dades del satèl·lit Planck i ho van publicar plegats el 2015.
+
+### Aissa
+
+- **Les imatges dels forats negres són fotos?**  
+  No com les d'un mòbil. Són reconstruccions fetes amb les ones de ràdio que van captar vuit telescopis. Falten dades, i es poden omplir de moltes maneres: per això quatre equips ho van fer per separat, sense parlar-se. El color és afegit, perquè la ràdio no en té.
+- **Què passa de debò quan creues l'horitzó?**  
+  Segons la relativitat general, en aquell moment, res d'especial: no hi ha cap paret i continues veient el cel, deformat. El que canvia és que ja no pots tornar. En un forat petit, les marees t'haurien trencat molt abans; en un de gegant, no. Hi ha teories que diuen que a l'horitzó sí que passaria alguna cosa, però no en tenim cap prova.
+- **El vostre forat negre és com els de veritat?**  
+  La llum està calculada amb les equacions de Schwarzschild, que descriuen un forat negre que no gira. Els de veritat segurament giren, i l'ombra es deforma una mica. La forma del disc és física; la textura del gas és il·lustrativa, i ho diu l'etiqueta.
+
+### Aram
+
+- **Què és exactament la dispersió d'un FRB?**  
+  Els electrons lliures del gas de l'espai frenen més les ones de freqüència baixa. El retard és proporcional a la quantitat d'electrons que ha travessat l'esclat. Si saps de quina galàxia ve, pots calcular quanta matèria hi ha entremig.
+- **Què són exactament els Little Red Dots?**  
+  Encara no se sap segur. Són objectes petits, vermells i molt brillants de l'univers primitiu. Molts indicis apunten a forats negres que creixen dins d'un embolcall de gas dens. El juny del 2026, la NASA va presentar l'espectre més detallat fins ara, que hi encaixa. Però és un sol objecte i hi ha altres explicacions.
+- **I si el Webb ha trobat galàxies massa grans, no falla el Big Bang?**  
+  No. El Big Bang es recolza en proves independents, com el fons de microones o l'expansió. El que no quadrava era quantes galàxies grans hi havia tan aviat. Un estudi del 2024 va veure que algunes semblaven més massives per la llum del seu forat negre. Encara se'n veuen més de les previstes, però cap no trenca el model.
+

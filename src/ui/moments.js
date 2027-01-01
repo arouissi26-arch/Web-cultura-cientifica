@@ -312,7 +312,7 @@ function frb(layer, beat, audio) {
       };
       const tl = gsap.timeline({ paused: true, onUpdate: m.draw });
       tl.fromTo(m.el.querySelector('.frbplot'), { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'power2.out' }, 1.6);
-      tl.call(() => !m.fastEnter && audio.dispersion?.({ duration: TMAX }), null, 2.6);
+      tl.call(() => !m.fastEnter && audio.play('frb'), null, 2.6);
       tl.fromTo(st, { p: 0 }, { p: 1, duration: 7, ease: 'none' }, 2.6);
       m.tl = tl;
     },
@@ -373,7 +373,7 @@ export function createMoments({ BEATS, items, audio, bh, gwPlot, reducedMotion, 
     else if (b.id === 'lrd') list.push(wipe(layer, b, { zoom: ['jades-0', 'jades-1', 'jades-2'], to: 'lrd-mites' }));
     else list.push(wipe(layer, b));
   }
-  list.push(m87(layer, BEATS[byId.m87], 'mites-fn', bh));
+  list.push(m87(layer, BEATS[byId.m87], 'm87', bh));
   list.push(ehtUll(layer, BEATS[byId.eht], ull));
   list.push(terraTita(layer, BEATS[byId.huygens]));
   list.push(frb(layer, BEATS[byId.frb], audio));

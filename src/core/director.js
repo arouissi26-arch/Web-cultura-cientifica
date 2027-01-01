@@ -64,7 +64,6 @@ export function createDirector({ engine, P, items, audio, moments, onBeatChange,
   const tl = gsap.timeline({ paused: true });
   const beats = [];
   let t = 0;
-  let lastAudio = 'title';
   let initDone = false; // durant la inicialització del timeline no s'ha de disparar cap esdeveniment
 
   BEATS.forEach((b, i) => {
@@ -74,7 +73,6 @@ export function createDirector({ engine, P, items, audio, moments, onBeatChange,
     const start = t;
     const end = t + dur;
     const item = items.get(b.id);
-    if (s.audio) lastAudio = s.audio;
 
     if (i === 0) {
       Object.assign(rig, camVals(s.cam));
@@ -228,7 +226,7 @@ export function createDirector({ engine, P, items, audio, moments, onBeatChange,
       else if (s.jump) textAt = textTall(start, end, dur);
       else textAt = Math.max(start + dur * 0.25, end - 1.7);
     }
-    beats.push({ id: b.id, i, start, time: end, textAt, chapter: b.chapter, story: s, audio: lastAudio, beat: b });
+    beats.push({ id: b.id, i, start, time: end, textAt, chapter: b.chapter, story: s, beat: b });
     t = end;
   });
   tl.set({}, {}, t + 0.001);
@@ -304,6 +302,7 @@ export function createDirector({ engine, P, items, audio, moments, onBeatChange,
     const forward = target > cur;
     const base = navigating ? targetIdx : curIdx;
     targetIdx = i;
+    audio.stopAll(0.35); // cap so viu passa d'un beat a l'altre
     onDepart?.(i);
     if (mode === 'step' && forward && i === base + 1 && !navigating) {
       // Endavant: el beat es reprodueix a la velocitat que s'ha dissenyat
@@ -321,6 +320,7 @@ export function createDirector({ engine, P, items, audio, moments, onBeatChange,
 
   // «Següent» durant una transició: salta al final d'aquesta transició (no n'encua més)
   const finishCurrent = () => {
+    audio.stopAll(0.25);
     const target = beats[targetIdx].time;
     const left = Math.abs(target - tl.time());
     runTo(target, Math.min(left, reducedMotion ? 0.3 : 0.45), 'power2.out', true);
@@ -416,23 +416,13 @@ export function createDirector({ engine, P, items, audio, moments, onBeatChange,
     if (seg !== segIdx) {
       const forward = seg > segIdx;
       segIdx = seg;
-      const s = beats[seg].story;
       onSegStart?.(beats[seg], forward && !fast && enabled);
-      if (forward && !fast && enabled) {
-        if (s.card) {
-          audio.whoosh({ dur: Math.min(s.dur * 0.6, 3.4), intensity: 1 });
-          audio.impact({ intensity: 0.8, delay: s.dur * 0.5 });
-        } else if (s.whoosh) {
-          audio.whoosh({ dur: Math.min(s.dur * 0.7, 3), intensity: 0.75 });
-        }
-      }
     }
 
     if (i !== curIdx) {
       const old = curIdx;
       curIdx = i;
       const b = beats[i];
-      audio.setScene(b.audio);
       // Moments en temps real (fusió de forats negres…)
       for (const m of momentList) {
         const st = m.ctrl.state;
@@ -445,14 +435,8 @@ export function createDirector({ engine, P, items, audio, moments, onBeatChange,
           m.ctrl.finish();
         }
       }
-      // Sons de cue
-      if (i > old && !fast && enabled) {
-        const cue = b.story.cue;
-        if (cue === 'geyser') audio.hiss({ dur: 3, intensity: 1 });
-        if (cue === 'swell') audio.swell({ dur: 7 });
-        if (cue === 'resolve') audio.resolve({ dur: 16 });
-        if (cue === 'collapse') audio.impact({ intensity: 1.1, low: 26 });
-      }
+      // Sons d'arribada: només si s'hi arriba endavant i a velocitat normal
+      if (b.story.so && i > old && !fast && enabled) audio.play(...b.story.so);
       onBeatChange?.(b, old);
     }
     return { time, index: i, segment: seg };
@@ -493,6 +477,9 @@ export function createDirector({ engine, P, items, audio, moments, onBeatChange,
     },
     get fast() {
       return fast;
+    },
+    get navigating() {
+      return navigating;
     },
     get currentChapter() {
       return beats[curIdx].chapter;

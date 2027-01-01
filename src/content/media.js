@@ -24,6 +24,7 @@ import goldenInstall from '../assets/media/golden-record-install.jpg';
 import paleCrop from '../assets/media/pale-blue-dot-crop.jpg';
 import paleEarth from '../assets/media/pale-blue-dot-earth.jpg';
 import m87Square from '../assets/media/eht-m87-square.jpg';
+import m8718 from '../assets/media/eht-m87-2018.jpg';
 import jades0 from '../assets/media/jades-0.jpg';
 import jades1 from '../assets/media/jades-1.jpg';
 import jades2 from '../assets/media/jades-2.jpg';
@@ -163,6 +164,13 @@ export const MEDIA = {
     caption: 'M87*: reconstrucció a partir de dades de ràdio. Color fals.',
     credit: 'EHT Collaboration',
     url: 'https://www.eso.org/public/images/eso1907a/',
+  },
+  'eht-m87-2018': {
+    kind: 'dades', color: 'ràdio, color fals',
+    src: m8718, id: 'arXiv:2505.10333, fig. 5', mission: 'Event Horizon Telescope', year: 'dades d\'abril de 2018',
+    caption: 'M87* l\'abril de 2018: reconstrucció a partir de dades de ràdio (centrada i escalada perquè l\'anell tingui la mateixa mida angular que la de 2017).',
+    credit: 'R. Dahale, I. Cho et al., EHT Collaboration (CC BY 4.0)',
+    url: 'https://arxiv.org/abs/2505.10333',
   },
   'jades-0': {
     kind: 'real', color: 'infraroig, colors assignats',

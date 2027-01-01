@@ -37,6 +37,7 @@ export const W = {
   OR: new Vector3(0, 0, -4150), // ORC
   VY: new Vector3(6000, 0, -3900), // la Voyager 1
   KN: new Vector3(-1500, 0, -1650), // kilonova GW170817
+  SF: new Vector3(3000, 0, -2650), // el Sol, canviat per un forat negre
   B: new Vector3(0, 0, -2650),   // forat negre amb disc
   R: new Vector3(0, 0, -3000),   // anells de M87* i Sgr A*
   D: new Vector3(0, 0, -3900),   // camp profund

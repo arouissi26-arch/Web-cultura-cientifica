@@ -49,7 +49,6 @@ function tileNoise(size = 256) {
 //  · desenfocament radial de velocitat (travelling ràpid)
 //  · boira volumètrica de Tità
 //  · aberració cromàtica
-//  · fosa a negre
 const fragmentShader = /* glsl */ `
 uniform sampler2D uNoise;
 uniform vec2 uLensCenter;
@@ -73,9 +72,9 @@ uniform float uWarp;
 uniform float uChroma;
 uniform float uHaze;
 uniform vec3 uHazeColor;
-uniform float uFade;
 
 vec3 sampleScene(vec2 st, float ca){
+  if (ca < 1e-5) return texture2D(inputBuffer, st).rgb; // sense aberració: una lectura en lloc de tres
   vec2 d = st - 0.5;
   float r = texture2D(inputBuffer, 0.5 + d * (1.0 + ca)).r;
   float g = texture2D(inputBuffer, st).g;
@@ -152,7 +151,6 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor)
     col = mix(col, haze, clamp(uHaze * dens * 1.15, 0.0, 1.0));
   }
 
-  col *= (1.0 - uFade);
   outputColor = vec4(col, inputColor.a);
 }
 `;
@@ -181,7 +179,6 @@ export class CinemaEffect extends Effect {
         ['uChroma', new Uniform(0.3)],
         ['uHaze', new Uniform(0)],
         ['uHazeColor', new Uniform(new Vector3(0.9, 0.55, 0.22))],
-        ['uFade', new Uniform(0)],
         ['uNoise', new Uniform(tileNoise())],
       ]),
     });
@@ -189,4 +186,13 @@ export class CinemaEffect extends Effect {
   u(name) {
     return this.uniforms.get(name);
   }
+}
+
+// Fosa a negre: va a la passada final, així la de dalt es pot apagar quan no fa res
+export class FosaEffect extends Effect {
+  constructor() {
+    super('FosaEffect', 'uniform float uFosa; void mainImage(const in vec4 i, const in vec2 uv, out vec4 o){ o = vec4(i.rgb * (1.0 - uFosa), i.a); }', { uniforms: new Map([['uFosa', new Uniform(0)]]) });
+  }
+  set value(v) { this.uniforms.get('uFosa').value = v; }
+  get value() { return this.uniforms.get('uFosa').value; }
 }

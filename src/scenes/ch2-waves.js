@@ -134,7 +134,7 @@ export function createWaves(engine, { audio, fx, chirpCanvas, reducedMotion }) {
   group.add(bh1, bh2, bhF);
 
   // ── Hulse i Taylor: dues estrelles de neutrons (cap forat negre, cap malla) ──
-  const pulsar = createPulsar(engine, { onPulse: () => audio.ping({ pan: 0.35, intensity: 0.12 }) });
+  const pulsar = createPulsar(engine, { });
   group.add(pulsar.group);
 
   // ── Estat del moment "fusió" ─────────────────────────────
@@ -168,7 +168,7 @@ export function createWaves(engine, { audio, fx, chirpCanvas, reducedMotion }) {
     gridMat.uniforms.uBH1.value.set(0, 0, (M1 + M2 - 3) * 0.4);
     gridMat.uniforms.uBH2.value.set(0, 0, 0);
     bhF.position.set(0, -((M1 + M2 - 3) * 0.4 * 0.55) / 3 + 1.4, 0);
-    audio.impact({ intensity: 1.2 });
+    engine.kick(1);
     // Ona de xoc centrada on és el forat negre a la pantalla
     projV.copy(W.G).project(engine.camera);
     fx.flash(reducedMotion ? 0.35 : 1);
@@ -179,7 +179,7 @@ export function createWaves(engine, { audio, fx, chirpCanvas, reducedMotion }) {
     M.state = 'inspiral';
     M.t = 0;
     M.ringT = -1;
-    audio.chirp({ duration: INSPIRAL, f0: 36, f1: 300 });
+    audio.play('xirp'); // mostra de scripts/sons.py: el xoc hi cau exactament al segon INSPIRAL
   }
   function finish() {
     if (M.state === 'ring' || M.state === 'done') return;
@@ -217,9 +217,8 @@ export function createWaves(engine, { audio, fx, chirpCanvas, reducedMotion }) {
   group.add(ligo.group);
   // ── GW170817 ─────────────────────────────────────────────
   const kilo = createKilonova(engine, {
-    onInici: (d) => audio.chirp({ duration: d, f0: 40, f1: 520 }),
-    onXoc: () => audio.impact({ intensity: 0.9 }),
-    onGamma: () => { audio.ping({ pan: 0.3, intensity: 1.3 }); fx.flash(reducedMotion ? 0.15 : 0.4); },
+    onInici: () => audio.play('neutrons'),
+    onGamma: () => { audio.play('gamma'); fx.flash(reducedMotion ? 0.15 : 0.4); },
   });
   const mites = createMites(engine), cataleg = createCataleg(engine);
   for (const o of [kilo, mites, cataleg]) {
