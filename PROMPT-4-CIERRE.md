@@ -8,12 +8,14 @@ capturar los 46 beats, medir el sonido de cada uno y leer el código.
 
 > Lee PROMPT-4-CIERRE.md y ejecútalo entero, fase a fase.
 
-**Antes, rellena esto** (solo lo sabe el grupo; si está vacío, no lo inventes y déjalo como está):
+**Lo que ha decidido el grupo.** No lo cambies:
 
-- Nombres: `[Nom 1]` = ______ · `[Nom 2]` = ______ · `[Nom 3]` = ______ · `[Nom 4]` = ______
-- Fecha de la presentación: ______
-- Duración máxima que pide el profesor: ______ (si está vacío, 20 minutos)
-- Portátil y proyector del aula (modelo o gráfica, si se sabe): ______
+| | |
+|---|---|
+| Presentadores | Fernando, Lucas, Aissa y Aram (ver el reparto en el apartado 7) |
+| Duración | **20 minutos**, con introducción, silencios y sonidos. Las preguntas van aparte |
+| Equipo | **Un Chromebook del instituto**, conectado a un proyector. Modelo desconocido |
+| Fecha | No se pone en ningún sitio. El texto tiene que valer cualquier día |
 
 ---
 
@@ -21,12 +23,16 @@ capturar los 46 beats, medir el sonido de cada uno y leer el código.
 
 Eres director creativo, desarrollador WebGL sénior, diseñador de sonido y verificador de datos. Vas a
 **cerrar** ÚLTIMA HORA: una presentación de Cultura Científica (bachillerato, 4 presentadores hablando en
-directo, proyector de aula, portátil normal). Vite, Three.js, GSAP y `postprocessing`. Todo el texto visible
+directo, Chromebook del instituto conectado a un proyector). Vite, Three.js, GSAP y `postprocessing`. Todo el texto visible
 está en catalán, en `src/content/ca.js`.
 
 El objetivo es que sea la presentación que la clase recuerde: una pieza con nivel de premio que además
 enseña ciencia correcta. No hay límite de ambición visual. Los únicos límites son que vaya fluida en el
-portátil del aula, que se entienda desde la última fila y que no diga nada falso.
+**Chromebook**, que se entienda desde la última fila y que no diga nada falso.
+
+**El Chromebook manda.** Suele tener un procesador modesto, gráfica integrada, 4 GB de memoria y una pantalla
+pequeña. Lo más probable es que elija la gama **baja**: esa es la versión que verá la clase, no la alta.
+Diseña, mira y aprueba cada escena primero en gama baja, a 1366×768 y a 1920×1080. La alta es un extra.
 
 Lee primero `README.md`, `AUDITORIA.md`, `PER-QUE.md`, `INVESTIGACION-AGUJERO-NEGRO.md`, `src/content/ca.js`,
 `src/core/storyboard.js`, `src/core/director.js`, `src/core/engine.js`, `src/audio/engine.js` y `src/main.js`.
@@ -47,11 +53,12 @@ sustituyen sin una mejora evidente en una captura antes/después.
 |---|---|---|
 | **El modo seguro automático no puede activarse nunca.** El README promete que salta por debajo de 9 fps. | En `disc` iba a **1,2 fps reales** y `engine.fps` decía **29,8**. El `dt` se recorta a 0,05 s, y antes `lagSmoothing(500, 33)` convierte los parones en 33 ms. | `src/main.js` (`onFrame`), `measure` y `adapt` en `src/core/engine.js`. Mide con `performance.now()` |
 | La resolución adaptativa solo baja, nunca vuelve a subir. Un parón de carga deja la presentación borrosa hasta el final. | Lectura del código | `adapt` en `engine.js` |
+| **La duración está mal contada.** El guion suma 24 s para la introducción, pero dura unos 43 s, más la cuenta atrás. Los 19:29 son en realidad casi 20 minutos. | `sec: 24` en `titol`; `README.md` y `intro.js` dicen ≈43 s | `src/content/ca.js`, `scripts/guio.mjs`, `src/ui/presenter.js` |
 | El «3» del número de capítulo 03 sale cortado por la derecha. | Captura de `c3` | `.card__num` en `main.css` |
 | En `hulse`, «Companya» tapa «Púlsar» cuando las estrellas se cruzan. | Captura | Etiquetas ancoradas en `main.js` |
 | En `fusio` y `dades`, la primera marca del eje sale cortada («,25 s»). | Captura | `src/ui/gwplot.js` |
 | En `webb`, la onda toca la etiqueta del tipo de imagen. | Captura | `src/scenes/webb.js` |
-| En `disc`, el texto cae sobre el disco y el anillo de fotones se ve a trozos, como una línea discontinua. | Captura a 1280×720 | `ch3-blackhole.js`, `storyboard.js` |
+| En `disc`, el texto cae sobre el disco y el anillo de fotones se ve a trozos, como una línea discontinua; en gama baja, peor. | Capturas en alta y baja | `ch3-blackhole.js`, `storyboard.js` |
 
 **El sonido.** Hay un zumbido grave continuo en **43 de los 46 beats**, también mientras se habla. Solo callan
 `silenci`, `eht` y `terra`. Y cuanto más avanza el capítulo, más tapa la voz:
@@ -120,27 +127,50 @@ entra cuando la escena es la protagonista, y termina antes de que vuelva la voz.
 **Se comprueba midiendo:** con un script, el nivel de cada beat desde que empieza el texto del presentador
 hasta que termina. Por debajo de −60 dB en todos, salvo los momentos de la tabla. Guarda el antes y el después.
 
-### 4. Optimización sin perder calidad visual
+### 4. Optimización para el Chromebook, sin perder calidad visual
 
-**No malgastes esfuerzo en el peso.** Los 15 MB se abren desde el disco y no afectan a la fluidez: no comprimas
-más las texturas ni los modelos. Lo que cuesta es la GPU, sobre todo por píxel.
+El peso del archivo (15 MB) no afecta a la fluidez: se abre desde el disco. Lo que limita es la GPU por cada
+píxel y la memoria.
 
-1. **Mide primero.** Coste por beat y por pase (escena, MSAA, profundidad de campo, `CinemaEffect`, bloom,
-   salida, captura del cielo del agujero negro). Ordena por coste y ataca de arriba abajo. Los más caros según
-   `AUDITORIA.md`: `huygens`, `europa-tall`, `disc`, `encelad`, `marees`, `orc`.
+1. **Mide primero, en gama baja.** Coste por beat y por pase (escena, `CinemaEffect`, bloom, salida, captura del
+   cielo del agujero negro; en media y alta, también antialiasing y profundidad de campo). Ordena por coste y
+   ataca de arriba abajo. Los más caros según `AUDITORIA.md`: `huygens`, `europa-tall`, `disc`, `encelad`,
+   `marees`, `orc`.
 2. **Recortes que no se ven:** pases que se apagan cuando no aportan, menos sobredibujado en partículas y
    capas transparentes, trazado del agujero negro solo donde hay agujero o disco, geometría según el tamaño en
    pantalla, menos trabajo por fotograma en la CPU (sin crear objetos ni leer el layout del DOM en el bucle:
    ahora se lee `offsetWidth` por etiqueta).
-3. **Ningún tirón al avanzar.** Shaders compilados y texturas subidas a la GPU antes de necesitarlos, también
+3. **Memoria.** Cuenta lo que ocupan texturas, modelos y buffers en la GPU. La gama baja ya reduce los mapas
+   grandes de los planetas (`planeta.js`); revisa el resto y libera lo de capítulos lejanos. Nada de tenerlo
+   todo cargado a la vez.
+4. **Ningún tirón al avanzar.** Shaders compilados y texturas subidas a la GPU antes de necesitarlos, también
    las escenas que están ocultas durante la carga. Prepara el beat siguiente mientras se habla en el actual.
-4. **Resolución adaptativa bien hecha:** tiempo real de fotograma, mediana y no media, nunca a mitad de una
+5. **Resolución adaptativa bien hecha:** tiempo real de fotograma, mediana y no media, nunca a mitad de una
    transición, pasos pequeños, y que vuelva a subir cuando haya margen. El texto siempre a resolución nativa.
-5. **Modo seguro automático** que funcione de verdad. Demuéstralo con una prueba que lo haga saltar.
-6. **`?prova`, una prueba para el portátil del aula.** Aquí no hay GPU, así que nadie ha medido nunca los fps
-   reales. Crea un modo que recorra solo todos los beats y transiciones en unos 2 minutos y termine con una
-   tabla legible: fps medio, peor fotograma, gama elegida, gráfica detectada y una recomendación clara («va
-   perfecto», «abridlo con `?gamma=mitja`»…). Que se pueda copiar con un botón. Documéntalo en la checklist.
+   El proyector puede pedir 1920×1080 aunque la pantalla del Chromebook sea menor: pon un tope de píxeles del 3D.
+6. **Una gama baja bonita.** Antialiasing barato (los bordes de los planetas salen dentados), 30 fps estables y
+   los mismos planos y la misma luz que en alta. Mejor 30 fps constantes que 50 con tirones.
+7. **Plan B con movimiento: los seis momentos en vídeo.** El modo seguro actual son fotos fijas y pierde toda la
+   gracia. Renderiza aquí, fotograma a fotograma y en gama alta, los seis momentos del apartado 5 (1280×720,
+   30 fps, VP9) y úsalos en el modo seguro: un Chromebook reproduce vídeo sin esfuerzo. Textos, sellos y sonido
+   siguen siendo los de la web, encima y sincronizados. La etiqueta de imagen no cambia. Si no caben en el
+   límite de peso, recorta duración antes que calidad, y di qué ha quedado fuera.
+8. **Modo seguro automático** que funcione de verdad. Demuéstralo con una prueba que lo haga saltar.
+9. **`?prova`, la prueba del Chromebook.** Aquí no hay GPU: nadie ha medido nunca los fps reales. Crea un modo que
+   recorra solo todos los beats y transiciones en unos 2 minutos y termine con una tabla legible: fps medio,
+   peor fotograma, gama elegida, gráfica, memoria, tamaño de pantalla y una recomendación clara («va perfecto»,
+   «abridlo con `?gamma=baixa`», «usad el modo seguro»). Con letra grande, para hacerle una foto. Que también se
+   pueda lanzar con una tecla desde la pantalla de inicio: al abrir un archivo no siempre se puede tocar la URL.
+
+**Cosas de un Chromebook de instituto que hay que resolver o avisar:**
+
+- El centro puede bloquear los USB, los archivos locales o las ventanas emergentes. Documenta tres formas de
+  abrir la web: archivo copiado en «Descargas», archivo desde Drive, y un enlace. No la publiques en internet
+  sin que el grupo lo pida.
+- Si la ventana del presentador está bloqueada, avisa con claridad. Recomienda llevar el guion impreso.
+- No hay teclas `Inicio`, `Fin`, `AvPág` ni `F5` como en un PC. Revisa la checklist y da alternativas.
+- Evita que la pantalla se apague mientras hablan (Wake Lock, si el navegador lo permite al abrir un archivo).
+- Comprueba que el vídeo, el sonido y la pantalla completa funcionan abriendo el HTML con doble clic.
 
 **Prueba de que no se pierde calidad:** mismo beat, mismo instante congelado (`scripts/instant.cjs`), antes y
 después de optimizar. Compara las imágenes por diferencia y mira a tamaño real las que cambien. Cualquier
@@ -171,7 +201,7 @@ unos segundos y después el texto.
 láser de LIGO, el destello de la kilonova se apaga hasta el negro del agujero, el anillo de M87\* pasa a ser el
 de Sagitari A\*. Si un corte seco es mejor, que sea a propósito.
 
-**d) Luz para un proyector de verdad.** Simula uno malo (negro levantado, contraste 300:1, gama reducida) y
+**d) Luz para un proyector de verdad.** Sobre todo en gama baja. Simula uno malo (negro levantado, contraste 300:1, gama reducida) y
 mira ahí todas las capturas. Sube la luz de las escenas de la tabla. El negro tiene que ser una decisión
 (`silenci`), no un accidente. El cielo, con más presencia y profundidad, sin perder que las estrellas son reales.
 
@@ -201,7 +231,7 @@ Actúa como un profesor de Física que quiere encontrar el error.
 | `caiguda` | La etiqueta dice «El que veuria algú que cau», y al cruzar el horizonte la pantalla se queda en negro. **Según la relatividad general no pasa eso:** al cruzar no se nota nada especial y se sigue viendo el cielo, deformado. `INVESTIGACION-AGUJERO-NEGRO.md` admite que es una decisión narrativa, pero el público no lo sabe. La simulación de NASA Goddard (svs.gsfc.nasa.gov/14576) sigue calculando lo que ve la cámara después de cruzar, y el cielo se vuelve cada vez más azul. Mejor opción: seguir viendo el cielo tras cruzar y cortar a negro al final de la caída. Si no, dilo en pantalla y en el guion |
 | `ones-avui` | «Ara, 490» y «Cada parella és una fusió real» llevan el sello FET. El resumen de GWTC-6.0 (arXiv:2612.29073) habla de 490 **candidatos con probabilidad ≥ 50 %** de ser astrofísicos: alguno puede ser ruido. Cambia la frase |
 | `GUIO.md`, cifras clave | Dice «GWTC-4.0, 218 candidats» y en pantalla pone 490. Está en `scripts/guio.mjs`. También dice que el hielo de Europa mide 15–25 km y la pantalla, 15–30 |
-| Fechas relativas | «aquest mateix any» (`credits`), «aquest mateix desembre» (`ones-avui`), «aquest gener» (`eht-avui`, es enero de **2026**). Ya estamos en 2027: fallan o confunden. Escribe mes y año |
+| Fechas relativas | «aquest mateix any» (`credits`), «aquest mateix desembre» (`ones-avui`), «aquest gener» (`eht-avui`, es enero de **2026**). Ya estamos en 2027: fallan o confunden. La presentación no lleva fecha: escribe siempre mes y año, nunca «aquest» |
 | `europa-co2` | «Última hora, 2023» ya no es última hora |
 | `disc` | «A la meitat de la velocitat de la llum»: di a qué distancia del agujero vale o quítalo |
 | `lrd-mites` | Las fuentes de «el Webb no ha refutat el Big Bang» son un artículo de Labbé sobre galaxias muy masivas y una noticia de Space.com. Busca una fuente mejor |
@@ -223,21 +253,41 @@ etiqueta, de la pantalla **y del guion hablado**, también las 10 respuestas al 
 - Revisa el catalán entero: ortografía, apóstrofos, naturalidad. Que suene a una persona de 17 años que lo ha
   entendido, no a un artículo ni a una traducción.
 
-### 7. El guion y el tiempo
+### 7. El guion, el reparto y el tiempo
 
-Ahora son 19:29 calculados a 130 palabras por minuto, sin ensayar y sin margen. Con nervios, se pasarán, y los
-momentos espectaculares no tienen sitio para respirar.
+**20:00 en total**, medidos de verdad: cuenta atrás, introducción, silencios, sonidos y transiciones incluidos.
 
-- Objetivo: **18:00**, contando los silencios y los sonidos. Recorta palabras antes que escenas, y une o quita
-  beats si dos dicen casi lo mismo.
+| Parte | Quién | Ahora | Objetivo |
+|---|---|--:|--:|
+| Cuenta atrás e introducción | Nadie habla | ~0:45 (mal contada como 0:24) | 0:45 |
+| Saludo y leyenda de los sellos | Fernando | 0:55 | 0:50 |
+| Capítulo 1 · Llunes amb oceans? | **Fernando** (la más larga) | 4:59 | 5:15 |
+| Capítulo 2 · Ones gravitacionals | **Lucas** (la segunda más corta) | 4:22 | 4:15 |
+| Capítulo 3 · Forats negres | **Aissa** (la más corta) | 4:02 | 3:40 |
+| Capítulo 4 · Misteris actuals | **Aram** (la segunda más larga) | 4:39 | 5:00 |
+| Despedida | Todos | 0:08 | 0:15 |
+| **Total** | | | **20:00** |
+
+- **El orden es innegociable:** Aissa < Lucas < Aram < Fernando, en tiempo **y también en palabras**. Los minutos
+  de cada uno pueden moverse unos 10 segundos si el total sigue siendo 20:00.
+- Pon los nombres en `PRESENTERS`, en ese orden: Fernando, Lucas, Aissa, Aram. Cámbialos también **dentro de los
+  textos** de `say` (`credits`, `clipper`, `ones-avui`, `eht-avui`), en `guio.mjs` y en los documentos. No puede
+  quedar ningún `[Nom N]`.
+- El capítulo 3 se acorta uniendo los anillos repetidos, no quitando la caída ni el silencio.
+- **Cuenta bien el tiempo:** palabras a 130 por minuto, más los segundos en que no se habla. Corrige los `sec` y
+  el cronómetro del presentador, que tiene que ponerse rojo a los 20:00.
+- **Válvula de escape:** 20:00 justos no dejan margen si alguien se atasca. Marca en cada capítulo una o dos
+  frases prescindibles (unos 15–20 s por persona), visibles en `GUIO.md` y en la vista del presentador, para
+  saltarlas si el cronómetro va en ámbar.
 - Una idea por beat. Si la imagen ya lo enseña, no lo leas: el guion no repite la pantalla.
-- Cada capítulo empieza con una pregunta que dé curiosidad y termina enlazando con el siguiente.
-- Reparto equilibrado: ahora el capítulo 1 dura 4:59 y el 3, 4:02.
-- Amplía las preguntas del profesor a 15, con las más incómodas (horizonte, candidatos de LIGO, color falso).
+- Cada capítulo empieza con una pregunta que dé curiosidad y termina dando paso, por su nombre, al siguiente.
+- Amplía las preguntas del profesor a 15, con las más incómodas (horizonte, candidatos de LIGO, color falso), y
+  reparte quién contesta cada una según su capítulo.
 
 ### 8. Límites técnicos
 
-- Un único `ULTIMA-HORA.html` que se abre con doble clic y sin internet. Máximo 25 MB.
+- Un único `ULTIMA-HORA.html` que se abre con doble clic y sin internet. Máximo 25 MB; hasta 60 MB solo si
+  hace falta para los vídeos del plan B, y comprobando que carga con 4 GB de memoria.
 - WebGL 2. Sin migrar a WebGPU ni cambiar de framework.
 - Se conservan teclas, retroceso, saltos, `?noshake`, movimiento reducido, modo seguro, gamas y presentador.
   La gama baja nunca tiene una escena vacía.
@@ -252,11 +302,11 @@ preguntes entre fases, salvo que falte algo que solo sepa el grupo.
 1. **Fallos** del apartado 2 y prueba que demuestre cada arreglo.
 2. **Sonido.** Es lo que más se nota y lo que menos cuesta.
 3. **Contenido y guion.** Antes que lo visual: no se anima una frase que luego se borra.
-4. **Medir y optimizar**, para tener margen de GPU.
+4. **Medir y optimizar** para el Chromebook, con `?prova` incluida.
 5. **Los seis momentos.** No sigas hasta que cada uno impresione en una captura sin texto.
 6. **El resto:** portadas, composiciones, transiciones y luz de proyector.
-7. **Volver a medir.** Lo nuevo no puede costar más que lo de antes de la fase 4 en gama media y baja. Si
-   cuesta más, optimiza.
+7. **Volver a medir.** En gama baja, lo nuevo no puede costar más que antes de la fase 4. Si cuesta más, optimiza.
+   Después, los vídeos del plan B.
 8. **Cierre:** imágenes fijas (`npm run stills`), guion (`npm run guio`), README, checklist, `AUDITORIA.md`,
    `npm run build` y recorrido completo sobre el `ULTIMA-HORA.html` **final**, no sobre el de desarrollo.
 
@@ -268,12 +318,14 @@ Pon cada captura al lado de la anterior y júzgala como quien quiere suspenderla
 
 - [ ] Los 46 beats (o los que queden) recorridos hacia delante, hacia atrás y a saltos: 0 errores de consola y
       ningún resto de otra escena.
+- [ ] El guion suma 20:00 con todo incluido, se cumple el orden de duración y no queda ningún `[Nom N]` ni ninguna
+      fecha de la presentación.
 - [ ] Silencio medido mientras se habla, en todos los beats.
 - [ ] El modo seguro automático salta cuando debe, y solo cuando debe.
 - [ ] `VERIFICACION.md` completo, sin ninguna afirmación en pantalla marcada como «no comprobado».
 - [ ] `npm run maquetacio`, `npm run revisa` y `scripts/text-sencer.cjs` sin problemas, y etiquetas ancladas
       revisadas **en movimiento**, no en un solo fotograma: así se escapó la de `hulse`.
-- [ ] Cada beat se entiende en el proyector simulado y desde la última fila.
+- [ ] Cada beat se entiende **en gama baja**, en el proyector simulado y desde la última fila.
 - [ ] Sin texto, se intuye qué pasa en cada escena.
 - [ ] Nota de 0 a 10 por beat en `AUDITORIA.md`, antes y después, sin maquillar. Por debajo de 8, o se mejora
       o se explica por qué no.
@@ -286,5 +338,5 @@ hacer el grupo antes del día D. Con total sinceridad: si algo no ha quedado bie
 - El entorno «Web-cultura-cientifica» tiene acceso a NASA, ESO, ESA/Webb, GWOSC, arXiv, IOP, Chandra y Commons.
   `www.aanda.org` rechaza las peticiones automáticas: usa la versión de arXiv.
 - Registra cada recurso nuevo en `src/content/media.js`: autor, licencia y URL.
-- Los nombres y la fecha salen de la cabecera de este documento. Si están vacíos, no los inventes y recuérdalo
-  en el informe final.
+- Solo los nombres de pila que da este documento. No añadas apellidos, el nombre del centro ni la fecha de la presentación.
+  Las fechas de los descubrimientos se quedan.
