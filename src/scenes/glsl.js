@@ -1,5 +1,5 @@
 // Funcions GLSL compartides: soroll simplex 3D (Ashima Arts / Stefan Gustavson, MIT) i fbm.
-export const NOISE = /* glsl */ `
+export const SNOISE = /* glsl */ `
 vec3 mod289(vec3 x){return x-floor(x*(1.0/289.0))*289.0;}
 vec4 mod289(vec4 x){return x-floor(x*(1.0/289.0))*289.0;}
 vec4 permute(vec4 x){return mod289(((x*34.0)+10.0)*x);}
@@ -43,11 +43,15 @@ float snoise(vec3 v){
   m=m*m;
   return 105.0*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));
 }
+`;
+export const NOISE = /* glsl */ `${SNOISE}
+#ifndef LLEGIT
 float fbm3(vec3 p){
   float a=0.5, s=0.0;
   for(int i=0;i<3;i++){ s+=a*snoise(p); p*=2.03; a*=0.5; }
   return s;
 }
+#endif
 float fbm5(vec3 p){
   float a=0.5, s=0.0;
   for(int i=0;i<5;i++){ s+=a*snoise(p); p*=2.01; a*=0.5; }

@@ -21,28 +21,24 @@ export function createKilonova(engine, { onXoc, onGamma, onInici } = {}) {
     defines: { PASSOS: low ? 20 : engine.tier.aa === 'msaa' ? 52 : 36 },
     uniforms: {
       uO: { value: new THREE.Vector3() }, uSep: { value: S0 }, uFi: { value: 0 }, uUnio: { value: 0 }, uEstr: { value: 1 },
-      uR: { value: 0 }, uEdat: { value: 0 }, uNuvol: { value: 0 }, uJet: { value: 0 }, uJetL: { value: 0 }, uT: { value: 0 }, uK: { value: 1 }, uCua: { value: 0 },
+      uR: { value: 0 }, uEdat: { value: 0 }, uNuvol: { value: 0 }, uJet: { value: 0 }, uJetL: { value: 0 }, uT: { value: 0 }, uK: { value: 1 }, uCua: { value: 0 }, uGir: { value: new THREE.Vector4() }, uDef: { value: new THREE.Vector3(1, 1, 1) },
     },
     vertexShader: `varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
     fragmentShader: /* glsl */ `
       ${NOISE}
       uniform vec3 uO; uniform float uSep; uniform float uFi; uniform float uUnio; uniform float uEstr; uniform float uR; uniform float uEdat;
-      uniform float uNuvol; uniform float uJet; uniform float uJetL; uniform float uT; uniform float uK; uniform float uCua;
+      uniform vec4 uGir; uniform vec3 uDef; uniform float uNuvol; uniform float uJet; uniform float uJetL; uniform float uT; uniform float uK; uniform float uCua;
       varying vec3 vP;
       vec2 toca(vec3 o, vec3 d, float r){ float b = dot(o, d), c = dot(o, o) - r * r, h = b * b - c; if (h < 0.0) return vec2(1.0, -1.0); h = sqrt(h); return vec2(-b - h, -b + h); }
       // Dues estrelles estirades l'una cap a l'altra; quan es toquen, es fonen en una de sola, aplanada
+      // (el que és igual per a tots els píxels arriba fet: uGir = cos φ, sin φ, mitja separació, radi de la fusió · uDef = deformació)
       float forma(vec3 p){
-        float c = cos(uFi), s = sin(uFi);
-        vec3 q = vec3(c * p.x + s * p.z, p.y, -s * p.x + c * p.z);
-        float e = 0.42 * pow(${S1.toFixed(2)} / max(uSep, 1.0), 2.6);
-        vec3 k = vec3(1.0 / (1.0 + e), 1.0 / (1.0 - e * 0.3), 1.0 / (1.0 - e * 0.3));
-        float h = uSep * 0.5;
-        float a = (length((q - vec3(h, 0.0, 0.0)) * k) - 1.0), b = (length((q + vec3(h, 0.0, 0.0)) * k) - 1.0);
-        float kk = 0.05 + 0.75 * smoothstep(3.4, 1.8, uSep);
-        float m = clamp(0.5 + 0.5 * (b - a) / kk, 0.0, 1.0);
-        float d = mix(b, a, m) - kk * m * (1.0 - m);
-        float f = length(q * vec3(0.72, 1.12, 0.92)) - 1.0; // la fusió: gira i encara no és rodona
-        return mix(d, f, uUnio) * 0.8;
+        vec3 q = vec3(uGir.x * p.x + uGir.y * p.z, p.y, -uGir.y * p.x + uGir.x * p.z), k = uDef.xyy;
+        float a = length((q - vec3(uGir.z, 0.0, 0.0)) * k) - 1.0, b = length((q + vec3(uGir.z, 0.0, 0.0)) * k) - 1.0;
+        float m = clamp(0.5 + 0.5 * (b - a) / uGir.w, 0.0, 1.0);
+        float d = mix(b, a, m) - uGir.w * m * (1.0 - m);
+        if (uUnio > 0.0) d = mix(d, length(q * vec3(0.72, 1.12, 0.92)) - 1.0, uUnio); // la fusió: gira i encara no és rodona
+        return d * 0.8;
       }
       void main(){
         vec3 d = normalize(vP - uO);
@@ -54,8 +50,11 @@ export function createKilonova(engine, { onXoc, onGamma, onInici } = {}) {
         // ── Estrelles
         float ts = 1e5;
         if (uEstr > 0.001) {
-          float r = uSep * 0.5 + 2.0;
-          vec2 t2 = toca(uO, d, r);
+          // Només els raigs que passen per una bola al voltant d'alguna de les dues estrelles
+          vec3 h = vec3(uGir.x, 0.0, uGir.y) * uGir.z;
+          vec2 ta = toca(uO - h, d, uDef.z), tb = toca(uO + h, d, uDef.z), t2 = vec2(1.0, -1.0);
+          if (ta.y > 0.0) t2 = ta;
+          if (tb.y > 0.0) t2 = t2.y > 0.0 ? vec2(min(t2.x, tb.x), max(t2.y, tb.y)) : tb;
           if (t2.y > 0.0) {
             float t = max(t2.x, 0.0);
             for (int i = 0; i < 56; i++) {
@@ -98,8 +97,14 @@ export function createKilonova(engine, { onXoc, onGamma, onInici } = {}) {
             for (int i = 0; i < PASSOS; i++) {
               if (s > ts || tr < 0.03) break;
               vec3 q = (uO + d * s) / uR; float r = length(q), pol = abs(q.y) / max(r, 1e-3);
+
+#ifdef LLEGIT
+              float n = fbm3(q * 3.4 + 3.0 - uT * 0.005) * 1.22;
+#else
               float n = snoise(q * 2.6 + 3.0) * 0.6 + snoise(q * 6.1 - uT * 0.02) * 0.32 + snoise(q * 13.0) * 0.16;
+#endif
               float vora = 0.86 + 0.16 * n;
+              if (r > vora) { s += dv; continue; } // aquí no hi ha gas
               float fil = 1.0 - abs(snoise(q * 3.7 + 9.0 + 0.5 * n));                 // filaments
               float ro = smoothstep(vora, vora - 0.4, r) * (0.10 + 0.55 * smoothstep(0.2, 0.8, r));
               ro *= 0.25 + 1.5 * fil * fil * smoothstep(-0.5, 0.6, n);
@@ -157,6 +162,9 @@ export function createKilonova(engine, { onXoc, onGamma, onInici } = {}) {
     const d = s - TF; // segons des del xoc
     u.uSep.value = Math.max(sep, 0.01) * (d > 0 ? Math.exp(-d * 4) : 1);
     u.uUnio.value = suau(0.05, 0.5, d);
+    const sp = u.uSep.value, fi = u.uFi.value, e = 0.42 * Math.pow(S1 / Math.max(sp, S1), 2.6) /* un cop es toquen, ja no s'estiren més */, kk = 0.05 + 0.75 * suau(-3.4, -1.8, -sp);
+    u.uGir.value.set(Math.cos(fi), Math.sin(fi), sp / 2, kk);
+    u.uDef.value.set(1 / (1 + e), 1 / (1 - e * 0.3), Math.max(1 + e + kk * 0.3, u.uUnio.value > 0 ? 1.45 : 0) + 0.03);
     u.uEstr.value = 1 - suau(0.8, 2.2, d);
     u.uCua.value = suau(-1.6, 0.4, d) * (1 - suau(1.2, 3.5, d));
     u.uR.value = 0.9 + 5.3 * (1 - Math.exp(-Math.max(d, 0) / 5.5));

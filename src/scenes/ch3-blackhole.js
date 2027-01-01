@@ -25,13 +25,14 @@ export function createBlackHole(engine, { ull } = {}) {
   const bScene = new THREE.Scene(), bCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const blurMat = new THREE.ShaderMaterial({
     depthTest: false, depthWrite: false,
+    defines: { NB: engine.lowQuality ? 20 : 32 },
     uniforms: { uTex: { value: rt.texture }, uInv: { value: new THREE.Vector2() }, uR: { value: 0 }, uK: { value: 1 }, uLod: { value: 0 } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 1.0, 1.0); }',
     fragmentShader: /* glsl */ `
       uniform sampler2D uTex; uniform vec2 uInv; uniform float uR; uniform float uK; uniform float uLod; varying vec2 vUv;
       void main(){ // gaussiana: espiral daurada de 32 mostres, cada una ja suavitzada (mipmap) perquè no es vegin els buits
         vec3 a = textureLod(uTex, vUv, uLod).rgb; float s = 1.0;
-        for (int i = 1; i <= 32; i++) { float f = float(i), r = sqrt(f / 32.0) * 2.3, t = f * 2.39996, w = exp(-0.5 * r * r); a += textureLod(uTex, vUv + vec2(cos(t), sin(t)) * r * uR * uInv, uLod).rgb * w; s += w; }
+        for (int i = 1; i <= NB; i++) { float f = float(i), r = sqrt(f / float(NB)) * 2.3, t = f * 2.39996, w = exp(-0.5 * r * r); a += textureLod(uTex, vUv + vec2(cos(t), sin(t)) * r * uR * uInv, uLod).rgb * w; s += w; }
         gl_FragColor = vec4(a / s * uK, 1.0);
       }`,
   });

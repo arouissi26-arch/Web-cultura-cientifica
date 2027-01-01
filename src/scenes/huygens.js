@@ -60,7 +60,8 @@ export function createHuygens(engine) {
         void main(){
           vec3 d = normalize(vD);
           float an = atan(d.x, -d.z);
-          float b = snoise(vec3(an * 1.3, d.y * 5.0 - uFall * 1.0, 1.0)) * 0.6 + snoise(vec3(an * 3.1, d.y * 11.0 - uFall * 2.2, 4.0)) * 0.3;
+          float b = 0.0;
+          if (uAlt > 0.001) b = snoise(vec3(an * 1.3, d.y * 5.0 - uFall * 1.0, 1.0)) * 0.6 + snoise(vec3(an * 3.1, d.y * 11.0 - uFall * 2.2, 4.0)) * 0.3;
           vec3 c = cel(d.y, uAlt) * (1.0 + b * 0.16 * uAlt);
           // El Sol, darrere la boira: només una claror ampla
           float s = max(dot(d, normalize(vec3(0.55, 0.62, -0.55))), 0.0);
@@ -70,6 +71,7 @@ export function createHuygens(engine) {
     }),
   );
   dom.frustumCulled = false;
+  dom.renderOrder = 1; // després del terra: així no es calcula el cel que queda tapat
   group.add(dom);
 
   // ── Terra ─────────────────────────────────────────────────
@@ -84,24 +86,27 @@ export function createHuygens(engine) {
         vec2 p = vL.xz; float d = length(vW - cameraPosition); float px = fwidth(p.x) + fwidth(p.y);
         // De lluny i de dalt: terres clares amb lleres fosques, com al mosaic de la Huygens
         float gran = fbm3(vec3(p * 0.012, 2.0)) + 0.35 * fbm3(vec3(p * 0.05, 7.0));
-        float llera = pow(1.0 - abs(snoise(vec3(p * 0.018 + 0.4 * gran, 9.0))), 7.0) + 0.6 * pow(1.0 - abs(snoise(vec3(p * 0.05 + 0.5 * gran, 5.0))), 9.0);
+        float llera = 0.0;
+        if (d > 6.0) llera = pow(1.0 - abs(snoise(vec3(p * 0.018 + 0.4 * gran, 9.0))), 7.0) + 0.6 * pow(1.0 - abs(snoise(vec3(p * 0.05 + 0.5 * gran, 5.0))), 9.0);
         vec3 c = mix(vec3(0.60, 0.40, 0.20), vec3(0.78, 0.55, 0.30), smoothstep(-0.4, 0.6, gran));
         c = mix(c, vec3(0.44, 0.28, 0.13), clamp(llera, 0.0, 1.0) * 0.75 * smoothstep(6.0, 40.0, d));
         // De prop: sorra de gel humida, amb una franja més fosca i llisa on va córrer líquid
         float prop = 1.0 - smoothstep(4.0, 22.0, d);
-        float franja = smoothstep(0.9, 0.0, abs(p.y + 3.1 + 0.5 * snoise(vec3(p * 0.7, 3.0))) / 1.5);
+        float franja = 0.0;
+        if (prop > 0.0) franja = smoothstep(0.9, 0.0, abs(p.y + 3.1 + 0.5 * snoise(vec3(p * 0.7, 3.0))) / 1.5);
         c = mix(c, vec3(0.80, 0.56, 0.31) * (1.0 - 0.15 * franja), prop);
         float g = 0.0;
-        g += snoise(vec3(p * 5.0, 1.0)) * 0.05 * smoothstep(0.3, 0.05, px);
-        g += snoise(vec3(p * 17.0, 2.0)) * 0.045 * smoothstep(0.1, 0.015, px);
-        g += snoise(vec3(p * 60.0, 3.0)) * 0.04 * smoothstep(0.03, 0.004, px);
+        if (px < 0.3) g += snoise(vec3(p * 5.0, 1.0)) * 0.05 * smoothstep(0.3, 0.05, px);
+        if (px < 0.1) g += snoise(vec3(p * 17.0, 2.0)) * 0.045 * smoothstep(0.1, 0.015, px);
+        if (px < 0.03) g += snoise(vec3(p * 60.0, 3.0)) * 0.04 * smoothstep(0.03, 0.004, px);
         c *= 1.0 + g * (0.4 + 0.6 * (1.0 - franja));
         // Els palets petits, al fons: taques clares amb l'ombra a sota
-        float pal = smoothstep(0.45, 0.8, snoise(vec3(p.x * 1.6, p.y * 1.0, 11.0)));
+        float pal = 0.0;
+        if (d > 3.5 && d < 60.0) pal = smoothstep(0.45, 0.8, snoise(vec3(p.x * 1.6, p.y * 1.0, 11.0)));
         c *= 1.0 + 0.13 * pal * smoothstep(3.5, 7.0, d) * smoothstep(60.0, 12.0, d);
         // Ombra de contacte de les pedres grosses (llum difusa: ombra tova)
         float ao = 1.0;
-        for (int i = 0; i < NH; i++) {
+        if (prop > 0.0) for (int i = 0; i < NH; i++) {
           vec2 q = (p - uH[i].xy) / uH[i].zw; float r = length(q);
           ao *= 1.0 - 0.5 * exp(-pow(max(r - 0.72, 0.0) * 3.2, 1.4));
         }

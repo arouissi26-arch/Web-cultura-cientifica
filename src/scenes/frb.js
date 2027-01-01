@@ -24,7 +24,12 @@ export function createFrb(engine) {
       ${NOISE}
       uniform float uT; uniform float uK; uniform float uX[NF]; uniform float uD[NF]; varying vec2 vP;
       vec3 fals(float x){ return x < 0.5 ? mix(vec3(0.10, 0.26, 1.0), vec3(0.20, 0.90, 0.30), x * 2.0) : mix(mix(vec3(0.20, 0.90, 0.30), vec3(1.0, 0.62, 0.05), min(x * 4.0 - 2.0, 1.0)), vec3(1.0, 0.05, 0.03), max(x * 4.0 - 3.0, 0.0)); }
+
+#ifdef LLEGIT
+      float fb(vec3 p){ return fbm3(p); }
+#else
       float fb(vec3 p){ float s = 0.0, a = 0.5; for (int i = 0; i < OCT; i++) { s += a * snoise(p); p = p * 2.03 + 7.1; a *= 0.5; } return s; }
+#endif
       void main(){
         // Núvol de gas (plasma), enorme i finíssim
         vec2 q = vec2((vP.x - 0.2) / 5.6, vP.y / 2.35);

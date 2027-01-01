@@ -18,7 +18,12 @@ export function createPuntVermell(engine) {
       ${NOISE}
       ${VEU}
       uniform float uT; uniform float uK; uniform vec3 uO; varying vec3 vP;
+
+#ifdef LLEGIT
+      float fb(vec3 p){ return fbm3(p) * 1.08; }
+#else
       float fb(vec3 p){ return snoise(p) * 0.52 + snoise(p * 2.1) * 0.27 + snoise(p * 4.3) * 0.14 + snoise(p * 8.7) * 0.07; }
+#endif
       vec2 toca(vec3 o, vec3 d, float r){ float b = dot(o, d), c = dot(o, o) - r * r, h = b * b - c; if (h < 0.0) return vec2(1e5, -1e5); h = sqrt(h); return vec2(-b - h, -b + h); }
       vec3 interior(vec3 p){ // color del gas a dins: més calent com més a prop del forat
         float r = length(p), n = fb(p * 4.2 + vec3(0.0, uT * 0.05, 0.0));

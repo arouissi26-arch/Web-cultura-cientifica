@@ -1,3 +1,4 @@
+import { sorollLlegit } from './core/soroll3.js';
 import { createUll } from './core/ull.js';
 import './styles/main.css';
 import gsap from 'gsap';
@@ -144,6 +145,7 @@ async function boot() {
     };
     scenes.ch3.hooks.onExit = () => document.body.classList.remove('bh-inside');
     for (const s of Object.values(scenes)) engine.scene.add(s.group);
+    if (lowQuality && !query.has('calculat')) sorollLlegit(engine.scene); // ?calculat: el soroll es calcula com a les altres gammes (per comparar)
   }
   // Fotos reals i moments en temps real (barrids, zoom del Webb, EHT, FRB, Pale Blue Dot)
   const photos = createPhotos(BEATS);
@@ -431,7 +433,10 @@ async function boot() {
     engine.taller.llums.frame();
     detector();
     // Amb el forat negre a pantalla, el cel el dibuixa ell (desviat): el normal no cal
-    sky.mesh.visible = stars.mesh.visible = !(scenes.ch3.group.visible && scenes.ch3.cobreix);
+    // (i dins de la boira de Tità, tampoc: la cúpula ho tapa tot)
+    const tapat = (scenes.ch3.group.visible && scenes.ch3.cobreix) || (scenes.ch1.group.visible && scenes.ch1.huygens.group.visible);
+    sky.mesh.visible = !tapat && P.skyI > 0.001;
+    stars.mesh.visible = !tapat && P.stars > 0.001;
 
     // Postprocessat
     // Velocitat relativa a la distància al que mirem: a escala còsmica (final) 800 u/s no és «ràpid»

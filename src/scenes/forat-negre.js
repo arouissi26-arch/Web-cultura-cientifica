@@ -155,7 +155,7 @@ export function createForat(engine) {
   const low = engine.lowQuality;
   const taula = createTaula();
   const gas = gasTex(low ? 768 : 1024, 512);
-  gas.anisotropy = Math.min(low ? 2 : 8, engine.renderer.capabilities.getMaxAnisotropy());
+  gas.anisotropy = Math.min(low ? 1 : 8, engine.renderer.capabilities.getMaxAnisotropy());
   const via = new THREE.TextureLoader().load(viaLactiaUrl);
   via.colorSpace = THREE.NoColorSpace;
   via.wrapS = THREE.RepeatWrapping;
@@ -170,7 +170,7 @@ export function createForat(engine) {
   };
   const mat = new THREE.ShaderMaterial({
     depthTest: false, depthWrite: false,
-    defines: { CAPES: low ? 1 : 3, DENS: low ? '0.05' : '0.12', SUB: low ? 3 : 6 }, // gamma baixa: una sola capa de gas (20 % menys de feina, mateix aspecte)
+    defines: { CAPES: low ? 1 : 3, DENS: low ? '0.05' : '0.12', SUB: low ? 3 : 6, TMIN: low ? '0.03' : '0.004', ...(low && { BARAT: '0.7', MIDA: 'vec2(768.0, 512.0)' }) }, // gamma baixa: una sola capa de gas (20 % menys de feina, mateix aspecte)
     uniforms: U,
     // Triangle de pantalla completa: la direcció de cada raig surt de la càmera real (amb el seu desplaçament òptic)
     vertexShader: /* glsl */ `
@@ -207,11 +207,21 @@ export function createForat(engine) {
         float a = uClock / T, p1 = fract(a), p2 = fract(a + 0.5), c1 = floor(a), c2 = floor(a + 0.5);
         vec2 u1 = vec2((fi + w * T * (p1 - 0.5)) / TAU + c1 * 0.371, v + c1 * 0.34), u2 = vec2((fi + w * T * (p2 - 0.5)) / TAU + c2 * 0.617 + 0.5, v + c2 * 0.34 + 0.17);
         // Capa del mig: filtre anisotròpic (els filaments es veuen molt de gairell). Les altres només porten grumolls grossos
-        vec3 n1, n2;
-        if (lod < 0.0) { n1 = textureGrad(uGas, u1, gx, gy).rgb; n2 = textureGrad(uGas, u2, gx, gy).rgb; }
+        vec3 n1 = vec3(0.0), n2 = vec3(0.0);
+        float k = abs(2.0 * p1 - 1.0); k = smoothstep(0.15, 0.85, k); // a estones només compta una de les dues fases
+        #ifdef BARAT
+        // Gamma baixa: una sola lectura amb el nivell triat a mà, en lloc del filtre anisotròpic (era més de la meitat del cost)
+        if (lod < 0.0) {
+          vec2 A = gx * MIDA, B = gy * MIDA; float s = dot(A, A) + dot(B, B), t = A.x * B.y - A.y * B.x;
+          lod = max(0.5 * log2(0.5 * (s + sqrt(max(s * s - 4.0 * t * t, 0.0))) + 1e-9) - BARAT, 0.0);
+        }
+        if (k < 1.0) n1 = textureLod(uGas, u1, lod).rgb;
+        if (k > 0.0) n2 = textureLod(uGas, u2, lod).rgb;
+        #else
+        if (lod < 0.0) { if (k < 1.0) n1 = textureGrad(uGas, u1, gx, gy).rgb; if (k > 0.0) n2 = textureGrad(uGas, u2, gx, gy).rgb; }
         else { n1 = textureLod(uGas, u1, lod).rgb; n2 = textureLod(uGas, u2, lod).rgb; }
-        float k = abs(2.0 * p1 - 1.0); k = smoothstep(0.15, 0.85, k);
-        return mix(n1, n2, k);
+        #endif
+        return k <= 0.0 ? n1 : k >= 1.0 ? n2 : mix(n1, n2, k);
       }
       // Lluminositat i color del gas a r: temperatura × g
       float gDisc(float r, float bz){ return sqrt(max(1.0 - 1.5 / r, 0.0)) / max(1.0 - bz / sqrt(2.0 * r * r * r), 0.05); }
@@ -248,8 +258,12 @@ export function createForat(engine) {
       vec3 cel(vec3 d, vec3 dx, vec3 dy){
         vec2 uv = vec2(atan(-d.z, d.x) / TAU, asin(clamp(d.y, -1.0, 1.0)) / PI + 0.5);
         float lod = log2(max(max(length(dx), length(dy)) * 163.0, 1.0));
+        #ifdef BARAT
+        vec3 v = textureLod(uVia, uv, max(lod, 0.9)).rgb; float l = dot(v, vec3(0.3, 0.5, 0.2)), det = v.g;
+        #else
         vec3 v = textureLod(uVia, uv, max(lod, 1.6)).rgb; float l = dot(v, vec3(0.3, 0.5, 0.2));
         float det = textureLod(uVia, uv, max(lod, 0.4)).g;
+        #endif
         float ml = smoothstep(0.16, 0.95, l) * (0.45 + 1.1 * det);
         vec3 mw = ml * ml * mix(vec3(0.34, 0.46, 0.78), vec3(1.0, 0.80, 0.60), smoothstep(0.25, 0.75, l)) * 0.085 + vec3(0.0007, 0.0010, 0.0020);
         vec3 st = capaE(d, dx, dy, 15.0, 0.5, 0.0007) * 2.6 + capaE(d, dx, dy, 46.0, 0.22 + 0.6 * l, 0.0005) * 0.7;
@@ -300,6 +314,7 @@ export function createForat(engine) {
             float den = h == 0.0 ? n.r * 1.25 - DENS : (n.b - 0.47) * 1.9;
             float a = (1.0 - exp(-max(den, 0.0) * (h == 0.0 ? 4.2 : 1.6))) * vora;
             a *= mix(1.0, 0.93 - 0.3 * v, step(0.5, 1.0 - abs(h)));
+            if (a < 0.002) continue;
             float g = gDisc(r, bz) * gobs;
             vec3 em = llum(r, g) * (0.07 + 0.75 * n.r * n.r * n.r + 1.9 * n.g * n.g + 0.25 * n.g) * (h == 0.0 ? 1.0 : 0.8);
             acc += tr * a * em * uDisk; tr *= 1.0 - a * uDisk;
@@ -332,7 +347,7 @@ export function createForat(engine) {
           // Halo de l'òptica: només cap enfora, l'ombra queda negra
           if (d > 0.0) acc += vec3(1.0, 0.42, 0.13) * uDisk * 0.011 * exp(-d / uTau.x * 1.5) * tr * veu;
         }
-        if (veu > 0.001 && tr > 0.004) {
+        if (veu > 0.001 && tr > TMIN) {
           fons = cel(sd, sx, sy);
           if (uNeb.x > 0.001) { // restes de la supernova, desviades també per la lent
             vec2 w = sd.xy / (0.4 + uNeb.y * 0.5); vec3 n = texture(uGas, w * vec2(0.9, 0.55) + 0.31).rgb, m = texture(uGas, w.yx * vec2(1.3, 0.8) + n.b * 0.16).rgb;

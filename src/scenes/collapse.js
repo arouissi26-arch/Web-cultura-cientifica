@@ -20,7 +20,12 @@ export function createCollapse(engine, hooks) {
       ${NOISE}
       ${VEU}
       uniform float uT; uniform float uK; uniform float uCau; uniform float uX; uniform float uFora; varying vec2 vQ;
+
+#ifdef LLEGIT
+      float fb(vec3 p){ return fbm3(p) * 1.12; }
+#else
       float fb(vec3 p){ return snoise(p) * 0.55 + snoise(p * 2.1) * 0.28 + snoise(p * 4.3) * 0.15; }
+#endif
       void main(){
         vec2 p = vQ / ${R.toFixed(1)}; float r = length(p);
         vec3 col = vec3(0.0); float al = 0.0;

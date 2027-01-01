@@ -57,7 +57,12 @@ export function createMites(engine) {
     fragmentShader: /* glsl */ `
       ${NOISE}
       uniform float uT; uniform float uK; varying vec2 vQ;
+
+#ifdef LLEGIT
+      float f(vec2 p){ return fbm3(vec3(p, uT * 0.006)) * 1.03 + 0.14 * fbm3(vec3(mat2(6.4, 4.8, -4.8, 6.4) * p, uT * 0.006 + 3.0)); }
+#else
       float f(vec2 p){ float s = 0.0, a = 0.5; for (int i = 0; i < 6; i++) { s += a * snoise(vec3(p, uT * 0.006 + float(i))); p = mat2(1.6, 1.2, -1.2, 1.6) * p; a *= 0.52; } return s; }
+#endif
       void main(){
         vec2 p = vec2(vQ.x * 2.4, vQ.y * 1.35);
         vec2 q = p * vec2(0.75, 1.7) * mat2(0.92, 0.38, -0.38, 0.92);     // estirats en una direcció

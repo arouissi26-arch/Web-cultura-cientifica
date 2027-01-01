@@ -367,7 +367,7 @@ Punto de partida: `bb988c4`. Todo se ha mirado en **gama baja**, que es lo que t
 
 ### Lo peor, primero
 1. **Nadie lo ha visto en un Chromebook ni con una tarjeta gráfica.** Aquí se dibuja por software. Las cifras de abajo comparan versiones; no son fps.
-2. **El agujero negro es mucho mejor, pero no más barato.** Ahora va a la misma resolución que el resto de la escena (antes, a menos y borroso) y cuesta lo mismo (`disc`, 235 → 233 ms).
+2. **El agujero negro es mucho mejor, pero no más barato.** Ahora va a la misma resolución que el resto de la escena (antes, a menos y borroso) y cuesta lo mismo (`disc`, 235 → 233 ms). **Corrección:** eso era con menos píxeles; a igual resolución costaba más. Ver el apartado 11.
    Con `huygens` y `gw170817`, es lo que hay que mirar primero con la tecla `T`.
 3. **El archivo pasa de 25 MB: 26,4 MB (25,2 MiB).** El motivo son los vídeos del modo seguro (6,8 MB). El prompt lo permitía con esa condición.
 4. **El tiempo está calculado** (130 palabras por minuto más los silencios), no cronometrado con personas. No hay margen.
@@ -449,6 +449,8 @@ Milisegundos por fotograma en gama baja a 1366×768, dibujando **por software**,
 | Antes | 181 | 236 | 243 | 181 | 162 | 97 | 97 | 94 |
 | Ahora | 120 | 73 | 77 | 108 | 96 | 112 | 108 | 104 |
 
+**Corrección: esta tabla no compara a igual resolución** (la de «Ahora» tiene un 14 % menos de píxeles), así que casi toda la mejora venía de ahí. La buena es la del apartado 11.
+
 Media de los 46: 131 → 110 ms (un 17 % menos). Suben `c2`, `espaitemps`, `fusio` (la lámina ahora tiene luz) y `caiguda` (antes no se veía nada). `m87` y `mites-fn` bajan
 tanto porque antes calculaban el agujero debajo de la foto. Entre una tanda y otra hay un 10–20 % de ruido. La gama baja también dibuja menos píxeles que antes (950×534 en lugar de 1024×576).
 
@@ -477,3 +479,34 @@ tanto porque antes calculaban el agujero debajo de la foto. Entre una tanda y ot
 - Chromebook, tarjeta gráfica, proyector y altavoces de verdad. El proyector se ha simulado.
 - Un ensayo con las cuatro personas y un reloj.
 - Cinco fuentes que no dejan leer el texto completo desde aquí; están marcadas con la letra C en `VERIFICACION.md`.
+
+## 11. Optimización posterior
+
+**Cómo se ha medido:** `scripts/cost.cjs`, gama baja, 1366×768, siempre a 1131×636 píxeles internos, un archivo cada vez, sin tarjeta gráfica. Los ms solo sirven para comparar:
+en un Chromebook serán otros, y el porcentaje también puede cambiar. La máquina tiene ruido (10–20 % en alguna pantalla suelta); la media de las 46 es más fiable que un dato solo.
+
+| ms por fotograma | original (`bb988c4`) | cierre (`4c3c04e`) | ahora |
+|---|--:|--:|--:|
+| **Media de los 46** | 167 | 157 | **113** |
+| gw170817 | 361 | 365 | 196 |
+| huygens | 343 | 357 | 217 |
+| disc | 136 | 353 | 229 |
+| que-es | 263 | 290 | 206 |
+| caiguda | 207 | 243 | 199 |
+| orc | 184 | 229 | 200 |
+| silenci (pantalla negra) | 170 | 140 | 73 |
+
+- Las 46 bajan respecto al cierre: un **26 % de media** (sin contar `m87`, que se midió en momentos distintos de su animación).
+- **Lo malo:** `disc` y `orc` siguen costando más que en la versión original. En `disc`, el agujero se calcula ahora a resolución completa; antes, a menos.
+
+**Qué se ha hecho**
+- **Ruido leído, no calculado** (`src/core/soroll3.js`, solo gama baja): un cubo de 128³ que se genera al abrir y comparten las escenas. El tiempo de apertura no cambia (unos 4 s).
+  El dibujo concreto de las nubes es otro; el aspecto, el mismo.
+- **Resplandor a la mitad de resolución** (solo gama baja): era la mitad del coste de los filtros, y se paga en todas las pantallas.
+- **Agujero negro:** el filtro con que se leía el gas era más de la mitad del coste. Ahora se hace una lectura simple. Misma imagen y mismo parpadeo (0,0205 frente a 0,0204).
+- **Huygens y kilonova:** no se calcula lo que no se ve (cielo tapado, detalle lejano, gas vacío).
+
+**Fallo antiguo corregido:** en el choque de estrellas de neutrones, durante unas dos décimas la estrella se convertía en una barra cortada. Ahora la fusión es continua.
+
+**Comprobado:** las 46 pantallas comparadas antes/después; los 46 beats avanzando, retrocediendo y saltando, 0 errores; las escenas tocadas, también en gama media, alta y modo seguro, 0 errores.
+**Sin comprobar:** sigue sin probarse en un Chromebook.

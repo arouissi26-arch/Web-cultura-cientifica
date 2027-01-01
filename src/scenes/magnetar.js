@@ -32,7 +32,12 @@ export function createMagnetar(engine, hooks, reducedMotion) {
       }
       void main(){
         float mu = max(dot(normalize(vN), normalize(vV)), 0.0);
+
+#ifdef LLEGIT
+        float n = fbm3(vP * 3.4) * 1.14;
+#else
         float n = snoise(vP * 3.0) * 0.5 + snoise(vP * 7.0) * 0.3 + snoise(vP * 17.0) * 0.2;
+#endif
         vec3 c = mix(vec3(0.20, 0.25, 0.36), vec3(0.58, 0.70, 0.92), 0.5 + 0.5 * n) * (0.16 + 0.84 * pow(mu, 0.7));
         c += vec3(0.45, 0.62, 1.0) * pow(1.0 - mu, 3.0) * 0.45;
         float pol = pow(abs(vP.y), 6.0); c += vec3(0.75, 0.85, 1.0) * pol * 0.35;

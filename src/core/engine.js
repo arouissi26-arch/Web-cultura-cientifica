@@ -77,6 +77,15 @@ export function createEngine(canvas, { reducedMotion = false, tier, noShake = fa
     radius: 0.78,
     levels: tier.bloomLevels,
   });
+  if (tier.low) {
+    // Gamma baixa: la claror es calcula a la meitat de resolució, i amb un nivell menys perquè tingui la mateixa amplada.
+    // És una taca difusa: no es nota, i era la meitat del cost dels filtres
+    bloom.setSize = (w, h) => {
+      w = Math.ceil(w / 2); h = Math.ceil(h / 2);
+      bloom.luminancePass.setSize(w, h);
+      bloom.mipmapBlurPass.setSize(w, h);
+    };
+  }
   const tone = new ToneMappingEffect({ mode: ToneMappingMode.AGX });
   const vignette = new VignetteEffect({ offset: 0.28, darkness: 0.72 });
   const grain = new NoiseEffect({ blendFunction: BlendFunction.OVERLAY, premultiply: false });

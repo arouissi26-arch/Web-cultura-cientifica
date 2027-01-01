@@ -26,6 +26,7 @@
 | Texto completo en cada beat | `node scripts/text-sencer.cjs ULTIMA-HORA.html` |
 | Llegar a cada beat de tres maneras | `node scripts/recorregut.cjs ULTIMA-HORA.html salida.jpg 0-11` |
 | Captura de cada beat y su coste | `node scripts/recorre.cjs ULTIMA-HORA.html carpeta 1366x768 baixa` |
+| Coste de cada beat, a resolución fija (para comparar versiones) | `node scripts/cost.cjs $PWD/ULTIMA-HORA.html 1/4` |
 | Etiquetas en movimiento | `node scripts/etiquetes.cjs ULTIMA-HORA.html salida.jpg 0-11` |
 | Silencio al hablar | `node scripts/silenci.cjs ULTIMA-HORA.html s.json directe` y `python3 scripts/silenci.py s.json` |
 | El modo seguro salta, o no | `node scripts/prova-eines.cjs ULTIMA-HORA.html segur` · `no-segur` |

@@ -153,7 +153,7 @@ Lectura honesta:
 
 - **Trazador nuevo** (`src/scenes/forat-negre.js`). En cada fotograma, la CPU calcula una tabla con las trayectorias (ángulo de visión × ángulo recorrido → 1/r) y la
   tarjeta gráfica solo la lee: unas 10 lecturas por píxel en lugar de 96 pasos. Es la vía C de la maqueta. Antes el agujero se dibujaba a menos resolución y se ampliaba;
-  ahora, a la misma que el resto de la escena: más píxeles y más detalle. Por eso **cuesta lo mismo, no menos** (`disc`, 235 → 233 ms por software; ver `AUDITORIA.md`). No hay medidas en un Chromebook real.
+  ahora, a la misma que el resto de la escena: más píxeles y más detalle. Por eso **cuesta más que el original**: a igual resolución de la escena, `disc` pasó de 136 a 353 ms por software, y tras optimizarlo está en 229 (ver `AUDITORIA.md`, apartado 11). No hay medidas en un Chromebook real.
 - **Caída.** El observador cae de verdad (coordenadas de Painlevé–Gullstrand) y la imagen sigue siendo válida dentro del horizonte. Antes la pantalla se ponía negra al cruzar,
   y eso era falso: NASA SVS 14576 muestra que el cielo se sigue viendo. El negro del final es narrativo.
 - **Quitado:** el chorro (no se podía calcular con el mismo modelo) y la velocidad del gas del guion.
