@@ -1,46 +1,60 @@
 # Checklist del día D
 
+Reparto: **Fernando**, capítulo 1 · **Lucas**, capítulo 2 · **Aissa**, capítulo 3 · **Aram**, capítulo 4.
+Duración: **20:00 justos**, calculados a 130 palabras por minuto. **Nadie lo ha cronometrado todavía: no hay margen.**
+
 ## Una semana antes
 
-- [ ] Cambiar `[Nom 1]`…`[Nom 4]` en `src/content/ca.js` (`PRESENTERS`), ejecutar `npm run build` y después `npm run guio`.
-- [ ] Repartir el guion (`GUIO.md`): cada presentador ensaya su capítulo **en voz alta y con cronómetro**. Objetivo: el capítulo 1 en unos 4:15, el 2 en 4:40, el 3 en 3:40 y el 4 en 3:55. Si alguien va más lento, recortad texto suyo, no el de los demás.
-- [ ] Ensayo general completo con la vista del presentador (`P`): 19:30 como máximo (el guion está calculado en 19:29, sin margen), para que quede margen para las preguntas.
-- [ ] Abrir los enlaces de las fuentes de `GUIO.md` que os toquen y comprobar que dicen lo que decimos (en `AUDITORIA.md` está la lista de las que no he podido contrastar con la fuente primaria).
-- [ ] Preparar la respuesta a las 10 preguntas probables del profesor (final de `GUIO.md`).
+- [ ] Cada uno ensaya su capítulo **en voz alta y con cronómetro** con `GUIO.md`. El tiempo objetivo de cada ficha está escrito ahí.
+- [ ] Ensayo general con la vista del presentador (`P`). Si pasáis de 20:00, saltaos las frases ~~marcadas~~ del guion: no hacen falta.
+- [ ] En los momentos con sonido, **esperad a que se apague**. La ficha dice cuántos segundos («🔊 So: 5 s. Espereu»).
+- [ ] Leer `VERIFICACION.md`: las cinco filas marcadas con **C** son las que no se han podido leer en el artículo original.
+- [ ] Preparar las 15 preguntas del profesor (final de `GUIO.md`).
+- [ ] **Imprimir `GUIO.md`.** Es el plan para el presentador si el navegador bloquea la segunda ventana.
 
-## La víspera, en el portátil del aula (o uno parecido)
+## Tres maneras de llevar el archivo
 
-- [ ] Copiar `ULTIMA-HORA.html` a **dos** USB y al escritorio del portátil.
-- [ ] Abrirlo con doble clic en **Chrome o Edge** actualizado.
-- [ ] Mirar la línea pequeña de la pantalla de inicio: «Qualitat gràfica: …».
-  - **Alta o media**: perfecto.
-  - **Baja**: va bien, pero con menos efectos.
-  - **Modo segur**: el 3D no funciona en ese ordenador. La presentación funciona igual con imágenes fijas.
-- [ ] Recorrer todos los beats con `→` y fijarse en los fragmentos pesados: el agujero negro (capítulo 3), la vuelta rápida del final (beat 43) y la intro. Si alguno va a tirones, probad `ULTIMA-HORA.html?gamma=baixa` (o pulsad `S` para el modo seguro).
-- [ ] Probar el **sonido** con los altavoces del aula: el chirp de LIGO, la sonificación real de Perseo al llegar al agujero negro (beat 24), el retumbo de la caída y el corte a silencio (beats 28–29), la dispersión del FRB (beat 35) y el acorde final (beat 45). Volumen alto pero sin distorsión.
-- [ ] Probar la tecla `O` en el agujero negro (beat 26 o 27): arrastrar con el ratón lo hace girar y `→` sigue. Si alguien del público se marea con las sacudidas, abrid `ULTIMA-HORA.html?noshake`.
-- [ ] Probar el proyector: pantalla completa (`F`), que se vean bien los colores de los sellos y que el texto pequeño (fuentes, etiquetas) se pueda leer desde el fondo de la clase.
+Un Chromebook de centro puede bloquear los USB. Llevad las tres:
 
-## El día de la presentación
+1. **Descargas del propio Chromebook.** La mejor: funciona sin internet. Archivos → Descargas → doble clic en `ULTIMA-HORA.html`.
+2. **Google Drive de uno del grupo.** Hay que **descargarlo** antes de abrirlo: dentro de Drive solo se ve el código.
+3. **USB**, con el mismo archivo. Copiadlo a Descargas; no lo abráis desde el USB.
 
-- [ ] Portátil enchufado a la corriente (con batería, algunos portátiles reducen la potencia de la gráfica).
-- [ ] Cerrar el resto de programas y pestañas. Desactivar las notificaciones.
-- [ ] Abrir `ULTIMA-HORA.html`, pulsar `P` en la pantalla de inicio si queréis la vista del presentador y el **modo presentación** (la intro se reproduce entera). Arrastrad la ventana del presentador a la pantalla del portátil.
-- [ ] Clic o `Enter` → se pone en pantalla completa y empieza la cuenta atrás.
-- [ ] Durante la intro (≈43 s) **no habléis**.
+No se ha publicado en ninguna web. Si queréis un enlace, tenéis que decidirlo vosotros: sería público.
+
+## La víspera (o en cuanto podáis), en el Chromebook de verdad
+
+- [ ] Abrir `ULTIMA-HORA.html` y, en la pantalla de inicio, pulsar **`T`**. Son 2 minutos: mide ese ordenador y dice una de estas cosas:
+  - **Podéis presentar en 3D** → clic para empezar.
+  - **Id con gama baja** → pulsad `B` y empezad.
+  - **Usad el modo seguro** → pulsad `S` y empezad. Hay vídeo en los momentos grandes y lo demás son imágenes fijas.
+- [ ] Hacerle una foto al resultado de la prueba.
+- [ ] Pasar los 46 beats con `→`. Mirad sobre todo `caiguda` (agujero negro), `tornada` y la introducción.
+- [ ] **Sonido**, con los altavoces del aula: `fusio` (el chirp, el más fuerte), `peryton` (el «ding») y la caída. Subid y bajad el volumen con `+` y `−`.
+- [ ] **Proyector**: pantalla completa (`F`) y comprobar que los sellos y las fuentes se leen desde el fondo.
+- [ ] Pulsar `P` y ver si se abre la ventana del presentador. Si Chrome la bloquea, hay un aviso en la barra de direcciones: permitidla. Si no se puede, guion impreso.
+- [ ] Configuración → Dispositivo → Batería: **que no se suspenda** mientras está enchufado. La web pide que la pantalla no se apague, pero el centro puede tenerlo bloqueado.
+
+## El día
+
+- [ ] Chromebook enchufado. Cerrar las demás pestañas (una sola abierta) y quitar las notificaciones.
+- [ ] Abrir el archivo. `P` si queréis la vista del presentador: arrastradla a la pantalla del portátil.
+- [ ] Clic o `Enter`: pantalla completa, cuenta atrás e introducción. **45 segundos sin hablar.**
+- [ ] Al acabar, dejad quieta la pantalla «Preguntes?».
 
 ## Si algo falla
 
 | Problema | Solución |
 |---|---|
-| Va a tirones | `S` (modo seguro) y seguir hablando. Se puede volver al 3D con `S`. |
-| Pantalla negra o error de WebGL | Recargar (`F5`). Si sigue igual, abrir `ULTIMA-HORA.html?safe`. |
-| No suena | `M` (silencio activado/desactivado); revisar el volumen del sistema y la salida de audio (HDMI o altavoces). |
-| Os habéis perdido | `1` `2` `3` `4` saltan al principio de cada capítulo; `Inicio`/`Fin`. |
-| Se ha pasado un beat | `←` vuelve atrás sin romper nada. |
-| La intro se tiene que saltar | Fuera del modo presentación, cualquier tecla la salta. |
-| No arranca nada | Abrir el archivo en otro navegador (Chrome, Edge o Firefox). Tened el guion impreso como último recurso. |
+| Va a tirones | `S` (modo seguro) y seguir hablando. Con `S` se vuelve. Si va muy mal, salta solo |
+| Pantalla negra | `F5`. Si sigue, `ULTIMA-HORA.html?safe` |
+| No suena | `M`, y revisar el volumen y la salida de audio (HDMI o altavoces) |
+| Os habéis perdido | `1` `2` `3` `4`: inicio de cada capítulo. `0`: principio. `9`: final |
+| Se ha pasado un beat | `←` |
+| Una tecla de arriba hace algo raro | En un Chromebook la fila de arriba no es F1–F12: usad letras, números y flechas |
+| Alguien se marea | `ULTIMA-HORA.html?noshake` |
+| No arranca nada | Otro navegador u otro portátil. Último recurso: el guion impreso |
 
 ## Teclas
 
-`→` siguiente · `←` anterior · `1-4` capítulos · `Inicio`/`Fin` · `F` pantalla completa · `M` sonido · `S` modo seguro · `R` ampliar la foto · `O` girar el agujero negro · `P` presentador (`0` reinicia los cronómetros).
+`→` siguiente · `←` anterior · `1`–`4` capítulos · `0` principio · `9` final · `F` pantalla completa · `M` sonido · `+`/`−` volumen · `S` modo seguro · `R` ampliar la foto · `O` girar el agujero negro · `P` presentador.

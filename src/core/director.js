@@ -226,7 +226,9 @@ export function createDirector({ engine, P, items, audio, moments, onBeatChange,
       else if (s.jump) textAt = textTall(start, end, dur);
       else textAt = Math.max(start + dur * 0.25, end - 1.7);
     }
-    beats.push({ id: b.id, i, start, time: end, textAt, chapter: b.chapter, story: s, beat: b });
+    // Quan canvia l'etiqueta del tipus d'imatge: quan la cosa nova ja és a la pantalla
+    const tagAt = s.tag !== undefined ? start + dur * s.tag : s.jump ? start + dur * 0.39 : textAt;
+    beats.push({ id: b.id, i, start, time: end, textAt, tagAt, chapter: b.chapter, story: s, beat: b });
     t = end;
   });
   tl.set({}, {}, t + 0.001);

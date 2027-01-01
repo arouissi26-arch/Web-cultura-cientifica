@@ -74,7 +74,7 @@ export function createSafeMode({ on = false, locked = false, auto = true } = {})
 
   function set(v, why = 'manual') {
     if (locked && !v) {
-      say('Aquest navegador no té WebGL 2: es mostren imatges fixes.');
+      say('Aquest navegador no té WebGL 2: es mostren vídeos i imatges fixes.');
       return;
     }
     if (st.on === v) return;
@@ -82,12 +82,12 @@ export function createSafeMode({ on = false, locked = false, auto = true } = {})
     root.classList.toggle('is-safe', v);
     if (v) show(Math.max(cur, 0), true);
     slowFor = 0;
-    if (why === 'auto') say('Mode segur: aquest ordinador no mou bé el 3D. Es mostren imatges fixes (tecla S per tornar-hi).');
-    else if (why === 'manual') say(v ? 'Mode segur: imatges fixes (tecla S per tornar al 3D).' : '3D activat (tecla S per al mode segur).');
+    if (why === 'auto') say('Mode segur: aquest ordinador no mou bé el 3D. Es mostren vídeos i imatges fixes (tecla S per tornar-hi).');
+    else if (why === 'manual') say(v ? 'Mode segur: vídeos i imatges fixes (tecla S per tornar al 3D).' : '3D activat (tecla S per al mode segur).');
   }
 
   set(on, locked ? 'locked' : 'init');
-  if (locked) say('Aquest navegador no té WebGL 2: es mostren imatges fixes.');
+  if (locked) say('Aquest navegador no té WebGL 2: es mostren vídeos i imatges fixes.');
 
   return {
     get on() {

@@ -69,7 +69,7 @@ export function createWaves(engine, { audio, fx, chirpCanvas, reducedMotion }) {
       uRingAmp: { value: 0 },
       uAlpha: { value: 0 },
       uK: { value: 1 },
-      uTint: { value: new THREE.Color(0.115, 0.085, 0.36) },
+      uTint: { value: new THREE.Color(0.17, 0.125, 0.50) },
     },
     vertexShader: /* glsl */ `
       uniform vec3 uBH1; uniform vec3 uBH2;
@@ -226,7 +226,7 @@ export function createWaves(engine, { audio, fx, chirpCanvas, reducedMotion }) {
   // ── GW170817 ─────────────────────────────────────────────
   const kilo = createKilonova(engine, {
     onInici: () => audio.play('neutrons'),
-    onGamma: () => { audio.play('gamma'); fx.flash(reducedMotion ? 0.15 : 0.4); },
+    onGamma: () => { audio.play('gamma', { dur: 1.5, fade: 0.8 }); fx.flash(reducedMotion ? 0.15 : 0.4); },
   });
   const mites = createMites(engine), cataleg = createCataleg(engine);
   for (const o of [kilo, mites, cataleg]) {

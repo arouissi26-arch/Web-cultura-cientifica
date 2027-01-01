@@ -8,7 +8,7 @@ import { camQuat } from './planeta.js';
 //  Cassini travessa els dolls d'Encèlad (model de la NASA, no a escala).
 //  Els grans de gel que troba pel camí s'encenen quan la toquen: aigua, sals, orgànics i fosfats.
 // ─────────────────────────────────────────────────────────────
-const TOCS = [4.6, 6.8, 9.0, 11.6]; // segons des que s'arriba al beat: quan s'encén cada substància
+const TOCS = [4.2, 5.4, 6.6, 7.8]; // segons des que s'arriba al beat: quan s'encén cada substància
 
 export function createCassini(engine, SOL, onGra) {
   const T = engine.taller;

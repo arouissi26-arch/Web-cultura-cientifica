@@ -21,6 +21,7 @@ function base({ id, from, to, build, onEnter, onLeave, layer }) {
   build(m);
   m.enter = (fast) => {
     m.on = true;
+    m.fast = fast; // abans de res: els sons del moment no sonen si només s'hi passa de llarg
     gsap.killTweensOf(el);
     gsap.set(el, { autoAlpha: 1 });
     m.tl.pause(0);
@@ -311,13 +312,12 @@ function frb(layer, beat, audio) {
         }
       };
       const tl = gsap.timeline({ paused: true, onUpdate: m.draw });
-      tl.fromTo(m.el.querySelector('.frbplot'), { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'power2.out' }, 1.6);
-      tl.call(() => !m.fastEnter && audio.play('frb'), null, 2.6);
-      tl.fromTo(st, { p: 0 }, { p: 1, duration: 7, ease: 'none' }, 2.6);
+      tl.fromTo(m.el.querySelector('.frbplot'), { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'power2.out' }, 0.3);
+      tl.call(() => !m.fast && audio.play('frb'), null, 1.2);
+      tl.fromTo(st, { p: 0 }, { p: 1, duration: 7, ease: 'none' }, 1.2);
       m.tl = tl;
     },
     onEnter(m, fast) {
-      m.fastEnter = fast;
       m.draw();
     },
   });
@@ -396,6 +396,7 @@ export function createMoments({ BEATS, items, audio, bh, gwPlot, reducedMotion, 
     update(i, fast) {
       const back = i < cur;
       cur = i;
+      for (const m of list) m.surt = false;
       for (const m of list) {
         const inside = i >= m.i0 && i <= m.i1;
         m.el.classList.toggle('is-after', i > m.i0);
@@ -406,7 +407,10 @@ export function createMoments({ BEATS, items, audio, bh, gwPlot, reducedMotion, 
     // Cridat en començar un desplaçament cap al beat i: les fotos i els gràfics que allà no hi són
     // marxen ara, no quan s'arriba. (Abans, la foto de M87* tapava Sagitari A* durant tot el pas.)
     depart(i) {
-      for (const m of list) if (m.on && (i < m.i0 || i > m.i1)) m.leave();
+      for (const m of list) {
+        if (m.on && (i < m.i0 || i > m.i1)) m.leave();
+        m.surt = m.on && i !== m.i0; // l'ull de la foto del Webb es tanca ja, no quan s'arriba
+      }
     },
     // Seqüència d'imatge (imgSeq) del moment actiu en aquest beat
     seqFor(id) {
@@ -422,7 +426,7 @@ export function createMoments({ BEATS, items, audio, bh, gwPlot, reducedMotion, 
         if (!m.on) continue;
         if (m.id === 'wipe-lrd') {
           // S'obre al beat 'lrd' després del zoom; al beat següent es tanca
-          const vol = cur === m.i0 && m.seq === 2 ? 1 : 0;
+          const vol = cur === m.i0 && m.seq === 2 && !m.surt ? 1 : 0;
           m.forat = (m.forat || 0) + (vol - (m.forat || 0)) * (m.tl.progress() === 1 && anchors.quiet ? 1 : 0.07);
           if (Math.abs(vol - m.forat) < 0.004) m.forat = vol;
           const k = m.forat, s = m.el.style;

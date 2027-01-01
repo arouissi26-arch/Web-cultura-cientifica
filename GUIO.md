@@ -6,19 +6,19 @@ Ritme de referència: 130 paraules per minut. Les xifres compten com les paraule
 
 **So:** quan una fitxa diu «🔊 So: 5 s. Espereu», no parleu fins que s'acabi. La resta del temps hi ha silenci: la presentació no té cap so de fons.
 
-**Si aneu tard:** les frases ~~marcades així~~ es poden saltar sense perdre el fil (uns 15–18 s per persona).
+**Si aneu tard:** les frases ~~marcades així~~ es poden saltar sense perdre el fil (entre 10 i 18 s per persona).
 
 ## Resum
 
 | Part | Qui | Paraules | Temps objectiu | Es pot estalviar |
 |---|---|---:|---:|---:|
-| Introducció, crèdits i llegenda | Fernando (i tots) | 85 | 1:35 | 0 s |
-| Capítol 01. Llunes amb oceans? | Fernando | 605 | 5:15 | 18 s |
-| Capítol 02. Ones gravitacionals | Lucas | 464 | 4:15 | 13 s |
-| Capítol 03. Les primeres fotos de forats negres | Aissa | 377 | 3:40 | 18 s |
-| Capítol 04. Misteris actuals | Aram | 539 | 5:00 | 18 s |
-| Final | Tots | 13 | 0:15 | 0 s |
-| **Total** | | **2083** | **19:59** | |
+| Introducció, crèdits i llegenda | Fernando (i tots) | 85 | 1:34 | 0 s |
+| Capítol 01. Llunes amb oceans? | Fernando | 605 | 5:21 | 18 s |
+| Capítol 02. Ones gravitacionals | Lucas | 460 | 4:18 | 12 s |
+| Capítol 03. Les primeres fotos de forats negres | Aissa | 368 | 3:34 | 14 s |
+| Capítol 04. Misteris actuals | Aram | 520 | 4:58 | 10 s |
+| Final | Tots | 13 | 0:16 | 0 s |
+| **Total** | | **2051** | **19:59** | |
 
 El temps inclou la introducció (45 s, comptant el compte enrere), els moments en què només parla la imatge i els sons. El torn de preguntes no compta.
 
@@ -47,7 +47,7 @@ El temps inclou la introducció (45 s, comptant el compte enrere), els moments e
 
 ### 03 · Com llegir aquesta presentació
 
-- **Qui parla:** Fernando · **Temps:** 36 s · **Paraules:** 67
+- **Qui parla:** Fernando · **Temps:** 35 s · **Paraules:** 67
 - **Imatge:** —
 
 > A les notícies no tot és igual de segur. Per això, aquí cada frase porta un segell. Cercle ple, fet provat: s'ha mesurat i contrastat. Mig cercle, hipòtesi: encaixa, però no està confirmada. Cercle buit, especulació: és possible, però cap dada ho recolza. I la creu vol dir fals. A dalt, a l'esquerra, sempre veureu què és la imatge: foto real, feta amb dades, simulació o metàfora.
@@ -57,8 +57,8 @@ El temps inclou la introducció (45 s, comptant el compte enrere), els moments e
 
 ### 04 · 01 Llunes amb oceans?
 
-- **Qui parla:** Fernando · **Temps:** 13 s · **Paraules:** 22
-- 🔊 **So: 2 s. Espereu.** Cop de gel de la portada
+- **Qui parla:** Fernando · **Temps:** 15 s · **Paraules:** 22
+- 🔊 **So: 5 s. Espereu.** Cop de gel de la portada
 - **Imatge:** Simulació (Mapes reals, no a escala)
 
 > Comencem amb una pregunta: on buscaríeu vida fora de la Terra? A Mart? Potser hauríeu de mirar sota el gel d'una lluna.
@@ -105,7 +105,7 @@ El temps inclou la introducció (45 s, comptant el compte enrere), els moments e
 
 > I per què no s'ha glaçat tot? Per Júpiter. A cada volta, la seva gravetat estira la lluna i la deixa anar, i això l'escalfa per dins, com un filferro que dobleguem moltes vegades. A Io, la lluna groga del costat, aquesta calor alimenta centenars de volcans. A Europa, podria mantenir l'oceà líquid.
 
-### 08 · El Webb hi troba diòxid de carboni.
+### 08 · Hi ha diòxid de carboni.
 
 - **Qui parla:** Fernando · **Temps:** 30 s · **Paraules:** 63
 - **Imatge:** Simulació (Mapa real. Espectre esquemàtic, en colors falsos)
@@ -134,8 +134,8 @@ El temps inclou la introducció (45 s, comptant el compte enrere), els moments e
 
 ### 10 · Dispara el seu oceà a l'espai.
 
-- **Qui parla:** Fernando · **Temps:** 34 s · **Paraules:** 59
-- 🔊 **So: 6 s. Espereu.** Un toc per cada gra que detecta la Cassini
+- **Qui parla:** Fernando · **Temps:** 38 s · **Paraules:** 59
+- 🔊 **So: 10 s. Espereu.** Un toc per cada gra que detecta la Cassini
 - **Imatge:** Simulació (Mapa i nau de la NASA. Dolls recreats, no a escala)
 - **Frases a la pantalla:**
   - [FET PROVAT] Cassini va travessar els dolls i en va analitzar els grans.
@@ -148,7 +148,7 @@ El temps inclou la introducció (45 s, comptant el compte enrere), els moments e
 
 ### 11 · «Ja s'ha trobat vida a Europa o a Encèlad.»
 
-- **Qui parla:** Fernando · **Temps:** 24 s · **Paraules:** 46
+- **Qui parla:** Fernando · **Temps:** 23 s · **Paraules:** 46
 - **Imatge:** Simulació (Encèlad, amb el mapa real de Cassini)
 - **Frases a la pantalla:**
   - [FALS] Hi ha ingredients, però cap ésser viu.
@@ -174,8 +174,8 @@ El temps inclou la introducció (45 s, comptant el compte enrere), els moments e
 
 ### 13 · La Huygens toca terra.
 
-- **Qui parla:** Fernando · **Temps:** 44 s · **Paraules:** 71
-- 🔊 **So: 11 s. Espereu.** El paracaigudes i el contacte
+- **Qui parla:** Fernando · **Temps:** 45 s · **Paraules:** 71
+- 🔊 **So: 12 s. Espereu.** El paracaigudes i el contacte
 - **Imatge:** Simulació (Descens recreat, temps comprimit) → Imatge real (El terra de Tità. Color aproximat)
 - **Frases a la pantalla:**
   - [FET PROVAT] Les «pedres» són de gel.
@@ -206,8 +206,8 @@ El temps inclou la introducció (45 s, comptant el compte enrere), els moments e
 
 ### 15 · 02 Ones gravitacionals
 
-- **Qui parla:** Lucas · **Temps:** 6 s · **Paraules:** 9
-- 🔊 **So: 2 s. Espereu.** Cop de la portada: una ona que s'allunya
+- **Qui parla:** Lucas · **Temps:** 9 s · **Paraules:** 9
+- 🔊 **So: 5 s. Espereu.** Cop de la portada: una ona que s'allunya
 - **Imatge:** Metàfora (La malla representa l'espai-temps)
 
 > I si pogués tremolar l'espai mateix? Com ho notaríem?
@@ -228,8 +228,8 @@ El temps inclou la introducció (45 s, comptant el compte enrere), els moments e
 
 ### 17 · La primera prova, indirecta.
 
-- **Qui parla:** Lucas · **Temps:** 31 s · **Paraules:** 57
-- 🔊 **So: 4 s. Espereu.** El tic-tac del púlsar, al seu ritme real
+- **Qui parla:** Lucas · **Temps:** 32 s · **Paraules:** 57
+- 🔊 **So: 6 s. Espereu.** El tic-tac del púlsar, al seu ritme real
 - **Imatge:** Simulació (Òrbita real; mides i ritme, exagerats)
 - **Frases a la pantalla:**
   - [FET PROVAT] Dues estrelles de neutrons s'acosten, any rere any, tal com prediu Einstein.
@@ -243,7 +243,7 @@ El temps inclou la introducció (45 s, comptant el compte enrere), els moments e
 
 ### 18 · Llum contra llum.
 
-- **Qui parla:** Lucas · **Temps:** 28 s · **Paraules:** 54
+- **Qui parla:** Lucas · **Temps:** 27 s · **Paraules:** 54
 - **Imatge:** Simulació (Moviment molt exagerat. El làser real és infraroig)
 - **Frases a la pantalla:**
   - [FET PROVAT] En calma, les dues llums s'anul·len. Si passa una ona, el detector s'encén.
@@ -257,7 +257,7 @@ El temps inclou la introducció (45 s, comptant el compte enrere), els moments e
 ### 19 · 14 de setembre de 2015.
 
 - **Qui parla:** Lucas · **Temps:** 32 s · **Paraules:** 39
-- 🔊 **So: 13 s. Espereu.** El xirp, el so més important de tots
+- 🔊 **So: 14 s. Espereu.** El xirp, el so més important de tots
 - **Imatge:** Simulació (Simulació de la fusió i del senyal) → A partir de dades (Dades reals de LIGO Hanford (GWOSC))
 - **Frases a la pantalla:**
   - [FET PROVAT] Dos forats negres xoquen. El senyal puja de 35 a 150 Hz en 0,2 s.
@@ -286,8 +286,8 @@ El temps inclou la introducció (45 s, comptant el compte enrere), els moments e
 
 ### 21 · Ones i llum del mateix xoc.
 
-- **Qui parla:** Lucas · **Temps:** 35 s · **Paraules:** 57
-- 🔊 **So: 8 s. Espereu.** El senyal, 1,7 segons d'espera real i el flaix
+- **Qui parla:** Lucas · **Temps:** 37 s · **Paraules:** 57
+- 🔊 **So: 10 s. Espereu.** El senyal, 1,7 segons d'espera real i el flaix
 - **Imatge:** Simulació (Dies comprimits en segons. Colors aproximats)
 - **Frases a la pantalla:**
   - [FET PROVAT] Dues estrelles de neutrons xoquen i fabriquen elements pesants, com l'estronci.
@@ -300,7 +300,7 @@ El temps inclou la introducció (45 s, comptant el compte enrere), els moments e
 
 ### 22 · «Abans de LIGO ja n'havien trobat.»
 
-- **Qui parla:** Lucas · **Temps:** 28 s · **Paraules:** 57
+- **Qui parla:** Lucas · **Temps:** 27 s · **Paraules:** 53
 - **Imatge:** Simulació (Recreació: el cilindre de Weber i, al fons, pols)
 - **Frases a la pantalla:**
   - [FALS] 1969, el cilindre de Weber: ningú no ho va poder repetir.
@@ -310,15 +310,15 @@ El temps inclou la introducció (45 s, comptant el compte enrere), els moments e
   - Weber, PRL 22, 1320 (1969): https://doi.org/10.1103/PhysRevLett.22.1320
   - BICEP2/Keck i Planck, PRL 114, 101301 (2015): https://doi.org/10.1103/PhysRevLett.114.101301
 
-> Fet o mite: abans de LIGO ja n'havien trobat? Ho van anunciar dos cops. El 1969, Joseph Weber, amb un cilindre d'alumini de més d'una tona: ningú més ho va poder repetir. I el 2014, BICEP2, que creia veure les del Big Bang: era pols de la nostra galàxia. ~~És la ciència corregint-se.~~
+> Fet o mite: abans de LIGO ja n'havien trobat? Ho van anunciar dos cops. El 1969, Joseph Weber, amb un cilindre d'alumini de més d'una tona: ningú més ho va poder repetir. I el 2014, BICEP2, que creia veure les del Big Bang: era pols de la nostra galàxia.
 
-### 23 · La primera, el 2015. Ja en són 490.
+### 23 · Ja en són 490.
 
 - **Qui parla:** Lucas · **Temps:** 27 s · **Paraules:** 53
 - **Imatge:** A partir de dades (Masses de 350 fusions (GWOSC). Posicions il·lustratives)
 - **Frases a la pantalla:**
-  - [FET PROVAT] Senyals amb més d'un 50 % de probabilitat de ser reals.
-  - [HIPÒTESI] I un brunzit de fons, potser de forats negres gegants.
+  - [FET PROVAT] Més d'un 50 % de probabilitat de ser reals.
+  - [HIPÒTESI] El brunzit de fons: potser forats negres gegants.
 - **Font a la pantalla:** LVK, GWTC-6.0, arXiv:2612.29073 (2026) · NANOGrav, ApJL 951, L8 (2023)
 - **Enllaços:**
   - GWTC-6.0 (490 senyals): https://www.ligo.caltech.edu/news/ligo20261216 · https://arxiv.org/abs/2612.29073
@@ -370,7 +370,7 @@ El temps inclou la introducció (45 s, comptant el compte enrere), els moments e
 ### 27 · D'aquí ja no se surt.
 
 - **Qui parla:** Aissa · **Temps:** 30 s · **Paraules:** 41
-- 🔊 **So: 10 s. Espereu.** Creix durant la caiguda i es talla en sec
+- 🔊 **So: 11 s. Espereu.** Creix durant la caiguda i es talla en sec
 - **Imatge:** Simulació (El que veuria algú que cau. Temps alentit)
 - **Frases a la pantalla:**
   - [FET PROVAT] Segons Einstein, en creuar-lo no notaries res. Encara veuries el cel.
@@ -403,7 +403,7 @@ El temps inclou la introducció (45 s, comptant el compte enrere), els moments e
 
 ### 30 · La primera imatge d'un forat negre.
 
-- **Qui parla:** Aissa · **Temps:** 33 s · **Paraules:** 65
+- **Qui parla:** Aissa · **Temps:** 32 s · **Paraules:** 65
 - **Imatge:** Simulació (Vista des de 17°, com M87*) → Simulació (La mateixa, amb la resolució de l'EHT) → A partir de dades (M87*, EHT, abril de 2017)
 - **Frases a la pantalla:**
   - [FET PROVAT] Quatre equips separats van obtenir el mateix anell.
@@ -417,17 +417,17 @@ El temps inclou la introducció (45 s, comptant el compte enrere), els moments e
 
 ### 31 · Un any després, l'anell hi torna a ser.
 
-- **Qui parla:** Aissa · **Temps:** 20 s · **Paraules:** 39
+- **Qui parla:** Aissa · **Temps:** 16 s · **Paraules:** 30
 - **Imatge:** A partir de dades (M87*, EHT. Color fals)
 - **Frases a la pantalla:**
-  - [FET PROVAT] Mateixa mida. El que canvia és la part brillant: el gas es mou.
+  - [FET PROVAT] Mateixa mida. Canvia la part brillant: el gas es mou.
 - **Font a la pantalla:** EHT, A&A 681, A79 (2024) · Dahale et al. (EHT), arXiv:2505.10333, CC BY 4.0
 - **Enllaços:**
   - EHT, M87* 2018, A&A 681, A79 (2024): https://doi.org/10.1051/0004-6361/202347932
   - Imatge de 2018: Dahale et al. (EHT), https://arxiv.org/abs/2505.10333 (CC BY 4.0)
   - EHT, M87* 2017, 2018 i 2021: https://arxiv.org/abs/2509.24593
 
-> I si va ser casualitat? A l'esquerra, 2017. A la dreta, 2018. La mateixa mida. Només ha canviat la part brillant, perquè el gas es mou. ~~I el 2021 va tornar a sortir.~~
+> I si va ser casualitat? A l'esquerra, 2017. A la dreta, 2018. La mateixa mida. Només ha canviat la part brillant, perquè el gas es mou.
 
 ### 32 · El nostre: Sagitari A*.
 
@@ -444,7 +444,7 @@ El temps inclou la introducció (45 s, comptant el compte enrere), els moments e
 
 ### 33 · «Un forat negre ho aspira tot.»
 
-- **Qui parla:** Aissa · **Temps:** 22 s · **Paraules:** 42
+- **Qui parla:** Aissa · **Temps:** 21 s · **Paraules:** 42
 - **Imatge:** Simulació (El Sol, canviat per un forat negre. Mides exagerades)
 - **Frases a la pantalla:**
   - [FALS] De lluny, atrau igual que una estrella de la mateixa massa.
@@ -459,16 +459,16 @@ El temps inclou la introducció (45 s, comptant el compte enrere), els moments e
 
 ### 34 · 04 Misteris actuals
 
-- **Qui parla:** Aram · **Temps:** 10 s · **Paraules:** 18
-- 🔊 **So: 2 s. Espereu.** Cop de la portada, greu i llunyà
-- **Imatge:** Simulació (Recreació d'un camp profund)
+- **Qui parla:** Aram · **Temps:** 13 s · **Paraules:** 18
+- 🔊 **So: 5 s. Espereu.** Cop de la portada, greu i llunyà
+- **Imatge:** Imatge real (James Webb, camp profund JADES. Infraroig)
 
 > Què fas quan un telescopi troba una cosa que no surt a cap llibre? Us en porto quatre.
 
 ### 35 · Un flaix de mil·lisegons.
 
-- **Qui parla:** Aram · **Temps:** 47 s · **Paraules:** 84
-- 🔊 **So: 7 s. Espereu.** L'esclat que es dispersa, al ritme del gràfic
+- **Qui parla:** Aram · **Temps:** 46 s · **Paraules:** 75
+- 🔊 **So: 11 s. Espereu.** L'esclat que es dispersa, al ritme del gràfic
 - **Imatge:** Simulació (Retard real de FRB 20200428. Colors falsos)
 - **Frases a la pantalla:**
   - [FET PROVAT] El gas de l'espai frena més les freqüències baixes.
@@ -481,7 +481,7 @@ El temps inclou la introducció (45 s, comptant el compte enrere), els moments e
   - CHIME/FRB, Nature 587, 54 (2020): https://doi.org/10.1038/s41586-020-2863-y
   - Segon catàleg CHIME/FRB: https://arxiv.org/abs/2601.09399
 
-> *(Deixeu que l'esclat travessi el gas.)* Això és un FRB: un esclat de ràdio de mil·lisegons que gairebé sempre ve d'una altra galàxia. Entra al gas de l'espai tot junt i en surt desfet: les freqüències baixes es queden enrere, aquí més de sis segons. Com més retard, més gas ha travessat. Així, el 2020, es va trobar matèria que faltava: era entre les galàxies. ~~El 2025 se'n va localitzar un a 130 milions d'anys llum. Per a un FRB, és el veí del costat.~~
+> *(Deixeu que l'esclat travessi el gas.)* Això és un FRB: un esclat de ràdio de mil·lisegons que gairebé sempre ve d'una altra galàxia. Entra al gas de l'espai tot junt i en surt desfet: les freqüències baixes es queden enrere, aquí més de sis segons. Com més retard, més gas ha travessat. Així, el 2020, es va trobar matèria que faltava: era entre les galàxies. ~~El 2025 se'n va localitzar un a 130 milions d'anys llum.~~
 
 ### 36 · Un va sortir d'un magnetar.
 
@@ -499,8 +499,8 @@ El temps inclou la introducció (45 s, comptant el compte enrere), els moments e
 
 ### 37 · «Un radiotelescopi capta senyals misteriosos.»
 
-- **Qui parla:** Aram · **Temps:** 27 s · **Paraules:** 48
-- 🔊 **So: 4 s. Espereu.** El «ding» del microones
+- **Qui parla:** Aram · **Temps:** 23 s · **Paraules:** 38
+- 🔊 **So: 5 s. Espereu.** El «ding» del microones
 - **Imatge:** Simulació (Recreació. Senyal esquemàtic)
 - **Frases a la pantalla:**
   - [FALS] Era el microones de la cuina, quan l'obrien abans d'hora.
@@ -508,7 +508,7 @@ El temps inclou la introducció (45 s, comptant el compte enrere), els moments e
 - **Enllaços:**
   - Petroff et al., MNRAS 451, 3933 (2015): https://doi.org/10.1093/mnras/stv1242
 
-> *(Espereu el ding.)* Aquest «ding» va resoldre un misteri. Durant anys, el radiotelescopi de Parkes captava uns senyals estranys que s'assemblaven als FRB. Era el microones de la cuina de l'observatori, quan algú tenia gana i obria la porta abans d'hora. ~~Van haver de fer de detectius. Això també és ciència.~~
+> *(Espereu el ding.)* Aquest «ding» va resoldre un misteri. Durant anys, el radiotelescopi de Parkes captava uns senyals estranys que s'assemblaven als FRB. Era el microones de la cuina de l'observatori, quan algú tenia gana i obria la porta abans d'hora.
 
 ### 38 · Mirar lluny és mirar enrere.
 
@@ -516,7 +516,7 @@ El temps inclou la introducció (45 s, comptant el compte enrere), els moments e
 - **Imatge:** Simulació (Ona i desplegament esquemàtics)
 - **Frases a la pantalla:**
   - [FET PROVAT] Veiem les galàxies com eren fa milers de milions d'anys.
-  - [FET PROVAT] L'expansió de l'espai n'ha estirat la llum.
+  - [FET PROVAT] L'expansió n'ha estirat la llum.
 - **Font a la pantalla:** NASA, Webb FAQ · ESA/Webb
 - **Enllaços:**
   - NASA, Webb FAQ: https://science.nasa.gov/mission/webb/webb-faqs/
@@ -585,7 +585,7 @@ El temps inclou la introducció (45 s, comptant el compte enrere), els moments e
 
 - **Qui parla:** Aram · **Temps:** 10 s · **Paraules:** 0
 - 🔊 **So: 10 s. Espereu.** La música del viatge de tornada, fins al tall
-- **Imatge:** Simulació (Les mateixes simulacions, en ordre invers)
+- **Imatge:** Simulació (Les mateixes escenes i una foto del Webb, en ordre invers)
 
 > *(No parleu: el viatge de tornada dura deu segons i s'atura en sec.)*
 
@@ -607,8 +607,8 @@ El temps inclou la introducció (45 s, comptant el compte enrere), els moments e
 
 ### 45 · Com més lluny mirem… més preguntes trobem.
 
-- **Qui parla:** Tots · **Temps:** 15 s · **Paraules:** 13
-- 🔊 **So: 6 s. Espereu.** Un acord que s'apaga. Després, silenci
+- **Qui parla:** Tots · **Temps:** 16 s · **Paraules:** 13
+- 🔊 **So: 9 s. Espereu.** Un acord que s'apaga. Després, silenci
 - **Imatge:** Metàfora (Decoració: camp d'estrelles)
 
 > *(Deixeu que l'acord s'apagui.)* Com més lluny mirem, més preguntes trobem. Moltes gràcies. I ara, les vostres. *(Deixeu aquesta pantalla quieta tota l'estona que calgui.)*

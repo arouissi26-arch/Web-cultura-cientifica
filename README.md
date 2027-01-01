@@ -5,24 +5,18 @@ plano secuencia en Three.js y GSAP: lunas con océanos, ondas gravitacionales,
 las primeras imágenes de agujeros negros y misterios actuales (FRB, LRD y ORC).
 Todo el texto visible y el guion están en catalán (`src/content/ca.js`).
 
-- **Guion para los 4 presentadores:** `GUIO.md` (unos 18 min; se genera con `npm run guio`).
+- **Guion para los 4 presentadores:** `GUIO.md` (20:00; se genera con `npm run guio`).
+- **Comprobación de cada frase con su fuente:** `VERIFICACION.md`.
 - **Auditoría antes/después:** `AUDITORIA.md`.
 - **Lista para el día de la presentación:** `CHECKLIST-DIA-D.md`.
 
 ## Abrir la presentación
 
-Doble clic en **`ULTIMA-HORA.html`**. Es un único archivo (unos 5,8 MB) con todo
-dentro y funciona sin internet desde `file://`. **No** abras `index.html`: es el
-código fuente.
+Doble clic en **`ULTIMA-HORA.html`**. Es un único archivo con todo dentro y funciona sin
+internet desde `file://`. **No** abras `index.html`: es el código fuente.
 
-Al cargar, la pantalla inicial indica la **calidad gráfica** que ha detectado
-(alta, media, baja o modo seguro).
-
-## Antes de presentar: los nombres
-
-En `src/content/ca.js`, cambia `[Nom 1]`…`[Nom 4]` en `PRESENTERS` y ejecuta
-`npm run build`. Después, ejecuta `npm run guio` para que el guion también los
-lleve.
+En la pantalla de inicio, **`T` prueba el ordenador** (2 minutos) y dice si se puede presentar en
+3D, si conviene la gama baja o si hay que usar el modo seguro.
 
 ## Comandos
 
@@ -42,6 +36,7 @@ npm run build
 `npm run guio` vuelve a generar `GUIO.md` a partir de `ca.js` y cuenta las palabras.
 `npm run stills` vuelve a capturar las imágenes fijas del modo seguro (necesita
 Playwright con Chromium; después hay que volver a hacer `npm run build`).
+Los vídeos del modo seguro se graban con `scripts/videos.cjs` (necesita `ffmpeg`).
 
 ## Controles
 
@@ -50,22 +45,25 @@ Playwright con Chromium; después hay que volver a hacer `npm run build`).
 | `→` / `Espacio` / `↓` / `Enter` / `AvPág` | Siguiente beat |
 | `←` / `↑` / `Retroceso` / `RePág` | Beat anterior |
 | `1` `2` `3` `4` | Saltar al capítulo |
-| `Inicio` / `Fin` | Principio / créditos finales |
+| `0` / `9` (o `Inicio` / `Fin`) | Principio / créditos finales |
 | `F` | Pantalla completa |
 | `M` | Silenciar / activar el sonido |
-| `S` | Modo seguro (imágenes fijas) / volver al 3D |
+| `+` / `−` | Volumen |
+| `T` | En la pantalla de inicio: prueba del ordenador |
+| `B` | En la pantalla de inicio: empezar en gama baja |
+| `S` | Modo seguro (vídeos e imágenes fijas) / volver al 3D |
 | `R` | Ampliar / cerrar la foto real del beat (`Esc` también la cierra) |
-| `O` | En el agujero negro (beats c3, disc, m87 y mites-fn): girarlo con el ratón (arrastrar) y acercarse con la rueda. `→` continúa la presentación |
-| `P` | Vista del presentador: quién habla, guion, sellos, tipo de imagen, fuente, siguiente beat y cronómetros (`0` los reinicia) |
+| `O` | En el agujero negro (beats disc y m87): girarlo con el ratón (arrastrar) y acercarse con la rueda. `→` continúa la presentación |
+| `P` | Vista del presentador: quién habla, guion, sellos, tipo de imagen, fuente, siguiente beat y cronómetros (`0`, con esa ventana delante, los reinicia) |
 | Clic, rueda, deslizar o flechas en pantalla | Siguiente / anterior |
 
-**Introducción (≈43 s):** cualquier tecla la salta. Si en la pantalla de inicio
+**Introducción (45 s con la cuenta atrás):** cualquier tecla la salta. Si en la pantalla de inicio
 pulsas `P` (o abres con `?presentacio`), se activa el **modo presentación**:
 la intro se reproduce entera y las teclas no la saltan.
 
 Cronómetros de la vista del presentador: el del beat se pone ámbar al pasar del
 tiempo objetivo y rojo al pasar del 125 %; el total se pone ámbar si vais más de
-30 s por detrás y rojo si pasáis del tiempo total del guion (ahora 19:29; ver `GUIO.md`).
+30 s por detrás y rojo si pasáis del tiempo total del guion (ahora 19:59; ver `GUIO.md`).
 
 ## Calidad gráfica y modo seguro
 
@@ -76,13 +74,15 @@ Durante la carga se hace una prueba de unos 250 ms con la tarjeta gráfica
 |---|---|
 | **Alta** | Resolución nativa (hasta ×2), antialiasing por multimuestreo (×4), todos los efectos. |
 | **Media** | Antialiasing SMAA, resolución hasta ×1,25 y un nivel menos de bloom. |
-| **Baja** | Sin antialiasing, resolución interna al 75 %, pixel ratio ≤ 1, la mitad de partículas, menos pasos de trazado de rayos en el agujero negro, sin profundidad de campo, sin aberración cromática, sin grano, bloom reducido y un máximo de 30 fps. |
-| **Modo seguro** | Sin 3D: una imagen fija por beat (renders de la misma presentación) con todo lo demás igual (textos, sellos, fotos, gráficos y sonido). |
+| **Baja** | FXAA, un tope de píxeles para el 3D (el texto va siempre nítido), la mitad de partículas, sin profundidad de campo ni grano, y los efectos de lente solo cuando hacen algo. |
+| **Modo seguro** | Sin 3D: vídeos grabados de la propia presentación en los momentos grandes y una imagen fija en los demás. Textos, sellos, fotos, gráficos y sonido, iguales. |
 
 - El modo seguro se activa solo si no hay WebGL 2, si se pierde el contexto
-  gráfico o si la media baja de 9 fps durante 8 segundos. Con `S` se entra y se sale.
+  gráfico o si el ordenador va demasiado lento varios segundos seguidos, incluso con la
+  resolución al mínimo. Con `S` se entra y se sale.
 - Además, en cualquier gama, si no se llega al ritmo objetivo, la resolución
-  baja sola por pasos.
+  baja sola por pasos y vuelve a subir cuando puede.
+- Las texturas de los capítulos lejanos se sacan de la tarjeta gráfica (`src/core/memoria.js`).
 - Los umbrales de la prueba son **estimaciones**: no se han podido calibrar
   con portátiles reales, solo con un Chromium sin GPU (SwiftShader).
 
@@ -93,7 +93,6 @@ Durante la carga se hace una prueba de unos 250 ms con la tarjeta gráfica
 - `?presentacio`: modo presentación (la intro no se puede saltar).
 - `?nofs`: no pide pantalla completa al empezar.
 - `?noshake`: sin sacudidas de cámara (también se quitan solas con «reducir movimiento» del sistema).
-- `?nobh`: agujero negro antiguo (sin trazado de rayos), por si el portátil va justo.
 - `?debug`: expone `window.__ULTIMA` en la consola.
 
 ## Estructura
@@ -119,14 +118,15 @@ src/
   core/models.js       modelos 3D de la NASA, materiales y las dos luces · core/ull.js: cálculo de la imagen del EHT
   core/fils.js, ndc.js, crono.js   líneas de campo, colocar objetos en pantalla y reloj de cada escena
   fx/CinemaEffect.js   lente gravitacional, onda de choque, neblina y aberración
-  audio/engine.js      sonido sintetizado (drones, chirp de LIGO, dispersión de un FRB…)
+  audio/engine.js      dispara muestras sueltas; no hay ningún sonido de fondo (las fabrica scripts/sons.py)
   ui/intro.js          introducción (teletipo, destellos, colapso, título)
   ui/marks.js          sellos de certeza y etiquetas de tipo de imagen
   ui/moments.js        barridos recreación ↔ imagen real, zoom JADES, EHT, FRB, Pale Blue Dot, PREGUNTES?
   ui/gwplot.js         gráficos de GW150914 (simulación y datos reales)
-  ui/safe.js           modo seguro
+  ui/safe.js           modo seguro · ui/planb.js: sus vídeos, sincronizados · ui/prova.js: prueba del ordenador
   ui/presenter.js      vista del presentador
   assets/media/        fotos reales
+  assets/video/        vídeos del modo seguro (VP9, `scripts/videos.cjs`)
   assets/stills/       imágenes fijas del modo seguro (WebP, `npm run stills`)
 scripts/guio.mjs       genera GUIO.md
 scripts/stills.cjs     captura las imágenes fijas
@@ -135,6 +135,8 @@ scripts/text-sencer.cjs comprueba que el texto termina de aparecer antes de que 
 scripts/maquetacio.cjs comprueba que nada se corta, se pisa o se lee mal en 5 tamaños (`npm run maquetacio`)
 scripts/tex/           genera las texturas a partir de los mapas originales (registra.py averigua el ángulo de una foto)
 scripts/models.mjs     prepara los modelos de la NASA · webb-lleuger.mjs aligera el del Webb
+scripts/silenci.cjs    mide el sonido de cada beat mientras el presentador habla
+scripts/sequencia.cjs  captura una transición en varios segundos
 scripts/instant.cjs    captura un beat congelado en un segundo concreto
 scripts/planetes.cjs   dibuja cada astro con el ángulo y la luz de una foto real, para compararlos
 PER-QUE.md             qué enseña cada beat, por qué importa y a dónde lleva la mirada
@@ -148,10 +150,9 @@ PER-QUE.md             qué enseña cada beat, por qué importa y a dónde lleva
 - **Etiqueta de tipo de imagen** permanente: imagen real (con su color: real,
   falso o infrarrojo), reconstrucción a partir de datos, simulación o metáfora.
 - El agujero negro se calcula con trazado de rayos en la métrica de
-  Schwarzschild (ecuación de Binet, un solo disco trazado, anillo de fotones n = 1 y n = 2).
-  El disco usa un perfil de temperatura tipo Novikov–Thorne (aproximación newtoniana), color de
-  cuerpo negro e intensidad ∝ g⁴ (Doppler + corrimiento gravitacional). El chorro es una recreación
-  y lo dice: «El raig és real; aquesta imatge, no». No hay rotación (Kerr): ver
+  Schwarzschild (`scenes/forat-negre.js`): las trayectorias se calculan en una tabla y la tarjeta gráfica
+  solo las lee. El disco lleva Doppler y corrimiento gravitacional; su textura es ilustrativa y lo dice.
+  En la caída el observador cae de verdad, también dentro del horizonte. No hay rotación (Kerr): ver
   `INVESTIGACION-AGUJERO-NEGRO.md`.
 - La llegada al agujero suena con la sonificación real del cúmulo de Perseo (Chandra), con su crédito.
 - El final («Fins a la vora i tornada») envuelve el recorrido en una esfera con el mapa real de

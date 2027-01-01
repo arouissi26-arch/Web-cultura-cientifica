@@ -57,7 +57,7 @@ const kinds = (b) =>
 
 let md = `# ÚLTIMA HORA · Guió\n\n`;
 md += `Generat automàticament a partir de \`src/content/ca.js\` amb \`npm run guio\`. **No l'editeu a mà**: canvieu el camp \`say\` de cada beat a \`ca.js\` i torneu a generar-lo.\n\n`;
-md += `Ritme de referència: ${WPM} paraules per minut. Les xifres compten com les paraules que es diuen en veu alta. Els textos entre parèntesis són indicacions: no es diuen.\n\n**So:** quan una fitxa diu «🔊 So: 5 s. Espereu», no parleu fins que s'acabi. La resta del temps hi ha silenci: la presentació no té cap so de fons.\n\n**Si aneu tard:** les frases ~~marcades així~~ es poden saltar sense perdre el fil (uns 15–18 s per persona).\n\n`;
+md += `Ritme de referència: ${WPM} paraules per minut. Les xifres compten com les paraules que es diuen en veu alta. Els textos entre parèntesis són indicacions: no es diuen.\n\n**So:** quan una fitxa diu «🔊 So: 5 s. Espereu», no parleu fins que s'acabi. La resta del temps hi ha silenci: la presentació no té cap so de fons.\n\n**Si aneu tard:** les frases ~~marcades així~~ es poden saltar sense perdre el fil (entre 10 i 18 s per persona).\n\n`;
 
 let totalW = 0;
 let totalS = 0;

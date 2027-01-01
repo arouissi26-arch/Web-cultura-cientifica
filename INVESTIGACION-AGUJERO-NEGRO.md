@@ -148,3 +148,15 @@ Lectura honesta:
 - En gama baja: de 8,2 a 14,0 fps en la caída; el resto del agujero, igual (±1,6 fps).
 - El final nuevo cuesta poco: entre 11,9 y 14,1 fps en alta y entre 17,4 y 21,7 en baja.
 - `outro` ha bajado de 14,2 a 11,9 en alta, por las estrellas que pulsan. Coste pequeño; no lo he optimizado.
+
+## 9. Cierre: lo que hay ahora (sustituye a las decisiones anteriores)
+
+- **Trazador nuevo** (`src/scenes/forat-negre.js`). En cada fotograma, la CPU calcula una tabla con las trayectorias (ángulo de visión × ángulo recorrido → 1/r) y la
+  tarjeta gráfica solo la lee: unas 10 lecturas por píxel en lugar de 96 pasos. Es la vía C de la maqueta. En SwiftShader (sin gráfica) es la parte que más ha bajado;
+  no hay medidas en un Chromebook real.
+- **Caída.** El observador cae de verdad (coordenadas de Painlevé–Gullstrand) y la imagen sigue siendo válida dentro del horizonte. Antes la pantalla se ponía negra al cruzar,
+  y eso era falso: NASA SVS 14576 muestra que el cielo se sigue viendo. El negro del final es narrativo.
+- **Quitado:** el chorro (no se podía calcular con el mismo modelo) y la velocidad del gas del guion.
+- **Sigue siendo aproximado:** sin rotación (Kerr), disco infinitamente fino y textura de gas ilustrativa. En pantalla lo dice: «La textura del gas és il·lustrativa».
+- **Sonido:** Perseo suena 6,7 s al llegar a `c3` y se apaga antes de que nadie hable.
+- Capturas de antes y después, en la misma resolución y gama: `docs/investigacion/capturas/forat-*.jpg`.

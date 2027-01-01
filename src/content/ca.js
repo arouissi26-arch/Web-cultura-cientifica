@@ -20,7 +20,7 @@ export const META = {
   soundOn: 'So activat',
   soundOff: 'So silenciat',
   fullscreen: 'Pantalla completa',
-  safe: 'Mode segur: imatges fixes',
+  safe: 'Mode segur: vídeos i imatges fixes',
 };
 
 // ── Introducció: titulars reals, amb data (dia de la notícia o de la publicació) ──
@@ -94,16 +94,16 @@ export const BEATS = [
     say: `Bon dia! Som ${FERNANDO}, ${LUCAS}, ${AISSA} i ${ARAM}. Us portem quatre notícies de l'univers que encara s'estan escrivint.`,
   },
   {
-    id: 'llegenda', chapter: -1, layout: 'legend', who: FERNANDO, mut: 5.5,
+    id: 'llegenda', chapter: -1, layout: 'legend', who: FERNANDO, mut: 4.5,
     big: 'Com llegir aquesta presentació',
     say: 'A les notícies no tot és igual de segur. Per això, aquí cada frase porta un segell. Cercle ple, fet provat: s\'ha mesurat i contrastat. Mig cercle, hipòtesi: encaixa, però no està confirmada. Cercle buit, especulació: és possible, però cap dada ho recolza. I la creu vol dir fals. A dalt, a l\'esquerra, sempre veureu què és la imatge: foto real, feta amb dades, simulació o metàfora.',
   },
 
   // ── CAPÍTOL 1 ───────────────────────────────────────────
   {
-    id: 'c1', chapter: 0, layout: 'card', who: FERNANDO, mut: 2.7,
+    id: 'c1', chapter: 0, layout: 'card', who: FERNANDO, mut: 4.6,
     img: { k: 'sim', t: 'Mapes reals, no a escala' },
-    so: { t: 'Cop de gel de la portada', s: 2 },
+    so: { t: 'Cop de gel de la portada', s: 5 },
     say: 'Comencem amb una pregunta: on buscaríeu vida fora de la Terra? A Mart? Potser hauríeu de mirar sota el gel d\'una lluna.',
   },
   {
@@ -168,7 +168,7 @@ export const BEATS = [
     say: 'Ara, cap a Saturn. Aquesta boleta és Encèlad: cinc-cents quilòmetres de punta a punta, com de Barcelona a Madrid. La sonda Cassini va veure que, mentre gira, es balanceja massa. Si el gel estigués enganxat a la roca, gairebé no es mouria. Només quadra si la closca sura sobre un oceà. Aquí sí: fet provat.',
   },
   {
-    id: 'gueisers', chapter: 0, sola: 2.5, layout: 'line', pla: 'sang', pos: 'bl', who: FERNANDO, mut: 7,
+    id: 'gueisers', chapter: 0, sola: 2.5, layout: 'line', pla: 'sang', pos: 'bl', who: FERNANDO, mut: 10.3,
     kicker: 'Pol sud d\'Encèlad',
     big: 'Dispara el seu oceà a l\'espai.',
     claims: [
@@ -178,11 +178,11 @@ export const BEATS = [
     src: 'Porco et al., Science (2006) · Postberg et al., Nature (2023)',
     media: ['enceladus-geysers'],
     img: { k: 'sim', t: 'Mapa i nau de la NASA. Dolls recreats, no a escala' },
-    so: { t: 'Un toc per cada gra que detecta la Cassini', s: 6 },
+    so: { t: 'Un toc per cada gra que detecta la Cassini', s: 10 },
     say: '(Espereu que la nau travessi els dolls.) Aquest oceà s\'escapa. Pel pol sud surten dolls que llancen gel i vapor a l\'espai. Cada toc que heu sentit és un gra que xoca amb la sonda Cassini, que els va travessar. Hi va trobar aigua, sals com les del mar i molècules orgàniques. I el 2023, repassant aquelles dades, fosfats: una peça del nostre ADN.',
   },
   {
-    id: 'mite-vida', chapter: 0, layout: 'myth', who: FERNANDO, mut: 3,
+    id: 'mite-vida', chapter: 0, layout: 'myth', who: FERNANDO, mut: 2,
     kicker: 'Fet o mite?',
     big: '«Ja s\'ha trobat vida a Europa o a Encèlad.»',
     claims: [
@@ -205,7 +205,7 @@ export const BEATS = [
     say: 'L\'última és Tità. A simple vista, només boira. Però amb infraroig apareix el terra. I hi ha rius, llacs i mars, com aquí! Només que no són d\'aigua: són de metà líquid, a 179 graus sota zero. I nosaltres hi hem aterrat.',
   },
   {
-    id: 'huygens', chapter: 0, layout: 'line', pla: 'sang', pos: 'tl', who: FERNANDO, mut: 11,
+    id: 'huygens', chapter: 0, layout: 'line', pla: 'sang', pos: 'tl', who: FERNANDO, mut: 12.6,
     kicker: '14 de gener de 2005',
     big: 'La Huygens toca terra.',
     claims: [
@@ -217,7 +217,7 @@ export const BEATS = [
       { k: 'sim', t: 'Descens recreat, temps comprimit' },
       { k: 'real', t: 'El terra de Tità. Color aproximat' },
     ],
-    so: { t: 'El paracaigudes i el contacte', s: 11 },
+    so: { t: 'El paracaigudes i el contacte', s: 12 },
     say: '(Deixeu que la sonda baixi i aterri.) El 2005, la sonda Huygens va baixar dues hores i mitja penjada d\'un paracaigudes, enmig de la boira. I aquesta foto és real: el terra de Tità. Les pedres són de gel. I a sota, hi ha un oceà? El 2012 semblava que sí. El 2025, un altre estudi va dir que potser només hi ha gel mig desfet, com un granissat. Encara s\'ho discuteixen.',
   },
   {
@@ -236,9 +236,9 @@ export const BEATS = [
 
   // ── CAPÍTOL 2 ───────────────────────────────────────────
   {
-    id: 'c2', chapter: 1, layout: 'card', who: LUCAS, mut: 2,
+    id: 'c2', chapter: 1, layout: 'card', who: LUCAS, mut: 4.8,
     img: { k: 'fant', t: 'La malla representa l\'espai-temps' },
-    so: { t: 'Cop de la portada: una ona que s\'allunya', s: 2 },
+    so: { t: 'Cop de la portada: una ona que s\'allunya', s: 5 },
     say: 'I si pogués tremolar l\'espai mateix? Com ho notaríem?',
   },
   {
@@ -254,7 +254,7 @@ export const BEATS = [
     say: 'Fa més de cent anys, Einstein va dir que la massa corba l\'espai i el temps. I que dues masses enormes, girant de pressa, hi fan onades: les ones gravitacionals. Ho dibuixem com una malla, però és una metàfora: l\'espai no és un llit elàstic. {{Sembla teoria pura, però sense tenir-ho en compte el GPS del mòbil no serviria.}}',
   },
   {
-    id: 'hulse', chapter: 1, layout: 'line', pla: 'lateral', pos: 'tl', who: LUCAS, mut: 5,
+    id: 'hulse', chapter: 1, layout: 'line', pla: 'lateral', pos: 'tl', who: LUCAS, mut: 6.1,
     kicker: 'El púlsar de Hulse i Taylor',
     big: 'La primera prova, indirecta.',
     claims: [
@@ -263,11 +263,11 @@ export const BEATS = [
     src: 'Hulse i Taylor, ApJ (1975) · Weisberg i Taylor (2005) · Nobel de 1993',
     labels: ['Púlsar', 'Companya'],
     img: { k: 'sim', t: 'Òrbita real; mides i ritme, exagerats' },
-    so: { t: 'El tic-tac del púlsar, al seu ritme real', s: 4 },
+    so: { t: 'El tic-tac del púlsar, al seu ritme real', s: 6 },
     say: '(Deixeu sonar el púlsar.) Això és el ritme d\'un púlsar: una estrella morta que gira com un far, disset vegades per segon. El 1974 en van trobar un que feia voltes amb una companya. I l\'òrbita s\'encongeix uns tres mil·límetres a cada volta: just el que prediu Einstein si perden energia en forma d\'ones. Però era una prova indirecta.',
   },
   {
-    id: 'ligo', chapter: 1, layout: 'line', pla: 'sang', pos: 'tl', who: LUCAS, mut: 3,
+    id: 'ligo', chapter: 1, layout: 'line', pla: 'sang', pos: 'tl', who: LUCAS, mut: 2,
     kicker: 'LIGO: com funciona',
     big: 'Llum contra llum.',
     claims: [
@@ -291,7 +291,7 @@ export const BEATS = [
       { k: 'sim', t: 'Simulació de la fusió i del senyal' },
       { k: 'dades', t: 'Dades reals de LIGO Hanford (GWOSC)' },
     ],
-    so: { t: 'El xirp, el so més important de tots', s: 13 },
+    so: { t: 'El xirp, el so més important de tots', s: 14 },
     say: '(No digueu res: deixeu que xoquin i que torni el silenci.) 14 de setembre del 2015. Dos forats negres xoquen a mil tres-cents milions d\'anys llum, i LIGO ho nota. La línia blanca surt de les equacions d\'Einstein. La taronja és el que va mesurar el detector. Encaixen.',
   },
   {
@@ -307,7 +307,7 @@ export const BEATS = [
     say: 'I si era un camió que passava? Per això hi ha dos detectors, a 3.000 quilòmetres. Un camió en sacseja un. Aquesta ona va arribar a tots dos, amb 7 mil·lisegons de diferència. Eren dos forats negres de 36 i 29 sols, i en va quedar un de 62. Els tres que falten es van tornar ones. I els miralls es van moure quatre-centes vegades menys que l\'amplada d\'un protó. Nobel de Física del 2017.',
   },
   {
-    id: 'gw170817', chapter: 1, layout: 'line', pla: 'lateral', pos: 'bl', who: LUCAS, mut: 9,
+    id: 'gw170817', chapter: 1, layout: 'line', pla: 'lateral', pos: 'bl', who: LUCAS, mut: 10.4,
     kicker: '17 d\'agost de 2017',
     big: 'Ones i llum del mateix xoc.',
     claims: [
@@ -316,7 +316,7 @@ export const BEATS = [
     detector: ['Ones', 'Raigs gamma, 1,7 s després'],
     src: 'Abbott et al., PRL 119, 161101 (2017) · Watson et al., Nature (2019)',
     img: { k: 'sim', t: 'Dies comprimits en segons. Colors aproximats' },
-    so: { t: 'El senyal, 1,7 segons d\'espera real i el flaix', s: 8 },
+    so: { t: 'El senyal, 1,7 segons d\'espera real i el flaix', s: 10 },
     say: '(Deixeu passar el senyal, l\'espera i el flaix.) Heu notat l\'espera? Va ser així: el 2017 van arribar les ones de dues estrelles de neutrons, i 1,7 segons després, els raigs gamma. Per primera vegada notàvem i vèiem el mateix xoc. En aquella llum hi havia estronci acabat de fabricar. {{Potser també l\'or va néixer així, però això és una hipòtesi.}}',
   },
   {
@@ -329,7 +329,7 @@ export const BEATS = [
     ],
     src: 'Weber, PRL (1969) · Aguiar (2010) · BICEP2/Keck i Planck, PRL (2015)',
     img: { k: 'sim', t: 'Recreació: el cilindre de Weber i, al fons, pols' },
-    say: 'Fet o mite: abans de LIGO ja n\'havien trobat? Ho van anunciar dos cops. El 1969, Joseph Weber, amb un cilindre d\'alumini de més d\'una tona: ningú més ho va poder repetir. I el 2014, BICEP2, que creia veure les del Big Bang: era pols de la nostra galàxia. {{És la ciència corregint-se.}}',
+    say: 'Fet o mite: abans de LIGO ja n\'havien trobat? Ho van anunciar dos cops. El 1969, Joseph Weber, amb un cilindre d\'alumini de més d\'una tona: ningú més ho va poder repetir. I el 2014, BICEP2, que creia veure les del Big Bang: era pols de la nostra galàxia.',
   },
   {
     id: 'ones-avui', chapter: 1, layout: 'line', pla: 'dada', pos: 'bl', who: LUCAS, mut: 2.8,
@@ -387,7 +387,7 @@ export const BEATS = [
     ],
     src: 'NASA Goddard, SVS 14576 (2024)',
     img: { k: 'sim', t: 'El que veuria algú que cau. Temps alentit' },
-    so: { t: 'Creix durant la caiguda i es talla en sec', s: 10 },
+    so: { t: 'Creix durant la caiguda i es talla en sec', s: 11 },
     say: '(Mentre caiem, no parleu.) Ja som a dins. I no hem notat res: cap paret, cap xoc. Encara veiem el cel. Però ja no podem tornar, ni avisar ningú. {{Un túnel cap a un altre univers? Especulació: des de fora no ho podrem mirar mai.}}',
   },
   {
@@ -409,7 +409,7 @@ export const BEATS = [
     say: 'I la foto? Caldria una antena com tota la Terra. Solució: moltes alhora, de Granada a Hawaii. Cada parella omple un tros de la imatge, i la Terra, girant, n\'omple més. Amb aquesta vista, des de París llegiríeu un diari a Nova York.',
   },
   {
-    id: 'm87', chapter: 2, sola: 1.5, layout: 'line', pla: 'peu', pos: 'bl', who: AISSA, mut: 3,
+    id: 'm87', chapter: 2, sola: 1.5, layout: 'line', pla: 'peu', pos: 'bl', who: AISSA, mut: 2,
     kicker: 'M87*, 10 d\'abril de 2019',
     big: 'La primera imatge d\'un forat negre.',
     claims: [
@@ -434,7 +434,7 @@ export const BEATS = [
     ],
     src: 'EHT, A&A 681, A79 (2024) · Dahale et al. (EHT), arXiv:2505.10333, CC BY 4.0',
     img: { k: 'dades', t: 'M87*, EHT. Color fals' },
-    say: 'I si va ser casualitat? A l\'esquerra, 2017. A la dreta, 2018. La mateixa mida. Només ha canviat la part brillant, perquè el gas es mou. {{I el 2021 va tornar a sortir.}}',
+    say: 'I si va ser casualitat? A l\'esquerra, 2017. A la dreta, 2018. La mateixa mida. Només ha canviat la part brillant, perquè el gas es mou.',
   },
   {
     id: 'sgra', chapter: 2, layout: 'compare', pla: 'compara', who: AISSA, mut: 2,
@@ -449,7 +449,7 @@ export const BEATS = [
     say: 'I al centre de la nostra galàxia hi ha Sagitari A*: més de mil vegades menys massa, però molt més a prop. Per això es veuen gairebé iguals.',
   },
   {
-    id: 'mites-fn', chapter: 2, layout: 'myth', who: AISSA, mut: 3,
+    id: 'mites-fn', chapter: 2, layout: 'myth', who: AISSA, mut: 2,
     kicker: 'Fet o mite?',
     big: '«Un forat negre ho aspira tot.»',
     claims: [
@@ -462,14 +462,14 @@ export const BEATS = [
 
   // ── CAPÍTOL 4 ───────────────────────────────────────────
   {
-    id: 'c4', chapter: 3, layout: 'card', who: ARAM, mut: 2,
+    id: 'c4', chapter: 3, layout: 'card', who: ARAM, mut: 4.8,
     img: { k: 'real', t: 'James Webb, camp profund JADES. Infraroig' },
     cartell: 'jades-0',
-    so: { t: 'Cop de la portada, greu i llunyà', s: 2 },
+    so: { t: 'Cop de la portada, greu i llunyà', s: 5 },
     say: 'Què fas quan un telescopi troba una cosa que no surt a cap llibre? Us en porto quatre.',
   },
   {
-    id: 'frb', chapter: 3, layout: 'line', pla: 'dada', pos: 'tl', who: ARAM, mut: 8,
+    id: 'frb', chapter: 3, layout: 'line', pla: 'dada', pos: 'tl', who: ARAM, mut: 11.4,
     kicker: 'FRB: esclats ràpids de ràdio',
     big: 'Un flaix de mil·lisegons.',
     claims: [
@@ -479,8 +479,8 @@ export const BEATS = [
     labels: ['Gas de l\'espai'],
     src: 'Lorimer et al. (2007) · CHIME/FRB, Nature 587, 54 (2020) · Macquart et al., Nature (2020)',
     img: { k: 'sim', t: 'Retard real de FRB 20200428. Colors falsos' },
-    so: { t: 'L\'esclat que es dispersa, al ritme del gràfic', s: 7 },
-    say: '(Deixeu que l\'esclat travessi el gas.) Això és un FRB: un esclat de ràdio de mil·lisegons que gairebé sempre ve d\'una altra galàxia. Entra al gas de l\'espai tot junt i en surt desfet: les freqüències baixes es queden enrere, aquí més de sis segons. Com més retard, més gas ha travessat. Així, el 2020, es va trobar matèria que faltava: era entre les galàxies. {{El 2025 se\'n va localitzar un a 130 milions d\'anys llum. Per a un FRB, és el veí del costat.}}',
+    so: { t: 'L\'esclat que es dispersa, al ritme del gràfic', s: 11 },
+    say: '(Deixeu que l\'esclat travessi el gas.) Això és un FRB: un esclat de ràdio de mil·lisegons que gairebé sempre ve d\'una altra galàxia. Entra al gas de l\'espai tot junt i en surt desfet: les freqüències baixes es queden enrere, aquí més de sis segons. Com més retard, més gas ha travessat. Així, el 2020, es va trobar matèria que faltava: era entre les galàxies. {{El 2025 se\'n va localitzar un a 130 milions d\'anys llum.}}',
   },
   {
     id: 'magnetar', chapter: 3, layout: 'line', pla: 'detall', pos: 'tl', who: ARAM, mut: 2,
@@ -496,7 +496,7 @@ export const BEATS = [
     say: 'I què els fa? El 28 d\'abril del 2020 en va arribar un de la nostra galàxia. Venia d\'un magnetar: una estrella morta amb un camp magnètic més de cent bilions de vegades el de la Terra. Quan es retorça, deixa anar energia de cop. Que molts FRB vinguin d\'aquí és una bona hipòtesi, però no ho explica tot: n\'hi ha que es repeteixen.',
   },
   {
-    id: 'peryton', chapter: 3, layout: 'myth', who: ARAM, mut: 5,
+    id: 'peryton', chapter: 3, layout: 'myth', who: ARAM, mut: 5.6,
     kicker: 'Fet o mite?',
     big: '«Un radiotelescopi capta senyals misteriosos.»',
     claims: [
@@ -504,8 +504,8 @@ export const BEATS = [
     ],
     src: 'Petroff et al., MNRAS 451, 3933 (2015)',
     img: { k: 'sim', t: 'Recreació. Senyal esquemàtic' },
-    so: { t: 'El «ding» del microones', s: 4 },
-    say: '(Espereu el ding.) Aquest «ding» va resoldre un misteri. Durant anys, el radiotelescopi de Parkes captava uns senyals estranys que s\'assemblaven als FRB. Era el microones de la cuina de l\'observatori, quan algú tenia gana i obria la porta abans d\'hora. {{Van haver de fer de detectius. Això també és ciència.}}',
+    so: { t: 'El «ding» del microones', s: 5 },
+    say: '(Espereu el ding.) Aquest «ding» va resoldre un misteri. Durant anys, el radiotelescopi de Parkes captava uns senyals estranys que s\'assemblaven als FRB. Era el microones de la cuina de l\'observatori, quan algú tenia gana i obria la porta abans d\'hora.',
   },
   {
     id: 'webb', chapter: 3, layout: 'line', pla: 'lateral', pos: 'tl', who: ARAM, mut: 2,
@@ -578,7 +578,7 @@ export const BEATS = [
   },
   {
     id: 'tornada', chapter: 3, layout: 'void', who: ARAM, mut: 10,
-    img: { k: 'sim', t: 'Les mateixes simulacions, en ordre invers' },
+    img: { k: 'sim', t: 'Les mateixes escenes i una foto del Webb, en ordre invers' },
     so: { t: 'La música del viatge de tornada, fins al tall', s: 10 },
     say: '(No parleu: el viatge de tornada dura deu segons i s\'atura en sec.)',
   },
@@ -598,11 +598,11 @@ export const BEATS = [
     say: '(Silenci. Espereu que surti la foto i compteu fins a tres.) Aquesta foto és real. La va fer la Voyager 1 el 1990, des de 6.000 milions de quilòmetres. Veieu aquest punt blau, més petit que un píxel? És la Terra. Som aquí. Tots.',
   },
   {
-    id: 'outro', chapter: 4, layout: 'outro', who: TOTS, mut: 9,
+    id: 'outro', chapter: 4, layout: 'outro', who: TOTS, mut: 9.6,
     big: 'Com més lluny mirem… més preguntes trobem.',
     question: 'Preguntes?',
     img: { k: 'fant', t: 'Decoració: camp d\'estrelles' },
-    so: { t: 'Un acord que s\'apaga. Després, silenci', s: 6 },
+    so: { t: 'Un acord que s\'apaga. Després, silenci', s: 9 },
     say: '(Deixeu que l\'acord s\'apagui.) Com més lluny mirem, més preguntes trobem. Moltes gràcies. I ara, les vostres. (Deixeu aquesta pantalla quieta tota l\'estona que calgui.)',
   },
   {
@@ -647,7 +647,7 @@ export const PREGUNTES = [
   { who: ARAM, q: 'Què és exactament la dispersió d\'un FRB?', a: 'Els electrons lliures del gas de l\'espai frenen més les ones de freqüència baixa. El retard és proporcional a la quantitat d\'electrons que ha travessat l\'esclat. Si saps de quina galàxia ve, pots calcular quanta matèria hi ha entremig.' },
   { who: ARAM, q: 'Què són exactament els Little Red Dots?', a: 'Encara no se sap segur. Són objectes petits, vermells i molt brillants de l\'univers primitiu. Molts indicis apunten a forats negres que creixen dins d\'un embolcall de gas dens. El juny del 2026, la NASA va presentar l\'espectre més detallat fins ara, que hi encaixa. Però és un sol objecte i hi ha altres explicacions.' },
   { who: ARAM, q: 'I si el Webb ha trobat galàxies massa grans, no falla el Big Bang?', a: 'No. El Big Bang es recolza en proves independents, com el fons de microones o l\'expansió. El que no quadrava era quantes galàxies grans hi havia tan aviat. Un estudi del 2024 va veure que algunes semblaven més massives per la llum del seu forat negre. Encara se\'n veuen més de les previstes, però cap no trenca el model.' },
-  { who: TOTS, q: 'Heu fet servir intel·ligència artificial? Les imatges són inventades?', a: 'La web s\'ha programat amb ajuda d\'IA, i cada dada s\'ha comprovat amb la seva font (és a VERIFICACION.md). No hi ha cap imatge generada que es faci passar per real: o és una foto amb el seu crèdit, o són dades, o és una simulació feta amb codi, i ho diu sempre l\'etiqueta de dalt a l\'esquerra.' },
+  { who: TOTS, q: 'Heu fet servir intel·ligència artificial? Les imatges són inventades?', a: 'La web s\'ha programat amb ajuda d\'IA, i cada dada porta la seva font: la comprovació, frase per frase, és a VERIFICACION.md. No hi ha cap imatge generada que es faci passar per real: o és una foto amb el seu crèdit, o són dades, o és una simulació feta amb codi, i ho diu sempre l\'etiqueta de dalt a l\'esquerra.' },
 ];
 
 export const CREDITS_ROLL = [

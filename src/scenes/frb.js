@@ -8,7 +8,7 @@ import { crono } from '../core/crono.js';
 //  separat. El retard de cada freqüència és el de FRB 20200428 (DM = 332,7), el mateix del gràfic i del so.
 //  Colors falsos: blau = 800 MHz, vermell = 400 MHz. Distàncies no a escala.
 // ─────────────────────────────────────────────────────────────
-export const T_ARRIBA = 2.6; // segon del «moment» en què arriba la freqüència més alta (vegeu ui/moments.js)
+export const T_ARRIBA = 1.2; // segon del «moment» en què arriba la freqüència més alta (vegeu ui/moments.js)
 const NF = 15, retard = (f) => 4.149e-3 * 332.7 * (1 / (f * f) - 1 / 0.64);
 const X0 = -4.2, X1 = 4.6, XD = 13.6, XS = -15, TE = 1.05, TC = 0.85, VOLTA = 13.5;
 

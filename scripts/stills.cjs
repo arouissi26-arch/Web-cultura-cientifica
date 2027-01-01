@@ -4,7 +4,7 @@
 //
 //  Ús:  npm run build && npm run stills && npm run build
 //  Cal Playwright amb Chromium (require('playwright')).
-//  Es fa amb la gamma alta per tenir la millor imatge; a 1280×720 i WebP 55 %.
+//  Es fa amb la gamma alta per tenir la millor imatge; a 1280×720 i WebP 70 %.
 // ─────────────────────────────────────────────────────────────
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -15,7 +15,7 @@ const OUT = path.join(ROOT, 'src/assets/stills');
 const [FROM, TO] = (process.argv[2] || '').split('-').map(Number); // opcional: només un tros (0-15), per fer-ho en paral·lel
 const W = 1280;
 const H = 720;
-const Q = 0.55;
+const Q = 0.7;
 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
@@ -72,12 +72,18 @@ const Q = 0.55;
       if (h9) r.tita = { x: h9.x / w, y: h9.y / h, r: h9.r / h };
       const b = U.scenes.ch3.screen;
       if (U.scenes.ch3.group.visible && b && b.on) r.bh = { x: b.x / w, y: b.y / h, r: b.r / h };
-      if (U.P.sgra > 0.02) r.cols = U.compareCols.map((c) => ({ x: parseFloat(c.style.left) / w, y: parseFloat(c.style.top) / h }));
+      const cc = U.compareCols[U.director.beats[U.director.index].id];
+      if (cc) r.cols = cc.map((c) => ({ x: parseFloat(c.style.left) / w, y: parseFloat(c.style.top) / h }));
       return r;
     });
     process.stdout.write(`${i} ${id}  `);
   }
   fs.writeFileSync(path.join(OUT, parcial ? `anchors-${FROM}.json` : 'anchors.json'), JSON.stringify(anchors) + '\n');
+  if (parcial) { // a trossos en paral·lel: l'últim que acaba ajunta les posicions
+    const tot = {};
+    for (const f of fs.readdirSync(OUT)) if (/^anchors-\d+\.json$/.test(f)) Object.assign(tot, JSON.parse(fs.readFileSync(path.join(OUT, f), 'utf8')));
+    if (Object.keys(tot).length === n) { fs.writeFileSync(path.join(OUT, 'anchors.json'), JSON.stringify(tot) + '\n'); for (const f of fs.readdirSync(OUT)) if (/^anchors-\d/.test(f)) fs.unlinkSync(path.join(OUT, f)); }
+  }
   console.log(`\n${n} imatges, ${(bytes / 1024).toFixed(0)} kB en total`);
   await browser.close();
 })();

@@ -13,6 +13,7 @@ import { MEDIA } from './content/media.js';
 import { createEngine } from './core/engine.js';
 import { detectTier, TIERS } from './core/tier.js';
 import { createSafeMode } from './ui/safe.js';
+import { createPlanB } from './ui/planb.js';
 import { createGwPlot } from './ui/gwplot.js';
 import { createDirector } from './core/director.js';
 import { P0 } from './core/storyboard.js';
@@ -153,7 +154,9 @@ async function boot() {
     scenes.ch4.punt.obert = () => moments.obert();
     scenes.ch4.voyager.foto = () => moments.seqFor('terra') === 1;
   }
-  moments.extra.fusio = () => (has3D ? scenes.ch2.moment.seq : 1);
+  // Al mode segur, els moments grans són vídeos. El xirp el fa sonar l'escena si hi ha 3D; si no, el pla B
+  const planB = createPlanB({ audio, plot: gwPlot, sonaSol: (n) => n !== 'xirp' || !has3D });
+  moments.extra.fusio = () => (safe.on ? planB.seqFusio : has3D ? scenes.ch2.moment.seq : 1);
   const kindTag = createKindTag();
   const avisa = safe.say;
   pre.setProgress(0.45);
@@ -194,6 +197,16 @@ async function boot() {
       tl.to(cartellObert, { autoAlpha: 0, duration: dur * 0.3, ease: 'power2.in' }, start);
       cartellObert = null;
     }
+    // Tornada: el camp profund és la foto real del Webb, que passa volant
+    if (b.id === 'tornada') {
+      const el = document.createElement('div');
+      el.className = 'cartell cartell--pla';
+      el.innerHTML = `<img src="${MEDIA['jades-0'].src}" alt="" draggable="false"><span class="cartell__cred">${MEDIA['jades-0'].credit}</span>`;
+      capa.prepend(el);
+      tl.fromTo(el, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.25, ease: 'none' }, start + dur * 0.15);
+      tl.fromTo(el.firstChild, { scale: 1.02 }, { scale: 2.1, duration: dur * 0.17, ease: 'power2.in' }, start + dur * 0.15);
+      tl.set(el, { autoAlpha: 0 }, start + dur * 0.32);
+    }
     if (!b.cartell) return;
     const M = MEDIA[b.cartell], el = document.createElement('div');
     el.className = 'cartell';
@@ -214,7 +227,7 @@ async function boot() {
     hooks: [photos.schedule, cartells],
     onSegStart,
     onDepart: (i) => moments.depart(i),
-    onFast: () => fiEspera(),
+    onFast: () => { fiEspera(); planB.acaba(); },
     onCall,
   });
   const hud = buildHud((c) => director.chapter(c));
@@ -238,6 +251,8 @@ async function boot() {
   }
   function onSegStart(b, live) {
     fiEspera();
+    if (safe.on && live) planB.comenca(b.id);
+    else planB.para();
     if (live && b.beat.sola) {
       esperaEl = items.get(b.id).el;
       esperaEl.classList.add('espera');
@@ -246,11 +261,13 @@ async function boot() {
     if (!live) audio.stopAll(0.3);
     else if (b.story.seg === 'fall') audio.play('caiguda');
   }
+  // Cues curtes: cada so s'acaba abans que el presentador comenci a parlar (es mesura amb scripts/silenci.cjs)
+  const COLES = { 'portada-1': { dur: 1.7, fade: 1 }, 'portada-2': { dur: 1.6, fade: 1 }, 'portada-4': { dur: 1.6, fade: 1 }, contacte: { dur: 1.1, fade: 0.7 }, vora: { dur: 4.8, fade: 2.6 } };
   function onCall(name) {
     if (name === 'tall') audio.hardCut();
     // Sonificació real de Perseu: s'apaga sola abans que ningú parli
-    else if (name === 'perseus') audio.play('perseus', { level: 0.62, ent: 0.9, dur: 7.4, fade: 2.2 });
-    else audio.play(name);
+    else if (name === 'perseus') audio.play('perseus', { level: 0.62, ent: 0.9, dur: 6.7, fade: 2.2 });
+    else audio.play(name, COLES[name]);
   }
 
   // ── Tecla O: el presentador fa girar el forat negre amb el ratolí ──
@@ -368,7 +385,7 @@ async function boot() {
   if (has3D && engine.tier.fpsCap) gsap.ticker.fps(engine.tier.fpsCap);
 
   // Llistes que s'encenen amb l'escena: el que toca el detector de Cassini, el que arriba de GW170817
-  const detectors = [['gueisers', () => (scenes.ch1.group.visible ? scenes.ch1.nau.n : 9)], ['gw170817', () => (scenes.ch2.group.visible ? scenes.ch2.kilo.n : 9)]].map(([id, n]) => ({ els: items.get(id).parts.detector || [], n }));
+  const detectors = [['gueisers', () => (safe.on ? planB.n('gueisers') : scenes.ch1.group.visible ? scenes.ch1.nau.n : 9)], ['gw170817', () => (safe.on ? planB.n('gw170817') : scenes.ch2.group.visible ? scenes.ch2.kilo.n : 9)]].map(([id, n]) => ({ els: items.get(id).parts.detector || [], n }));
   function detector() {
     for (const d of detectors) {
       const n = d.n();
@@ -468,7 +485,10 @@ async function boot() {
     }
     // Etiquetes ancorades (tall d'Europa, Clipper, púlsar)
     for (const c of calloutSets) {
-      if (!c.on()) continue;
+      if (!c.on()) { // encara (o ja) no té lloc: res a la cantonada
+        for (const el of c.els) if (el.style.visibility !== 'hidden') el.style.visibility = 'hidden';
+        continue;
+      }
       c.els.forEach((el, i) => {
         v.copy(c.pts[i]).project(cam);
         const x = ((v.x + 1) / 2) * window.innerWidth;
@@ -536,6 +556,7 @@ async function boot() {
       else fiEspera();
       photos.onBeat();
       reciclatge?.beat(idx);
+      if (safe.on) planB.prepara(director.beats[idx + 1]?.id);
       presenter.update(idx);
       if (!ORBIT_BEATS.includes(director.beats[idx].id)) stopOrbit();
       if (director.beats[idx].id === 'roll') fitRoll();
@@ -547,7 +568,7 @@ async function boot() {
       const bs = director.beats;
       let k = st.segment;
       // Arribada, caiguda i tornada: l'etiqueta canvia tan bon punt comença el tram (ja es veu una altra cosa)
-      if (k > 0 && st.time < bs[k].textAt && !bs[k].story?.seg) k = st.index;
+      if (k > 0 && st.time < bs[k].tagAt && !bs[k].story?.seg) k = st.index;
       const b = bs[k].beat;
       const seq = b.imgSeq ? b.imgSeq[Math.min(moments.seqFor(b.id), b.imgSeq.length - 1)] : b.img;
       if (introOn) kindTag.hide();
@@ -562,7 +583,9 @@ async function boot() {
   }
 
   // Mode segur: cap render 3D; una imatge fixa per beat i tota la resta igual
-  function safeFrame(st) {
+  function safeFrame(st, dt) {
+    planB.frame(dt);
+    detector();
     safe.show(st.segment);
     const a = safe.anchors(st.segment);
     moments.frame(a);
@@ -737,7 +760,7 @@ async function boot() {
   director.enable();
 
   // Per a proves: window.__ULTIMA = { director, P }
-  if (query.has('debug')) window.__ULTIMA = { director, P, engine, audio, scenes, moments, anchors, safe, tier: det, compareCols, reciclatge, memoria: () => memoria(engine, engine.scene) };
+  if (query.has('debug')) window.__ULTIMA = { director, P, engine, audio, scenes, moments, anchors, safe, planB, tier: det, compareCols, reciclatge, memoria: () => memoria(engine, engine.scene) };
 }
 
 boot().catch((err) => {

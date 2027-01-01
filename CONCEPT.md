@@ -1,5 +1,8 @@
 # ÚLTIMA HORA — concepto y storyboard
 
+> Documento de partida. Lo que ha cambiado desde entonces: **no hay drone ni ningún sonido de fondo** (silencio mientras se habla), la malla del capítulo 2 es una
+> lámina iluminada, el cielo son estrellas reales y las composiciones ya no son todas texto a la izquierda. El estado actual está en `PER-QUE.md`.
+
 ## Concepto
 
 **Una transmisión que llega desde cada vez más lejos.** La pieza arranca como una señal de radio captada por una antena y termina en el borde del universo observable. No hay secciones, solo **un plano secuencia**: una única escena Three.js con una sola cámara que viaja por el espacio. Cada capítulo es un lugar más lejano que el anterior (Júpiter y Saturno, unos 1.300 millones de años luz, el corazón de M87, el universo primitivo), y con la distancia **todo se apaga**: el cielo pierde luz, el drone pierde armónicos, el texto se vuelve más escaso. Al final la cámara se aleja hasta que el universo entero es un punto, y la pregunta queda para la clase.

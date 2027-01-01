@@ -1,0 +1,48 @@
+beat           mentre parla   màxim del beat
+✗credits           -19.2 dB         -19.2 dB
+✗llegenda          -19.2 dB         -19.2 dB
+✗c1                -21.5 dB         -21.5 dB
+✗europa            -21.1 dB         -21.1 dB
+✗europa-tall       -17.2 dB         -17.2 dB
+✗marees            -17.1 dB         -17.1 dB
+✗europa-co2        -17.3 dB         -17.3 dB
+✗encelad           -21.2 dB         -21.2 dB
+✗gueisers          -21.4 dB         -21.4 dB
+✗mite-vida         -21.2 dB         -21.2 dB
+✗tita              -19.8 dB         -19.8 dB
+✗huygens           -18.9 dB         -18.9 dB
+✗clipper           -19.0 dB         -19.0 dB
+✗c2                -16.9 dB         -16.9 dB
+✗espaitemps        -16.8 dB         -16.8 dB
+✗hulse             -16.8 dB         -16.8 dB
+✗ligo              -16.9 dB         -16.9 dB
+✗fusio             -16.7 dB         -16.7 dB
+✗dades             -17.0 dB         -17.0 dB
+✗gw170817          -13.6 dB         -13.6 dB
+✗mites-ones        -16.7 dB         -16.7 dB
+✗ones-avui         -16.8 dB         -16.8 dB
+✗c3                -15.1 dB         -15.1 dB
+✗que-es            -15.7 dB         -15.7 dB
+✗disc              -15.2 dB         -15.2 dB
+✗caiguda           -13.4 dB         -13.4 dB
+ silenci            silenci          silenci
+ eht                silenci          silenci
+✗m87               -25.6 dB         -25.6 dB
+✗mites-fn          -25.4 dB         -25.4 dB
+✗sgra              -25.6 dB         -25.6 dB
+✗eht-avui          -25.3 dB         -25.3 dB
+✗c4                -22.2 dB         -22.2 dB
+✗frb               -16.5 dB         -16.5 dB
+✗magnetar          -21.8 dB         -21.8 dB
+✗peryton           -17.7 dB         -17.7 dB
+✗webb              -22.0 dB         -22.0 dB
+✗lrd               -23.8 dB         -23.8 dB
+✗lrd-mites         -24.8 dB         -24.8 dB
+✗orc               -24.2 dB         -24.2 dB
+✗vora              -16.2 dB         -16.2 dB
+✗tornada           -21.3 dB         -21.3 dB
+ terra              silenci          silenci
+✗outro             -29.9 dB         -29.9 dB
+✗roll              -29.6 dB         -29.6 dB
+
+3 de 45 beats per sota de -60 dB mentre es parla.

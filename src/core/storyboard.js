@@ -104,7 +104,8 @@ export const STORY = {
   marees: {
     dur: 4.0, ease: 'power2.inOut',
     cam: { p: [36, 1.6, 21], l: [-2, -0.75, 3], fov: 37, s: [-0.1, 0.2] },
-    params: { europaCut: 0, tide: 1, jup: 1, io: 1, euTara: 1 },
+    params: { jup: 1, io: 1, euTara: 1 },
+    track: [{ at: 0, d: 0.55, p: { europaCut: 0 } }, { at: 0.55, d: 0.45, p: { tide: 1 } }], // primer es tanca el tall; després comença a estirar-se
   },
   'europa-co2': {
     dur: 3.4,
@@ -114,7 +115,8 @@ export const STORY = {
   encelad: {
     dur: 5.2, ease: 'expo.inOut',
     cam: { via: at(W.EN, 40, 14, 120), p: at(W.EN, -2.2, 1.15, 16.6), l: W.EN.toArray(), fov: 38, s: [0.3, 0.3] },
-    params: { sat: 1, co2: 0, enDos: 1 },
+    params: { sat: 1, enDos: 1 },
+    track: [{ at: 0.2, d: 0.2, p: { co2: 0 } }], // el Webb es queda a Europa
   },
   gueisers: {
     dur: 3.4,
@@ -134,7 +136,7 @@ export const STORY = {
   },
   // La Huygens: es deixa anar, baixa amb el paracaigudes i toca terra. Acaba amb l'enquadrament de la foto real
   huygens: {
-    dur: 13, seg: 'descent', ease: 'none',
+    dur: 11.6, seg: 'descent', ease: 'none',
     cam: {
       shots: [
         { at: 0, p0: at(W.TI, 1.5, 3.0, 21), p1: at(W.TI, 1.3, 2.7, 17.5), l0: W.TI.toArray(), f0: 40, f1: 36, s: [0.62, -0.12], ease: 'power1.in' },
@@ -158,12 +160,13 @@ export const STORY = {
   c2: {
     dur: 6.2, card: true, calls: [[0.5, 'portada-2']],
     cam: { via: at(W.G, 0, 90, 320), p: at(W.G, 8, 23, 74), l: at(W.G, 0, 0, 0), fov: 40, s: [0.12, 0.36] },
-    params: { pal: 2, grid: 1, ona: 1, skyI: 1, stars: 1, earth: 0, bloom: 0.5, chroma: 0.1 },
+    params: { pal: 2, grid: 1, ona: 1, skyI: 1, stars: 1, bloom: 0.5, chroma: 0.1 },
+    track: [{ at: 0.56, d: 0.01, p: { earth: 0 }, ease: 'none' }], // la Clipper i la Terra desapareixen quan la portada és negra
     hazeOut: true,
   },
   espaitemps: { dur: 3.2, cam: { p: at(W.G, -14, 17, 40), l: at(W.G, 0, -4, 0), fov: 44, s: [-0.36, 0.1] }, params: { ona: 0 } },
   hulse: {
-    dur: 3.0, so: ['pulsar'], cam: { p: at(W.G, 26, 14, 52), l: W.G.toArray(), fov: 42, s: [0.4, 0] },
+    dur: 3.0, so: ['pulsar', { dur: 3, fade: 0.4 }], cam: { p: at(W.G, 26, 14, 52), l: W.G.toArray(), fov: 42, s: [0.4, 0] },
     params: { ns: 1, skyI: 0.8 },
     track: [{ at: 0, d: 0.45, p: { grid: 0 }, ease: 'power1.out' }],
   },
@@ -212,19 +215,19 @@ export const STORY = {
   // ── Capítol 3 ──
   // Arribada: primer només una estrella de fons deformada (no hi ha disc: «no es veu»)
   c3: {
-    dur: 8.0, card: true, calls: [[0.02, 'perseus'], [0.5, 'portada-3']],
+    tag: 0.13, dur: 8.0, card: true, calls: [[0.02, 'perseus'], [0.5, 'portada-3']],
     cam: { via: at(W.B, 0, 30, 640), p: at(W.B, 0, 3.5, 160), l: W.B.toArray(), fov: 34, s: [0.42, 0.44] },
     params: { cat: 0, grid: 0, disk: 0, bgStar: 1, lens: 1, pal: 3, skyI: 0.22, stars: 0.9, mw: 0.5, chroma: 0, grain: 0, bloom: 0 },
   },
   // Què és: encara sense disc, ens acostem una mica a l'estrella deformada
   'que-es': {
-    dur: 4.0, ease: 'power1.inOut',
+    tag: 0.12, dur: 4.0, ease: 'power1.inOut',
     cam: { p: at(W.B, 0, 3.0, 120), l: W.B.toArray(), fov: 34, s: [0, 0.26] },
     params: { bgStar: 0, estel: 1, mw: 0.25, stars: 0.6 },
   },
   // El disc s'encén i hi arribem a poc a poc: un sol arc, de dalt fins gairebé a ras del disc
   disc: {
-    dur: 9.0, ease: 'none', camEase: 'sine.inOut',
+    tag: 0.27, dur: 9.0, ease: 'none', camEase: 'sine.inOut',
     cam: {
       pts: [at(W.B, -30, 20, 52)], lpts: [W.B.toArray()],
       p: at(W.B, -11.5, 4.3, 20.5), l: W.B.toArray(), fov: 38, fovs: [34, 36, 38], s: [0.34, -0.08],
@@ -322,7 +325,7 @@ export const STORY = {
   // ── Final: fins a la vora i tornada ──
   // 1. Ens allunyem fins que l'univers observable és una esfera amb el mapa real de Planck
   vora: {
-    dur: 9.0, ease: 'none', camEase: 'power2.inOut', calls: [[0.01, 'vora']],
+    tag: 0.34, dur: 9.0, ease: 'none', camEase: 'power2.inOut', calls: [[0.01, 'vora']],
     cam: {
       pts: [at(W.D, 0, 60, -500), [0, 900, -7600]],
       lpts: [W.D.toArray(), [1600, 0, -2000]],
@@ -374,7 +377,7 @@ export const STORY = {
     params: { voy: 1, jup: 0, stars: 0.8, skyI: 0.25, pal: 4, chroma: 0.05, bloom: 0.3 },
   },
   outro: {
-    dur: 3.0, so: ['final'], ease: 'power2.out',
+    dur: 3.0, so: ['final', { dur: 6.5, fade: 2.4 }], ease: 'power2.out',
     cam: { p: [0, 0, 200], l: [0, 0, -400], fov: 50, path: 'line' },
     params: { voy: 0, fade: 0, stars: 1, skyI: 0, pulse: 1, deep: 0, lrd: 0, geyser: 0, grid: 0, disk: 0, lens: 0 },
     path: 'line', jump: true,

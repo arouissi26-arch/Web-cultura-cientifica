@@ -182,6 +182,7 @@ export function createOceans(engine, { onGra } = {}) {
       europaMat.uniforms.uPlane.value = d;
       capMat.uniforms.uOpen.value = P.europaCut;
       capMat.uniforms.uCenterW.value.copy(europa.position);
+      europaMat.uniforms.uC.value = europa.position; // el tall va amb la lluna quan es mou per l'òrbita
       cap.visible = P.europaCut > 0.002;
       cap.position.copy(CUT_N).multiplyScalar(d * W.EU_R);
       cap.scale.setScalar(Math.sqrt(Math.max(1 - d * d, 1e-4)));
