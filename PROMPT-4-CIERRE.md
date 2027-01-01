@@ -6,7 +6,7 @@ capturar los 46 beats, medir el sonido de cada uno y leer el código.
 
 **Cómo usarlo:** abre una sesión nueva sobre la rama que contiene este archivo y escribe:
 
-> Lee PROMPT-4-CIERRE.md y ejecútalo entero, fase a fase.
+> Lee PROMPT-4-CIERRE.md y ejecútalo entero, de una vez y sin parar. Estoy durmiendo: no me preguntes nada.
 
 **Lo que ha decidido el grupo.** No lo cambies:
 
@@ -40,7 +40,7 @@ Después captura los 46 beats y míralos. Si algo de este documento no coincide 
 
 ### 1. Lo que ya es bueno: no lo rehagas
 
-El agujero negro trazado, los sellos de certeza, las etiquetas de tipo de imagen, los mapas reales, Cassini
+La física del agujero negro (su imagen sí se mejora: apartado 5 bis), los sellos de certeza, las etiquetas de tipo de imagen, los mapas reales, Cassini
 en los géiseres, la Huygens, LIGO en 3D, los datos de GWOSC, el zoom de JADES, el final con Planck y Pale
 Blue Dot, el modo seguro, la vista del presentador y la tipografía (Archivo y Newsreader). Se pulen; no se
 sustituyen sin una mejora evidente en una captura antes/después.
@@ -181,14 +181,14 @@ diferencia visible que no sea una mejora buscada se revierte.
 Piensa como un director de cine, no como quien decora diapositivas. Conserva la regla de la versión anterior:
 **cada escena es la prueba de lo que dice el texto.**
 
-**a) Seis momentos que nadie olvide.** Ponles la mitad del esfuerzo de esta fase, con plano, luz, ritmo y
+**a) Seis momentos que nadie olvide.** Ponles la mitad del esfuerzo visual, con plano, luz, ritmo y
 sonido pensados como una secuencia:
 
 1. **Introducción y título.** Los primeros 10 segundos deciden la actitud de la clase.
 2. **`gueisers`.** Cassini atravesando los chorros a contraluz, con escala y velocidad.
 3. **`fusio`.** Dos agujeros negros que se persiguen, chocan y sacuden la sala entera. La onda llega al
    público. Después, silencio, y aparecen los datos reales encajando.
-4. **`caiguda` → `silenci`.** Que dé vértigo.
+4. **El agujero negro: `c3` → `disc` → `caiguda` → `silenci`.** La joya de la obra: tiene su propio apartado, el 5 bis.
 5. **`que-es`.** El colapso y la supernova, con un final que aguante todo el guion.
 6. **`vora` → `tornada` → `terra`.** El cierre: de todo el universo a un punto azul.
 
@@ -219,6 +219,50 @@ al lado** (ESO, `eso2406`; comprueba la licencia en su ficha).
 
 **Prohibido:** neón, rejillas «Tron», destellos gratuitos, partículas de relleno, bloom que borra el detalle y
 cualquier imagen generada que pueda pasar por una foto real.
+
+### 5 bis. El agujero negro
+
+La física ya es buena: cada píxel sigue la luz con las ecuaciones de Schwarzschild. Lo que falla es la imagen.
+Tiene que ser el plano que todo el mundo recuerde, **también en gama baja**.
+
+**Lo que se ve hoy al ampliar `disc`:**
+
+- El anillo de fotones sale a puntos, sobre todo en gama baja.
+- El disco es beige, lechoso y plano: casi todo tiene el mismo brillo y no parece gas ardiendo.
+- La sombra no es negra: tiene un velo gris.
+- El chorro parece una barra gris, no plasma.
+- Las estrellas deformadas del fondo son rayas sueltas; no se entiende que es la luz curvándose.
+- El texto cae encima del disco.
+
+**Lo que tiene que ser:**
+
+1. **Anillo de fotones** fino, continuo y muy brillante, sin un solo corte ni parpadeo en movimiento.
+2. **Disco con materia:** filamentos finos, remolinos, grumos y huecos oscuros, que giran más rápido por dentro.
+   Algo de grosor aparente, para que no parezca un papel.
+3. **Contraste de verdad:** casi blanco cerca del borde interior, naranja profundo y rojo apagado por fuera. El
+   lado que se acerca, claramente más brillante que el otro. Que no se queme ni se aplane.
+4. **Sombra negra pura.** El halo sale del disco hacia fuera, nunca hacia dentro.
+5. **Cielo que se curva:** la Vía Láctea y las estrellas reales estiradas en arcos alrededor, para que la lente
+   gravitacional se entienda sola.
+6. **Chorro** de plasma fino, con nudos y estructura, o fuera: mejor ninguno que uno falso.
+7. **Cámara:** llegada lenta con sensación de tamaño enorme, un solo arco alrededor y una bajada hacia el plano
+   del disco. Texto siempre en zona oscura.
+8. **Caída:** el cielo se cierra, la luz se vuelve azul y el disco pasa rozando. Después de cruzar el horizonte se
+   sigue viendo el cielo deformado (apartado 6), y al final, negro y silencio.
+9. Coherente en `m87`: la misma calidad vista casi de cara, y de ahí a la imagen real.
+
+**Cómo conseguirlo en un Chromebook:** ahora cada píxel da hasta 96 pasos en gama baja y se dibuja a menos
+resolución, por eso sale borroso. `INVESTIGACION-AGUJERO-NEGRO.md` ya dejó preparada la alternativa C: precalcular
+la curvatura de la luz en una tabla (método de Eric Bruneton, `ebruneton.github.io`, código abierto: cita autor y
+licencia). Da la misma imagen con mucho menos coste. Pruébala: lo que ahorre se gasta en resolución y en detalle
+del disco. Si no da el resultado, quédate con el método actual y mejora solo la imagen. El anillo se puede dibujar
+aparte, con su posición calculada, para que nunca se rompa.
+
+**No lo conviertas en un agujero giratorio (Kerr)** ni inventes física para que quede bonito. Lo que sea
+decorativo (textura del gas, chorro) se dice en la etiqueta, como ahora.
+
+**Está acabado cuando** una captura en gama baja a 1920×1080, sin texto, ampliada al 300 %, aguanta: anillo
+continuo, sombra negra y filamentos nítidos. Guarda antes/después en `docs/investigacion/capturas/`.
 
 ### 6. El contenido: que no haya ni un dato malo
 
@@ -294,23 +338,34 @@ etiqueta, de la pantalla **y del guion hablado**, también las 10 respuestas al 
 - Destellos: menos de 3 por segundo, por seguridad de quien tenga epilepsia fotosensible.
 - No puedes medir fps reales ni oír el sonido. Dilo así; no afirmes que «va a 60 fps» ni que «suena perfecto».
 
-### 9. Fases
+### 9. Una sola ejecución, sin paradas
 
-Trabaja fase a fase, con commit, push y capturas antes/después al cerrar cada una. No te saltes ninguna ni
-preguntes entre fases, salvo que falte algo que solo sepa el grupo.
+**El grupo está durmiendo y nadie va a contestar.** Haz todo el trabajo seguido, hasta el final:
 
-1. **Fallos** del apartado 2 y prueba que demuestre cada arreglo.
-2. **Sonido.** Es lo que más se nota y lo que menos cuesta.
-3. **Contenido y guion.** Antes que lo visual: no se anima una frase que luego se borra.
-4. **Medir y optimizar** para el Chromebook, con `?prova` incluida.
-5. **Los seis momentos.** No sigas hasta que cada uno impresione en una captura sin texto.
-6. **El resto:** portadas, composiciones, transiciones y luz de proyector.
-7. **Volver a medir.** En gama baja, lo nuevo no puede costar más que antes de la fase 4. Si cuesta más, optimiza.
-   Después, los vídeos del plan B.
-8. **Cierre:** imágenes fijas (`npm run stills`), guion (`npm run guio`), README, checklist, `AUDITORIA.md`,
-   `npm run build` y recorrido completo sobre el `ULTIMA-HORA.html` **final**, no sobre el de desarrollo.
+- **No preguntes nada ni pidas confirmación.** Si dudas, elige la mejor opción, apúntala en `PROGRESO.md` y sigue.
+- **No termines el turno con un plan, un resumen a medias ni un «¿sigo?».** Terminas cuando se cumple el
+  apartado 10 entero, o cuando lo que queda es imposible desde aquí.
+- **Si algo se atasca**, prueba otra vía. Tras tres intentos serios, deja la versión que funcionaba, apúntalo y pasa a
+  lo siguiente. Un problema no detiene el resto.
+- **`PROGRESO.md` es tu memoria:** lo hecho, lo que falta, decisiones y medidas. Actualízalo a menudo y, si se
+  resume la conversación, léelo antes de seguir.
+- **Commit y push con frecuencia**, sin esperar respuesta, y solo en la rama de trabajo. Cada commit deja un
+  `ULTIMA-HORA.html` que se abre y funciona: si algo se corta a media noche, por la mañana hay una versión buena.
+- **No borres trabajo anterior que funcione** sin tener ya su sustituto comprobado.
 
-Si te quedas sin tiempo o contexto, recorta de la fase 6, nunca de la 1, la 2 o la 3.
+**Orden, todo seguido:**
+
+1. **Arreglar y limpiar:** fallos del apartado 2, nombres, sonido, datos verificados y guion a 20:00. Va primero
+   porque no se anima una frase que luego se borra.
+2. **Hacerlo espectacular y fluido a la vez:** medir, optimizar, agujero negro (5 bis), los otros cinco momentos,
+   portadas, composiciones, transiciones y luz. Mide cada escena al acabarla: en gama baja no puede costar más
+   que antes.
+3. **Cerrar:** vídeos del plan B, imágenes fijas (`npm run stills`), guion (`npm run guio`), README, checklist,
+   `AUDITORIA.md`, `npm run build` y recorrido completo sobre el `ULTIMA-HORA.html` **final**, no sobre el de
+   desarrollo.
+
+Si falta tiempo o contexto, recorta composiciones y transiciones secundarias. Nunca los fallos, el sonido, los
+datos, el agujero negro ni el recorrido final.
 
 ### 10. Cuándo está acabado
 
@@ -320,6 +375,7 @@ Pon cada captura al lado de la anterior y júzgala como quien quiere suspenderla
       ningún resto de otra escena.
 - [ ] El guion suma 20:00 con todo incluido, se cumple el orden de duración y no queda ningún `[Nom N]` ni ninguna
       fecha de la presentación.
+- [ ] El agujero negro cumple el apartado 5 bis, en gama baja y en movimiento.
 - [ ] Silencio medido mientras se habla, en todos los beats.
 - [ ] El modo seguro automático salta cuando debe, y solo cuando debe.
 - [ ] `VERIFICACION.md` completo, sin ninguna afirmación en pantalla marcada como «no comprobado».
@@ -331,7 +387,7 @@ Pon cada captura al lado de la anterior y júzgala como quien quiere suspenderla
       o se explica por qué no.
 
 **Informe final**, en media página y en español: qué ha cambiado, qué no has podido comprobar y qué tiene que
-hacer el grupo antes del día D. Con total sinceridad: si algo no ha quedado bien, dilo lo primero.
+hacer el grupo antes de presentar. Con total sinceridad: si algo no ha quedado bien, dilo lo primero.
 
 ### 11. Recursos
 
