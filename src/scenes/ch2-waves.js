@@ -52,10 +52,10 @@ export function createWaves(engine, { audio, fx, chirpCanvas, reducedMotion }) {
   const SEG = engine.lowQuality ? 160 : 230;
   const geo = new THREE.PlaneGeometry(SIZE, SIZE, SEG, SEG);
   geo.rotateX(-Math.PI / 2);
+  // Una làmina setinada amb llum rasant, no una reixa de línies: el relleu (pous i ones) es llegeix per la llum, com
+  // en un teler, i en un projector dolent es veu. La quadrícula hi queda només com un gravat fi.
   const gridMat = new THREE.ShaderMaterial({
     transparent: true,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
     side: THREE.DoubleSide,
     uniforms: {
       uBH1: { value: new THREE.Vector3() },
@@ -64,54 +64,60 @@ export function createWaves(engine, { audio, fx, chirpCanvas, reducedMotion }) {
       uPhase: { value: 0 },
       uOmega: { value: OMEGA0 },
       uSep: { value: S0 },
+      uC: { value: 26 },
       uRingT: { value: -1 },
       uRingAmp: { value: 0 },
       uAlpha: { value: 0 },
-      uColor: { value: new THREE.Color('#6d7590') },
-      uHot: { value: new THREE.Color('#c9cbe0') },
+      uK: { value: 1 },
+      uTint: { value: new THREE.Color(0.115, 0.085, 0.36) },
     },
     vertexShader: /* glsl */ `
       uniform vec3 uBH1; uniform vec3 uBH2;
-      uniform float uWaveAmp; uniform float uPhase; uniform float uOmega; uniform float uSep;
+      uniform float uWaveAmp; uniform float uPhase; uniform float uOmega; uniform float uSep; uniform float uC;
       uniform float uRingT; uniform float uRingAmp;
-      varying vec2 vXZ; varying float vH; varying float vR;
+      varying vec2 vXZ; varying float vH; varying vec3 vN; varying vec3 vW;
       float well(vec2 p, vec3 bh){ vec2 d = p - bh.xy; return bh.z * 0.55 / sqrt(dot(d, d) + 9.0); }
-      void main(){
-        vec3 p = position;
-        float h = -(well(p.xz, uBH1) + well(p.xz, uBH2));
-        float r = length(p.xz);
-        float th = atan(p.z, p.x);
+      float H(vec2 p){
+        float h = -(well(p, uBH1) + well(p, uBH2));
+        float r = length(p), th = atan(p.y, p.x);
         // Ones quadrupolars de l'inspiral: dos braços en espiral
-        float c = 26.0;
-        float spiral = cos(2.0 * (th - uPhase) + 2.0 * uOmega * r / c);
-        h += uWaveAmp * spiral * smoothstep(uSep * 0.6, uSep * 1.6, r) / (1.0 + r * 0.03);
+        h += uWaveAmp * cos(2.0 * (th - uPhase) + 2.0 * uOmega * r / uC) * smoothstep(uSep * 0.6, uSep * 1.6, r) / (1.0 + r * 0.03);
         // Ringdown: un front que s'allunya després de la fusió
         if (uRingT >= 0.0) {
-          float front = uRingT * 42.0;
-          float x = r - front;
-          float behind = step(x, 0.0);
-          h += uRingAmp * behind * exp(x / 34.0) * sin(x * 0.33) * 2.4 / (1.0 + r * 0.025);
+          float x = r - uRingT * 42.0;
+          h += uRingAmp * step(x, 0.0) * exp(x / 34.0) * sin(x * 0.33) * 3.0 / (1.0 + r * 0.02);
         }
+        return h;
+      }
+      void main(){
+        vec3 p = position;
+        float h = H(p.xz); const float e = 0.7;
+        vN = normalize(vec3(H(p.xz - vec2(e, 0.0)) - H(p.xz + vec2(e, 0.0)), 2.0 * e, H(p.xz - vec2(0.0, e)) - H(p.xz + vec2(0.0, e))));
         p.y += h;
-        vXZ = p.xz; vH = h; vR = r;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+        vXZ = p.xz; vH = h;
+        vec4 w = modelMatrix * vec4(p, 1.0); vW = w.xyz;
+        gl_Position = projectionMatrix * viewMatrix * w;
       }
     `,
     fragmentShader: /* glsl */ `
-      uniform float uAlpha; uniform vec3 uColor; uniform vec3 uHot;
-      varying vec2 vXZ; varying float vH; varying float vR;
+      uniform float uAlpha; uniform float uK; uniform vec3 uTint;
+      varying vec2 vXZ; varying float vH; varying vec3 vN; varying vec3 vW;
       void main(){
-        vec2 g = vXZ / 4.0;
-        vec2 w = abs(fract(g - 0.5) - 0.5) / fwidth(g);
-        float line = 1.0 - min(min(w.x, w.y), 1.0);
-        vec2 g2 = vXZ / 20.0;
-        vec2 w2 = abs(fract(g2 - 0.5) - 0.5) / fwidth(g2);
-        float major = 1.0 - min(min(w2.x, w2.y), 1.0);
-        float depth = clamp(-vH / 5.0, 0.0, 1.0);
-        vec3 col = mix(uColor, uHot, depth * 0.6 + clamp(abs(vH) * 0.05, 0.0, 0.25));
-        float fade = 1.0 - smoothstep(60.0, 138.0, vR);
-        float a = (line * 0.22 + major * 0.3) * fade * uAlpha * (0.4 + depth * 0.7);
-        gl_FragColor = vec4(col * a, 1.0);
+        vec3 N = normalize(vN), V = normalize(cameraPosition - vW);
+        if (dot(N, V) < 0.0) N = -N;
+        vec3 L = normalize(vec3(-0.62, 0.30, -0.72)), L2 = normalize(vec3(0.85, 0.28, 0.30));
+        float d = max(dot(N, L), 0.0), d2 = max(dot(N, L2), 0.0), nv = max(dot(N, V), 0.0);
+        float s = pow(max(dot(N, normalize(L + V)), 0.0), 90.0), s2 = pow(max(dot(N, normalize(L2 + V)), 0.0), 40.0);
+        float pou = clamp(-vH / 9.0, 0.0, 1.0);
+        vec3 c = uTint * (0.05 + 1.5 * d * d * d * 2.0 + 0.5 * d2 * d2 * d2);
+        c += vec3(0.26, 0.24, 1.0) * s * 0.34 + vec3(1.0, 0.50, 0.62) * s2 * 0.12 + vec3(0.30, 0.30, 0.85) * pow(1.0 - nv, 5.0) * 0.22;
+        // Gravat fi
+        vec2 g = vXZ / 7.0, fw = fwidth(g), w = abs(fract(g - 0.5) - 0.5) / fw;
+        float line = (1.0 - min(min(w.x, w.y), 1.0)) * (1.0 - smoothstep(0.10, 0.35, max(fw.x, fw.y)));
+        c *= 1.0 + 0.7 * line; c += uTint * line * 0.14;
+        c *= 1.0 - 0.72 * pou * pou;
+        float r = length(vXZ), a = (1.0 - smoothstep(70.0, 138.0, r)) * uAlpha;
+        gl_FragColor = vec4(c * uK, a);
       }
     `,
   });
@@ -123,6 +129,7 @@ export function createWaves(engine, { audio, fx, chirpCanvas, reducedMotion }) {
   function makeBH(r) {
     const g = new THREE.Group();
     const core = new THREE.Mesh(new THREE.SphereGeometry(r, 48, 32), new THREE.MeshBasicMaterial({ color: 0x000000 }));
+    core.visible = false; // l'ombra la dibuixa la lent: si l'esfera hi fos, es veuria deformada a dins d'ella mateixa
     g.add(core);
     g.userData.r = r;
     return g;
@@ -162,6 +169,7 @@ export function createWaves(engine, { audio, fx, chirpCanvas, reducedMotion }) {
   const projV = new THREE.Vector3();
   function merge() {
     M.state = 'ring';
+    M.cop = false;
     M.ringT = 0;
     bh1.visible = bh2.visible = false;
     bhF.visible = true;
@@ -171,7 +179,7 @@ export function createWaves(engine, { audio, fx, chirpCanvas, reducedMotion }) {
     engine.kick(1);
     // Ona de xoc centrada on és el forat negre a la pantalla
     projV.copy(W.G).project(engine.camera);
-    fx.flash(reducedMotion ? 0.35 : 1);
+    // Cap flaix blanc: dos forats negres que xoquen no fan llum. El cop el fan l'espai i la sala
     if (shockDur) fx.shock((projV.x + 1) / 2, (projV.y + 1) / 2);
   }
 
@@ -256,6 +264,12 @@ export function createWaves(engine, { audio, fx, chirpCanvas, reducedMotion }) {
     },
     update(t, dt, P, camera) {
       gridMat.uniforms.uAlpha.value = P.grid;
+      // La fusió, primer sola i centrada; després s'aparta i deixa lloc a les dades
+      const sola = M.state === 'inspiral' ? Math.min(1, M.t / 1.2) : M.state === 'ring' ? 1 - THREE.MathUtils.smootherstep(M.ringT, 1.3, 3.2) : 0;
+      const q = sola * sola * (3 - 2 * sola);
+      engine.rig.ox = -0.42 * q;
+      engine.rig.oy = -0.30 * q;
+      if (q > 0 || M.state === 'ring') engine.rig.dolly = 0.34 * q;
       pulsar.update(t, dt, P, camera);
       const holes = P.grid > 0.02; // sense malla no hi ha forats negres
       bh1.visible = bh2.visible = holes && (M.state === 'idle' || M.state === 'inspiral');
@@ -280,7 +294,8 @@ export function createWaves(engine, { audio, fx, chirpCanvas, reducedMotion }) {
         engine.rig.sceneTrauma = 0;
         M.phase += OMEGA0 * dt;
         placeBHs(S0, M.phase);
-        gridMat.uniforms.uWaveAmp.value = 0.35;
+        gridMat.uniforms.uWaveAmp.value = 0.45 + 1.5 * P.ona;
+        gridMat.uniforms.uC.value = 26 - 13 * P.ona;
         gridMat.uniforms.uOmega.value = OMEGA0;
         gridMat.uniforms.uSep.value = S0;
         gridMat.uniforms.uPhase.value = M.phase;
@@ -291,7 +306,8 @@ export function createWaves(engine, { audio, fx, chirpCanvas, reducedMotion }) {
         const ph = M.phase + lookup(TABLE.phase, tt);
         placeBHs(s, ph);
         const omega = OMEGA0 * Math.pow(S0 / s, 1.5);
-        gridMat.uniforms.uWaveAmp.value = 0.35 + Math.pow(S0 / s, 0.9) * 0.25;
+        gridMat.uniforms.uC.value = 26;
+        gridMat.uniforms.uWaveAmp.value = 0.45 + Math.pow(S0 / s, 0.9) * 0.3;
         gridMat.uniforms.uOmega.value = omega;
         gridMat.uniforms.uSep.value = s;
         gridMat.uniforms.uPhase.value = ph;
@@ -306,6 +322,8 @@ export function createWaves(engine, { audio, fx, chirpCanvas, reducedMotion }) {
         M.ringT += dt;
         // Després de la fusió el temblor s'apaga en 1,8 s
         engine.rig.sceneTrauma = M.ringT >= 0 && M.ringT < 1.8 ? Math.pow(1 - M.ringT / 1.8, 1.5) : 0;
+        // El front de l'ona passa per sota nostre: segon cop, quan «arriba» al públic
+        if (M.state === 'ring' && !M.cop && M.ringT > 1.0) { M.cop = true; engine.kick(0.8); fx.squeeze?.(); }
         gridMat.uniforms.uWaveAmp.value = 0;
         if (M.state === 'ring' && M.ringT < 2.4) drawChirp(INSPIRAL + M.ringT);
       }

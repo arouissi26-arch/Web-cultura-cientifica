@@ -9,6 +9,7 @@ import newsUrl from '@fontsource-variable/newsreader/files/newsreader-latin-opsz
 import newsItalicUrl from '@fontsource-variable/newsreader/files/newsreader-latin-opsz-italic.woff2?url';
 
 import { META, BEATS } from './content/ca.js';
+import { MEDIA } from './content/media.js';
 import { createEngine } from './core/engine.js';
 import { detectTier, TIERS } from './core/tier.js';
 import { createSafeMode } from './ui/safe.js';
@@ -98,12 +99,15 @@ async function boot() {
     shock(x, y) {
       engine.cinema.u('uShockCenter').value.set(x, y);
       gsap.fromTo(FX, { shockR: 0, shockAmp: 1 }, { shockR: 1.9, shockAmp: 0, duration: 2.8, ease: 'power1.out', overwrite: 'auto' });
+    },
+    // L'ona gravitacional travessa la sala: estira en un sentit i encongeix en l'altre
+    squeeze() {
       const o = { p: 0 };
       gsap.to(o, {
         p: 1,
         duration: 3.2,
         ease: 'none',
-        onUpdate: () => (FX.squeeze = Math.sin(o.p * Math.PI * 14) * 0.02 * (1 - o.p)),
+        onUpdate: () => (FX.squeeze = Math.sin(o.p * Math.PI * 14) * (reducedMotion ? 0.006 : 0.024) * (1 - o.p)),
         onComplete: () => (FX.squeeze = 0),
       });
     },
@@ -172,6 +176,24 @@ async function boot() {
     });
   }
 
+  // Portades amb foto real a sang: surten del negre de la portada i marxen amb la fosa del beat següent
+  const capa = document.getElementById('wipes');
+  let cartellObert = null;
+  function cartells(tl, { b, start, dur }) {
+    if (cartellObert) {
+      tl.to(cartellObert, { autoAlpha: 0, duration: dur * 0.3, ease: 'power2.in' }, start);
+      cartellObert = null;
+    }
+    if (!b.cartell) return;
+    const M = MEDIA[b.cartell], el = document.createElement('div');
+    el.className = 'cartell';
+    el.innerHTML = `<img src="${M.src}" alt="${M.caption}" draggable="false"><span class="cartell__cred">${M.credit} · ${M.id}</span>`;
+    capa.prepend(el);
+    tl.fromTo(el, { autoAlpha: 0 }, { autoAlpha: 1, duration: dur * 0.3, ease: 'power2.out' }, start + dur * 0.56);
+    tl.fromTo(el.firstChild, { scale: 1.28 }, { scale: 1.04, duration: dur * 0.44, ease: 'power2.out' }, start + dur * 0.56);
+    cartellObert = el;
+  }
+
   const director = createDirector({
     engine,
     P,
@@ -179,9 +201,10 @@ async function boot() {
     audio,
     reducedMotion,
     moments: has3D ? [{ beat: 'fusio', ctrl: scenes.ch2.moment }] : [],
-    hooks: [photos.schedule],
+    hooks: [photos.schedule, cartells],
     onSegStart,
     onDepart: (i) => moments.depart(i),
+    onFast: () => fiEspera(),
     onCall,
   });
   const hud = buildHud((c) => director.chapter(c));
@@ -195,7 +218,21 @@ async function boot() {
 
   // ── So: els sons que pengen d'un punt exacte de la transició (storyboard: calls) ──
   const SOUND_BEATS = ['c3'];
+  // «Primer la imatge»: en directe, el text d'alguns beats espera uns segons després d'arribar-hi (beat.sola)
+  let esperaEl = null, esperaT = null;
+  function fiEspera() {
+    clearTimeout(esperaT);
+    esperaEl?.classList.remove('espera');
+    delete document.body.dataset.espera;
+    esperaEl = esperaT = null;
+  }
   function onSegStart(b, live) {
+    fiEspera();
+    if (live && b.beat.sola) {
+      esperaEl = items.get(b.id).el;
+      esperaEl.classList.add('espera');
+      document.body.dataset.espera = b.id;
+    }
     if (!live) audio.stopAll(0.3);
     else if (b.story.seg === 'fall') audio.play('caiguda');
   }
@@ -352,6 +389,7 @@ async function boot() {
     stars.update(time, P, engine.ratio, cam);
     // PREGUNTES?: el camp d'estrelles batega molt suaument (0,13 Hz)
     if (P.pulse > 0.001) stars.material.uniforms.uAlpha.value = P.stars * (1 - 0.22 * P.pulse + 0.22 * P.pulse * Math.sin(time * 0.8));
+    engine.rig.dolly = engine.rig.ox = engine.rig.oy = 0; // cada escena els torna a posar si els necessita
     for (const [name, s] of Object.entries(scenes)) {
       const vis = director.sceneVisible(name, st.segment);
       // En sortir de rang, l'escena apaga el que té fora del 3D (canvas del DOM)
@@ -380,7 +418,7 @@ async function boot() {
       cin.u('uLensCenter').value.set(l2.a.cx, l2.a.cy);
       cin.u('uShadowR').value = l2.a.rS;
       cin.u('uLensR').value = l2.a.rS * 1.5;
-      cin.u('uRingK').value = 0;
+      cin.u('uRingK').value = 0.16; // vora de llum de les estrelles
       cin.u('uLens2').value = l2.b.on;
       cin.u('uLens2Center').value.set(l2.b.cx, l2.b.cy);
       cin.u('uShadow2R').value = l2.b.rS;
@@ -481,6 +519,8 @@ async function boot() {
     const idx = director.index;
     if (idx !== lastCount) {
       lastCount = idx;
+      if (esperaEl && esperaEl === items.get(director.beats[idx].id).el && !director.fast) esperaT = setTimeout(fiEspera, director.beats[idx].beat.sola * 1000);
+      else fiEspera();
       photos.onBeat();
       presenter.update(idx);
       if (!ORBIT_BEATS.includes(director.beats[idx].id)) stopOrbit();

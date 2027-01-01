@@ -94,7 +94,7 @@ export function createBlackHole(engine, { ull } = {}) {
       const on = (P.disk > 0.001 || fons > 0.001 || P.lens > 0.5) && P.fade < 0.995 && mstate.real < 0.995;
       cobreix = on;
       // Acostament lent mentre s'explica com neix (temps real, no del timeline)
-      engine.rig.dolly = collapse.acosta;
+      if (collapse.acosta > 0) engine.rig.dolly = collapse.acosta;
       if (on || inside) {
         rc = forat.prepara(camera, W.B, GIR, P.fall);
         // Horitzó: quan la càmera el creua, tall sec del so
@@ -156,8 +156,8 @@ export function createBlackHole(engine, { ull } = {}) {
       posaAnell(r17, -9.4, a, e);
       posaAnell(r18, 9.4, a * (1 - suau(0, 0.5, k)), e);
       posaAnell(rSg, 9.4, a * suau(0.45, 1, k), e * 0.66);
-      ringAnchors[0].set(W.R.x - 9.4, W.R.y - 9.6 + 1.4 * k, W.R.z);
-      ringAnchors[1].set(W.R.x + 9.4, W.R.y - 9.6 + 1.4 * k, W.R.z);
+      ringAnchors[0].set(W.R.x - 9.4, W.R.y - 7.9 + 0.2 * k, W.R.z);
+      ringAnchors[1].set(W.R.x + 9.4, W.R.y - 7.9 + 0.2 * k, W.R.z);
     },
   };
 }

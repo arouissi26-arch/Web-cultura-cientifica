@@ -59,7 +59,7 @@ function makePath(A, B) {
 // Tall a negre: el text entra quan la imatge torna, però sempre amb temps d'acabar d'aparèixer abans que el beat s'aturi
 const textTall = (start, end, dur) => Math.max(start + dur * 0.4, Math.min(start + dur * 0.62, end - 1.95));
 
-export function createDirector({ engine, P, items, audio, moments, onBeatChange, onSegStart, onDepart, onCall, reducedMotion, hooks = [] }) {
+export function createDirector({ engine, P, items, audio, moments, onBeatChange, onSegStart, onDepart, onFast, onCall, reducedMotion, hooks = [] }) {
   const rig = engine.rig;
   const tl = gsap.timeline({ paused: true });
   const beats = [];
@@ -277,6 +277,7 @@ export function createDirector({ engine, P, items, audio, moments, onBeatChange,
     tween?.kill();
     head.t = tl.time();
     fast = isFast;
+    if (isFast) onFast?.();
     navigating = true;
     tween = gsap.to(head, {
       t: target,

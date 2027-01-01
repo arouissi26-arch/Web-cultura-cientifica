@@ -156,7 +156,7 @@ export const BEATS = [
     say: 'El 2023, el telescopi James Webb hi va trobar diòxid de carboni, en una zona de gel jove. Com se sap des de tan lluny? Obrint la llum en colors. Cada molècula se\'n menja uns de concrets: és la seva empremta dactilar. Que hi ha CO₂ és un fet. Que el carboni vingui de l\'oceà de sota, de moment, una hipòtesi.',
   },
   {
-    id: 'encelad', chapter: 0, layout: 'line', pla: 'compara', pos: 'tl', who: FERNANDO, mut: 2,
+    id: 'encelad', chapter: 0, layout: 'line', pla: 'peu', pos: 'bl', who: FERNANDO, mut: 2,
     kicker: 'Encèlad, lluna de Saturn',
     big: 'Es balanceja massa: hi ha un oceà.',
     claims: [
@@ -168,7 +168,7 @@ export const BEATS = [
     say: 'Ara, cap a Saturn. Aquesta boleta és Encèlad: cinc-cents quilòmetres de punta a punta, com de Barcelona a Madrid. La sonda Cassini va veure que, mentre gira, es balanceja massa. Si el gel estigués enganxat a la roca, gairebé no es mouria. Només quadra si la closca sura sobre un oceà. Aquí sí: fet provat.',
   },
   {
-    id: 'gueisers', chapter: 0, layout: 'line', pla: 'sang', pos: 'bl', who: FERNANDO, mut: 7,
+    id: 'gueisers', chapter: 0, sola: 2.5, layout: 'line', pla: 'sang', pos: 'bl', who: FERNANDO, mut: 7,
     kicker: 'Pol sud d\'Encèlad',
     big: 'Dispara el seu oceà a l\'espai.',
     claims: [
@@ -242,7 +242,7 @@ export const BEATS = [
     say: 'I si pogués tremolar l\'espai mateix? Com ho notaríem?',
   },
   {
-    id: 'espaitemps', chapter: 1, layout: 'line', pla: 'escala', pos: 'bl', who: LUCAS, mut: 1,
+    id: 'espaitemps', chapter: 1, layout: 'line', pla: 'escala', pos: 'br', who: LUCAS, mut: 1,
     kicker: 'Albert Einstein, 1915–1916',
     big: 'La massa corba l\'espai-temps.',
     claims: [
@@ -279,7 +279,7 @@ export const BEATS = [
     say: 'Per notar-les de debò hi ha LIGO. Un làser es parteix en dos, recorre braços de quatre quilòmetres, rebota als miralls i torna. Quan les dues llums es troben, s\'anul·len: al detector, foscor. Però si passa una ona gravitacional, un braç s\'allarga i l\'altre s\'escurça. Les llums ja no encaixen, i el detector s\'encén.',
   },
   {
-    id: 'fusio', chapter: 1, layout: 'line', pla: 'sang', pos: 'tl', who: LUCAS, mut: 14,
+    id: 'fusio', chapter: 1, sola: 6.6, layout: 'line', pla: 'sang', pos: 'tl', who: LUCAS, mut: 14,
     kicker: 'GW150914',
     big: '14 de setembre de 2015.',
     claims: [
@@ -354,7 +354,7 @@ export const BEATS = [
     sound: 'Sonificació de dades reals: ones de pressió del forat negre del cúmul de Perseu, pujades 57 i 58 octaves (NASA/CXC/SAO, K. Arcand, SYSTEM Sounds)',
   },
   {
-    id: 'que-es', chapter: 2, layout: 'line', pla: 'peu', pos: 'bl', who: AISSA, mut: 4,
+    id: 'que-es', chapter: 2, sola: 5.5, layout: 'line', pla: 'peu', pos: 'bl', who: AISSA, mut: 4,
     kicker: 'Què és un forat negre?',
     big: 'Ni la llum en pot sortir.',
     claims: [
@@ -366,7 +366,7 @@ export const BEATS = [
     say: 'És tanta massa en tan poc espai que ni la llum se n\'escapa. Els petits neixen així: una estrella enorme es queda sense combustible, el nucli cau sobre si mateix i la resta surt disparada. Al mig, queda el forat. {{Per fer-ne un amb la Terra, l\'hauríem d\'esprémer fins a una bola de dos centímetres.}}',
   },
   {
-    id: 'disc', chapter: 2, layout: 'line', pla: 'sang', pos: 'tl', who: AISSA, mut: 6,
+    id: 'disc', chapter: 2, sola: 2.2, layout: 'line', pla: 'sang', pos: 'tl', who: AISSA, mut: 6,
     kicker: 'El gas que hi gira',
     big: 'No es veu. El que l\'envolta, sí.',
     claims: [
@@ -378,7 +378,7 @@ export const BEATS = [
     say: '(Deixeu uns segons la imatge sola.) El forat no es veu: es veu el gas que hi dona voltes, roent. El disc és pla. L\'arc de dalt és la part de darrere: la llum fa la corba i ens arriba per sobre. (Si voleu, premeu O i gireu-lo amb el ratolí.)',
   },
   {
-    id: 'caiguda', chapter: 2, layout: 'line', pla: 'sang', pos: 'tl', who: AISSA, mut: 11,
+    id: 'caiguda', chapter: 2, sola: 1.2, layout: 'line', pla: 'sang', pos: 'tl', who: AISSA, mut: 11,
     kicker: 'Hem creuat l\'horitzó de successos',
     big: 'D\'aquí ja no se surt.',
     claims: [
@@ -409,7 +409,7 @@ export const BEATS = [
     say: 'I la foto? Caldria una antena com tota la Terra. Solució: moltes alhora, de Granada a Hawaii. Cada parella omple un tros de la imatge, i la Terra, girant, n\'omple més. Amb aquesta vista, des de París llegiríeu un diari a Nova York.',
   },
   {
-    id: 'm87', chapter: 2, layout: 'line', pla: 'peu', pos: 'bl', who: AISSA, mut: 3,
+    id: 'm87', chapter: 2, sola: 1.5, layout: 'line', pla: 'peu', pos: 'bl', who: AISSA, mut: 3,
     kicker: 'M87*, 10 d\'abril de 2019',
     big: 'La primera imatge d\'un forat negre.',
     claims: [
@@ -463,12 +463,13 @@ export const BEATS = [
   // ── CAPÍTOL 4 ───────────────────────────────────────────
   {
     id: 'c4', chapter: 3, layout: 'card', who: ARAM, mut: 2,
-    img: { k: 'sim', t: 'Recreació d\'un camp profund' },
+    img: { k: 'real', t: 'James Webb, camp profund JADES. Infraroig' },
+    cartell: 'jades-0',
     so: { t: 'Cop de la portada, greu i llunyà', s: 2 },
     say: 'Què fas quan un telescopi troba una cosa que no surt a cap llibre? Us en porto quatre.',
   },
   {
-    id: 'frb', chapter: 3, layout: 'line', pla: 'peu', pos: 'tl', who: ARAM, mut: 8,
+    id: 'frb', chapter: 3, layout: 'line', pla: 'dada', pos: 'tl', who: ARAM, mut: 8,
     kicker: 'FRB: esclats ràpids de ràdio',
     big: 'Un flaix de mil·lisegons.',
     claims: [
@@ -551,7 +552,7 @@ export const BEATS = [
     say: 'El James Webb ha refutat el Big Bang? Fals. Sí que hi ha més galàxies brillants de les que s\'esperaven. Però algunes semblaven massa grans perquè la llum del seu forat negre enganyava. El que es revisa és com de pressa van néixer.',
   },
   {
-    id: 'orc', chapter: 3, layout: 'line', pla: 'peu', pos: 'tl', who: ARAM, mut: 2,
+    id: 'orc', chapter: 3, sola: 1.2, layout: 'line', pla: 'peu', pos: 'tl', who: ARAM, mut: 2,
     kicker: 'ORC: cercles de ràdio estranys',
     big: 'Semblen anells. Són bombolles?',
     claims: [

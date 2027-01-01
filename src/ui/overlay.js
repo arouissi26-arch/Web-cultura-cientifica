@@ -20,7 +20,7 @@ export function buildOverlay(stage, calloutLayer) {
   const map = new Map();
 
   for (const b of BEATS) {
-    const el = h('section', `beat beat--${b.layout} beat-${b.id}${b.pos ? ` beat--pos-${b.pos}` : ''}${b.media?.length ? ' has-media' : ''}`);
+    const el = h('section', `beat beat--${b.layout} beat-${b.id}${b.pos ? ` beat--pos-${b.pos}` : ''}${b.pla ? ` pla-${b.pla}` : ''}${b.media?.length ? ' has-media' : ''}`);
     el.dataset.id = b.id;
     const parts = {};
 
@@ -141,7 +141,6 @@ export function splitAll(map) {
     if (beat.layout === 'title') {
       parts.split = SplitText.create(parts.big, { type: 'chars', charsClass: 'char' });
     } else {
-      if (parts.kicker && beat.layout !== 'myth') parts.kickerSplit = SplitText.create(parts.kicker, { type: 'chars' });
       if (parts.big && beat.layout !== 'myth' && beat.layout !== 'legend') parts.bigSplit = SplitText.create(parts.big, { type: 'words', mask: 'words' });
     }
     if (beat.layout === 'outro') parts.qSplit = SplitText.create(parts.q, { type: 'chars' });
@@ -190,8 +189,8 @@ export function addIn(tl, item, at, dur = 1.6) {
     case 'title':
       break;
     default: {
-      if (parts.kickerSplit) {
-        tl.fromTo(parts.kickerSplit.chars, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.05, stagger: { each: 0.016 * k, from: 'random' }, ease: 'none' }, at);
+      if (parts.kicker) {
+        tl.fromTo(parts.kicker, { autoAlpha: 0, x: -14 }, { autoAlpha: 1, x: 0, duration: 0.55 * k, ease: 'power3.out' }, at);
       }
       if (parts.bigSplit) {
         tl.fromTo(parts.bigSplit.words, { yPercent: 115 }, { yPercent: 0, duration: 0.95 * k, stagger: 0.05 * k, ease: 'expo.out' }, at + 0.1 * k);

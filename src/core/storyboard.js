@@ -45,6 +45,7 @@ export const P0 = {
   ring: 0,
   sgra: 0,
   mw: 1, // Via Làctia darrere del forat negre
+  ona: 0, // ones més altes i juntes (portada del capítol 2)
   solf: 0, // el Sol, canviat per un forat negre
   frb: 0,
   deep: 0,
@@ -89,20 +90,20 @@ export const STORY = {
   // ── Capítol 1 ──
   c1: {
     dur: 5.6, card: true, calls: [[0.5, 'portada-1']],
-    cam: { via: [18, 4, 80], p: [10, -2, 45], l: [0, 0, 0], fov: 40, s: [0.5, 0.34] },
+    cam: { via: [18, 4, 80], p: [9.2, -2.4, 30], l: [0, 0, 0], fov: 40, s: [0.5, 0.44] },
     params: { dim: 0, bloom: 0.06, chroma: 0, sat: 0, ti: 0 },
   },
   // De lluny i amb teleobjectiu, com la Galileo: així el disc es veu igual que a la foto
   europa: { dur: 3.0, cam: { p: [-39.6, 4.5, 63.5], l: [0, 0, 0], fov: 10.6, s: [0.45, 0] }, params: { euFoto: 1, jup: 0, sat: 0, ti: 0, skyI: 0.4 } },
   'europa-tall': {
     dur: 3.8,
-    cam: { p: [19.6, 4.4, 16.2], l: [0, 0, 0], fov: 40, s: [0.26, 0] },
+    cam: { p: [19.6, 4.4, 16.2], l: [0, 0, 0], fov: 40, s: [0.2, 0] },
     params: { europaCut: 1, euFoto: 0, skyI: 1, satEn: 1 },
   },
   // Per què no es glaça: Europa davant, Júpiter darrere; l'esfera s'estira cap a Júpiter (exagerat)
   marees: {
     dur: 4.0, ease: 'power2.inOut',
-    cam: { p: [36, 1.6, 21], l: [-2, -0.75, 3], fov: 46, s: [0.12, 0.1] },
+    cam: { p: [36, 1.6, 21], l: [-2, -0.75, 3], fov: 37, s: [-0.1, 0.2] },
     params: { europaCut: 0, tide: 1, jup: 1, io: 1, euTara: 1 },
   },
   'europa-co2': {
@@ -112,7 +113,7 @@ export const STORY = {
   },
   encelad: {
     dur: 5.2, ease: 'expo.inOut',
-    cam: { via: at(W.EN, 40, 14, 120), p: at(W.EN, -2.2, 1.15, 16.6), l: W.EN.toArray(), fov: 38, s: [0.63, 0.04] },
+    cam: { via: at(W.EN, 40, 14, 120), p: at(W.EN, -2.2, 1.15, 16.6), l: W.EN.toArray(), fov: 38, s: [0.3, 0.3] },
     params: { sat: 1, co2: 0, enDos: 1 },
   },
   gueisers: {
@@ -122,13 +123,13 @@ export const STORY = {
   },
   'mite-vida': {
     dur: 2.6,
-    cam: { p: at(W.EN, 4, -1.2, 19), l: at(W.EN, 0, -2.4, 0), fov: 40 },
-    params: { dim: DIM },
+    cam: { p: at(W.EN, 4, -1.6, 15), l: at(W.EN, 0, -2.0, 0), fov: 40, s: [-0.42, 0] },
+    params: { dim: 0.12 },
   },
   // Descens a Tità: de lluny, a través de la boira, fins a tocar l'atmosfera (com la Huygens el 2005)
   tita: {
     dur: 6.0, ease: 'power2.inOut',
-    cam: { via: at(W.TI, 18, 7, 36), p: at(W.TI, 1.5, 3.0, 31), l: W.TI.toArray(), fov: 40, s: [0.44, 0] },
+    cam: { via: at(W.TI, 18, 7, 36), p: at(W.TI, 1.5, 3.0, 21), l: W.TI.toArray(), fov: 40, s: [0.62, -0.12] },
     params: { geyser: 0, pal: 1, skyI: 0.9, dim: 0, ti: 1, tiIR: 1 },
   },
   // La Huygens: es deixa anar, baixa amb el paracaigudes i toca terra. Acaba amb l'enquadrament de la foto real
@@ -136,7 +137,7 @@ export const STORY = {
     dur: 13, seg: 'descent', ease: 'none',
     cam: {
       shots: [
-        { at: 0, p0: at(W.TI, 1.5, 3.0, 31), p1: at(W.TI, 1.3, 2.7, 27.5), l0: W.TI.toArray(), f0: 40, f1: 36, s: [0.44, 0], ease: 'power1.inOut' },
+        { at: 0, p0: at(W.TI, 1.5, 3.0, 21), p1: at(W.TI, 1.3, 2.7, 17.5), l0: W.TI.toArray(), f0: 40, f1: 36, s: [0.62, -0.12], ease: 'power1.in' },
         { at: 0.3, p0: at(W.HU, 3.2, 298.4, 14.2), p1: at(W.HU, 5.2, 299.2, 12.2), l0: at(W.HU, 0, 304.6, 0), l1: at(W.HU, 0, 304.2, 0), f0: 58, s: [0.4, 0], ease: 'none' },
         { at: 0.62, p0: at(W.HU, -4, 190, 46), p1: HU_CAM.p, l0: at(W.HU, 0, 0, -30), l1: HU_CAM.l, f0: 58, f1: HU_FOV, s: [0.42, 0], ease: 'expo.out' },
       ],
@@ -156,11 +157,11 @@ export const STORY = {
   // ── Capítol 2 ──
   c2: {
     dur: 6.2, card: true, calls: [[0.5, 'portada-2']],
-    cam: { via: at(W.G, 0, 90, 320), p: at(W.G, 0, 42, 120), l: at(W.G, 0, 0, -30), fov: 42 },
-    params: { pal: 2, grid: 1, skyI: 0.7, earth: 0, bloom: 1.1, chroma: 0.3 },
+    cam: { via: at(W.G, 0, 90, 320), p: at(W.G, 8, 23, 74), l: at(W.G, 0, 0, 0), fov: 40, s: [0.12, 0.36] },
+    params: { pal: 2, grid: 1, ona: 1, skyI: 1, stars: 1, earth: 0, bloom: 0.5, chroma: 0.1 },
     hazeOut: true,
   },
-  espaitemps: { dur: 3.2, cam: { p: at(W.G, 0, 24, 58), l: at(W.G, 0, -5, 0), fov: 42, s: [0.4, 0] } },
+  espaitemps: { dur: 3.2, cam: { p: at(W.G, -14, 17, 40), l: at(W.G, 0, -4, 0), fov: 44, s: [-0.36, 0.1] }, params: { ona: 0 } },
   hulse: {
     dur: 3.0, so: ['pulsar'], cam: { p: at(W.G, 26, 14, 52), l: W.G.toArray(), fov: 42, s: [0.4, 0] },
     params: { ns: 1, skyI: 0.8 },
@@ -183,10 +184,10 @@ export const STORY = {
   },
   fusio: {
     dur: 3.4,
-    cam: { p: at(W.G, 0, 40, 52), l: at(W.G, 0, -7, 0), fov: 46, s: [0.42, 0.42] },
-    params: { ifo: 0, li: 0, grid: 1, chirp: 1, bloom: 1.1, skyI: 0.7, stars: 1, chroma: 0.3 },
+    cam: { p: at(W.G, 0, 23, 52), l: at(W.G, 0, -5, 0), fov: 44, s: [0.42, 0.34] },
+    params: { ifo: 0, li: 0, grid: 1, chirp: 1, bloom: 0.5, skyI: 1.1, stars: 1, chroma: 0.1 },
   },
-  dades: { dur: 2.6, cam: { p: at(W.G, -24, 20, 52), l: at(W.G, 16, -6, 0), fov: 44 }, params: { dim: 0.5 } },
+  dades: { dur: 2.6, cam: { p: at(W.G, -4, 15, 40), l: at(W.G, 120, 0, -20), fov: 44, s: [0, 0] }, params: { dim: 0.35 } },
   gw170817: {
     dur: 4.0, jump: true, fadeIn: true,
     cam: { p: at(W.KN, 2.6, 4.4, 20), l: W.KN.toArray(), fov: 42, s: [0.42, 0] },
@@ -218,7 +219,7 @@ export const STORY = {
   // Què és: encara sense disc, ens acostem una mica a l'estrella deformada
   'que-es': {
     dur: 4.0, ease: 'power1.inOut',
-    cam: { p: at(W.B, 0, 3.0, 120), l: W.B.toArray(), fov: 34, s: [0.42, 0] },
+    cam: { p: at(W.B, 0, 3.0, 120), l: W.B.toArray(), fov: 34, s: [0, 0.26] },
     params: { bgStar: 0, estel: 1, mw: 0.25, stars: 0.6 },
   },
   // El disc s'encén i hi arribem a poc a poc: un sol arc, de dalt fins gairebé a ras del disc
@@ -258,29 +259,29 @@ export const STORY = {
   },
   m87: {
     dur: 4.2, jump: true,
-    cam: { p: at(W.B, 0, 26.5, 8.1), l: W.B.toArray(), fov: 34, s: [0.34, 0] },
+    cam: { p: at(W.B, 0, 31, 9.5), l: W.B.toArray(), fov: 36, s: [0, 0.24] },
     params: { eht: 0, face: 1, disk: 1, lens: 1, mw: 0.35, stars: 0.5, chroma: 0, bgStar: 0, bloom: 0 },
     fadeIn: true,
   },
   // De la imatge de M87* surten les dues: 2017 i 2018, l'una al costat de l'altra
   'eht-avui': {
     dur: 3.6, jump: true, fadeIn: true,
-    cam: { p: at(W.R, 0, 0, 38), l: W.R.toArray(), fov: 36, s: [0, -0.06] },
+    cam: { p: at(W.R, 0, 0, 38), l: W.R.toArray(), fov: 36, s: [0, 0.03] },
     params: { ring: 1, sgra: 0, disk: 0, lens: 0, face: 0, skyI: 0.05, stars: 0.3 },
   },
   // L'anell de 2018 es fon i, al mateix lloc, surt el del centre de la nostra galàxia
-  sgra: { dur: 3.6, ease: 'power2.inOut', cam: { p: at(W.R, 0, 0, 40), l: W.R.toArray(), fov: 36, s: [0, -0.06] }, params: { sgra: 1 } },
+  sgra: { dur: 3.6, ease: 'power2.inOut', cam: { p: at(W.R, 0, 0, 39), l: W.R.toArray(), fov: 36, s: [0, 0.03] }, params: { sgra: 1 } },
   'mites-fn': {
     dur: 3.6, jump: true, fadeIn: true,
-    cam: { p: at(W.SF, 4, 15, 34), l: at(W.SF, 0, 0, 0), fov: 42, s: [0.36, -0.05] },
-    params: { ring: 0, sgra: 0, solf: 1, stars: 0.9, skyI: 0.3, bloom: 0.25 },
+    cam: { p: at(W.SF, 4, 13, 31), l: at(W.SF, 0, 0, 0), fov: 42, s: [0.5, -0.02] },
+    params: { ring: 0, sgra: 0, solf: 1, stars: 1, skyI: 1.2, bloom: 0.25 },
   },
 
   // ── Capítol 4 ──
   c4: {
     dur: 6.2, card: true, calls: [[0.5, 'portada-4']],
     cam: { via: at(W.D, 0, 10, 760), p: at(W.D, 0, 0, 260), l: W.D.toArray(), fov: 42 },
-    params: { solf: 0, deep: 1, pal: 4, skyI: 0.25, stars: 0.8, grain: 1, bloom: 1.1 },
+    params: { solf: 0, deep: 0.6, pal: 4, skyI: 0.25, stars: 0.8, grain: 1, bloom: 1.1 },
   },
   // El pols travessa el gas i en surt separat, al mateix temps que el gràfic i el so
   frb: {
@@ -291,7 +292,7 @@ export const STORY = {
   },
   magnetar: {
     dur: 3.0, jump: true, fadeIn: true,
-    cam: { p: at(W.MG, 0, 1.5, 24), l: W.MG.toArray(), fov: 40, s: [0.5, 0] },
+    cam: { p: at(W.MG, 0, 1.5, 15), l: W.MG.toArray(), fov: 40, s: [0.56, 0] },
     params: { frb: 0, mag: 1, bloom: 0.6 },
   },
   // Primer, només el senyal. Després s'encén el llum… i és el microones de la cuina
@@ -315,7 +316,7 @@ export const STORY = {
   'lrd-mites': { dur: 2.2, cam: { p: at(W.D, 0, 0, 29), l: at(W.D, 0, 0, -200), fov: 46, s: [0.36, 0.06] }, params: { dim: DIM } },
   orc: {
     dur: 3.6, jump: true, fadeIn: true,
-    cam: { p: at(W.OR, 0, 2, 34), l: W.OR.toArray(), fov: 46, s: [0.42, 0] },
+    cam: { p: at(W.OR, 0, 2, 34), l: W.OR.toArray(), fov: 46, s: [0, 0.24] },
     params: { orc: 1, dim: 0, lrd: 0, lrdb: 0, deep: 0.5, bloom: 0.4, chroma: 0.05 },
   },
   // ── Final: fins a la vora i tornada ──

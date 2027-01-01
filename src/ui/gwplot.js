@@ -91,6 +91,10 @@ export function createGwPlot(canvas) {
 
   function draw(s = st) {
     Object.assign(st, s);
+    if (canvas.classList.contains('gran') !== (st.mode === 'dades')) { // a «dades», el gràfic és el protagonista
+      canvas.classList.toggle('gran', st.mode === 'dades');
+      size();
+    }
     ctx.clearRect(0, 0, W, H);
     const x0 = 3.4 * U() * dpr; // hi cap mitja marca de l'eix («0,25 s») sense tallar-se
     const x1 = W - 3.4 * U() * dpr;

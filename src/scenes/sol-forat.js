@@ -9,7 +9,7 @@ import { mapesTerra } from './terra.js';
 //  exactament la mateixa volta (la gravetat de lluny només depèn de la massa), però a les fosques.
 //  Mides exagerades: un forat d'una massa solar fa 6 km d'ample; aquí no es veuria.
 // ─────────────────────────────────────────────────────────────
-const RO = 13, T_VOLTA = 26, CANVI = 5.5;
+const RO = 10.5, T_VOLTA = 26, CANVI = 5.5;
 export function createSolForat(engine) {
   const g = new THREE.Group();
   g.position.copy(W.SF);
@@ -26,7 +26,7 @@ export function createSolForat(engine) {
       ${NOISE}
       uniform float uT; uniform float uK; uniform float uS; varying vec2 vQ;
       void main(){
-        float r = length(vQ), R = mix(0.62, 2.9, uS), px = fwidth(r);
+        float r = length(vQ), R = mix(0.85, 2.9, uS), px = fwidth(r);
         vec3 c = vec3(0.0); float al = 0.0;
         if (r < R) {
           float z = sqrt(max(1.0 - r * r / (R * R), 0.0)); vec3 n = vec3(vQ / R, z);
@@ -49,14 +49,14 @@ export function createSolForat(engine) {
   g.add(astre);
   // Òrbita: cinta fina, més viva per on la Terra acaba de passar
   const UF = { value: 0 };
-  const o = new THREE.Mesh(new THREE.RingGeometry(RO - 0.035, RO + 0.035, 256, 1), new THREE.ShaderMaterial({
+  const o = new THREE.Mesh(new THREE.RingGeometry(RO - 0.075, RO + 0.075, 256, 1), new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uK: UK, uF: UF },
     vertexShader: 'varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: 'uniform float uK; uniform float uF; varying vec2 vP; void main(){ float d = fract((uF - atan(vP.y, vP.x)) / 6.2831853); gl_FragColor = vec4(vec3(0.5, 0.74, 1.0) * (0.20 + 0.95 * exp(-d * 5.0)) * uK, 1.0); }',
+    fragmentShader: 'uniform float uK; uniform float uF; varying vec2 vP; void main(){ float d = fract((uF - atan(vP.y, vP.x)) / 6.2831853); gl_FragColor = vec4(vec3(0.5, 0.74, 1.0) * (0.34 + 1.5 * exp(-d * 4.0)) * uK, 1.0); }',
   }));
   o.rotation.x = -Math.PI / 2;
   pla.add(o);
-  const terra = new THREE.Mesh(new THREE.SphereGeometry(1.05, 48, 32), new THREE.ShaderMaterial({
+  const terra = new THREE.Mesh(new THREE.SphereGeometry(1.3, 48, 32), new THREE.ShaderMaterial({
     uniforms: { uDia: { value: mapesTerra().dia }, uCapes: { value: mapesTerra().capes }, uL: { value: new THREE.Vector3() }, uK: UK, uS: US },
     vertexShader: 'varying vec2 vUv; varying vec3 vN; varying vec3 vV; void main(){ vUv = uv; vec4 w = modelMatrix * vec4(position, 1.0); vN = normalize(mat3(modelMatrix) * normal); vV = normalize(cameraPosition - w.xyz); gl_Position = projectionMatrix * viewMatrix * w; }',
     fragmentShader: /* glsl */ `
@@ -66,7 +66,7 @@ export function createSolForat(engine) {
         d = mix(d, vec3(0.85), cp.r * 0.75);
         float l = smoothstep(-0.08, 0.9, dot(vN, uL)), f = pow(1.0 - max(dot(vN, vV), 0.0), 3.0);
         vec3 c = d * l * 2.3 * uS + vec3(0.25, 0.5, 1.0) * f * l * 0.9 * uS;
-        c += d * vec3(0.10, 0.13, 0.2) + vec3(0.16, 0.24, 0.42) * f * 0.55; // llum de les estrelles (exagerada, perquè no desaparegui)
+        c += d * vec3(0.34, 0.44, 0.66) + vec3(0.20, 0.32, 0.62) * f * 0.9; // llum de les estrelles (exagerada, perquè no desaparegui)
         gl_FragColor = vec4(c * uK, 1.0);
       }`,
   }));

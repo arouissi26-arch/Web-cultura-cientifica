@@ -453,6 +453,7 @@ button { font: inherit; color: inherit; }
   pointer-events: none;
   opacity: 0;
 }
+#chirp.gran { width: 51vw; height: 64vh; bottom: 14vh; }
 
 /* ── Flaix i cortina ───────────────────────────────────────── */
 #flash,
@@ -1032,15 +1033,44 @@ body.photo-zoom #kindtag { opacity: 0 !important; }
 .claims--myth { margin: 1.6em auto 0; max-width: 40ch; text-align: left; }
 .myth .t-src { text-align: center; }
 
-/* Els dos mites de les ones: el text a l'esquerra i la prova a la dreta */
-.beat-peryton .myth,
-.beat-mites-ones .myth { left: calc(var(--pad) - 3.5rem); transform: translateY(-50%); width: 47vw; text-align: left; }
-.beat-peryton .myth__kicker,
-.beat-mites-ones .myth__kicker { margin-left: 0; }
-.beat-peryton .claims--myth,
-.beat-mites-ones .claims--myth { margin-left: 0; }
-.beat-peryton .myth .t-src,
-.beat-mites-ones .myth .t-src { text-align: left; }
+/* Els mites: el text a un costat i la prova a l'altre */
+.beat--myth .myth { left: calc(var(--pad) - 3.5rem); transform: translateY(-50%); width: 47vw; text-align: left; }
+.beat--myth .myth__kicker, .beat--myth .claims--myth { margin-left: 0; }
+.beat--myth .myth .t-src { text-align: left; }
+.beat-mite-vida .myth { left: auto; right: calc(var(--pad) - 1rem); width: 45vw; }
+
+/* ══ Tipus de pla (PER-QUE.md, «Composició»). Mai més de dos d'iguals seguits ══ */
+/* A sang: la imatge omple la pantalla i el titular és gran */
+.pla-sang .t-line { font-size: calc(4.5 * var(--u)); max-width: 15ch; }
+/* Dada: el titular és la xifra */
+.pla-dada .t-line { font-size: calc(4.9 * var(--u)); max-width: 12ch; }
+/* Peu: l'objecte, centrat i a dalt; el text, a sota, en una banda */
+.pla-peu.beat--line .block {
+  left: var(--pad); right: var(--pad); top: auto; bottom: 8.5vh; width: auto;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); column-gap: 5vw; align-items: start;
+}
+.pla-peu .t-kicker, .pla-peu .t-line { grid-column: 1; }
+.pla-peu .t-kicker { align-self: end; }
+.pla-peu .claims { grid-column: 2; grid-row: 1 / 4; margin: 0; max-width: none; align-self: center; }
+.pla-peu .t-src { grid-column: 1; margin-top: 0.9em; }
+.pla-peu.beat--line::before { background: linear-gradient(0deg, rgba(0, 0, 0, 0.88), rgba(0, 0, 0, 0.66) 27vh, transparent 46vh); }
+/* Text a la dreta: la imatge mana a l'esquerra */
+.pos-br { right: var(--pad); bottom: 11vh; }
+.pos-tr { right: var(--pad); top: 19vh; }
+.beat--pos-br::before, .beat--pos-tr::before { background: linear-gradient(270deg, rgba(0, 0, 0, 0.78), rgba(0, 0, 0, 0.62) 34vw, transparent 50vw); }
+
+/* Portada amb una foto real a sang */
+.cartell { position: absolute; inset: 0; overflow: hidden; visibility: hidden; opacity: 0; }
+.cartell img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; will-change: transform; filter: brightness(1.25) contrast(1.08) saturate(1.15); }
+.cartell::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0, 0, 0, 0.62), rgba(0, 0, 0, 0.12) 46vw, transparent 60vw), linear-gradient(0deg, rgba(0, 0, 0, 0.86), rgba(0, 0, 0, 0.5) 34vh, transparent 62vh); }
+.cartell__cred { position: absolute; right: 2vw; bottom: 1.6vh; z-index: 1; font-size: calc(1.1 * var(--u)); color: #aab6bf; }
+
+/* Primer la imatge, sola; el text arriba quan l'escena ja ha parlat (beat.sola, en segons) */
+.beat .block { transition: opacity 0.7s ease; }
+.beat.espera .block { opacity: 0 !important; transition: none; }
+.beat.espera::before { opacity: 0; }
+.beat::before { transition: opacity 0.9s ease; }
+body[data-espera='fusio'] #chirp { visibility: hidden; }
 
 /* ══ Barrid recreació ↔ imatge real ══════════════════════════ */
 #wipes { position: fixed; inset: 0; z-index: 9; pointer-events: none; }
@@ -1190,6 +1220,7 @@ body.photo-zoom #kindtag { opacity: 0 !important; }
 .pale__cred { color: #c9d2d8; }
 .m87real {
   position: absolute;
+  max-width: none; /* la foto fa més que la pantalla: si es limita, l'anell es descentra */
   -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent 98%);
   mask-image: radial-gradient(closest-side, #000 55%, transparent 98%);
   visibility: hidden;
@@ -1197,6 +1228,9 @@ body.photo-zoom #kindtag { opacity: 0 !important; }
   mix-blend-mode: screen;
 }
 .beat-eht .block { max-width: 34vw; }
+.beat-dades .block { max-width: 38vw; }
+.beat-dades .claims { max-width: 30ch; }
+.compare .block { grid-template-columns: auto minmax(0, 46ch) !important; }
 /* EHT: la imatge que surt i el mirall que s'omple */
 .ull { position: absolute; right: 3.4vw; top: 50%; transform: translateY(-50%); display: grid; justify-items: center; gap: calc(2 * var(--u)); }
 .ull figure { margin: 0; text-align: center; }
@@ -1219,10 +1253,6 @@ body.photo-zoom #kindtag { opacity: 0 !important; }
 .frbplot figcaption { display: none; } /* ja ho diu l'etiqueta de dalt */
 
 /* Mite amb foto al costat: el bloc va a l'esquerra */
-.beat--myth.has-media .myth { left: calc(var(--pad) - 3.5rem); transform: translateY(-50%); width: 47vw; text-align: left; }
-.beat--myth.has-media .myth__kicker { margin-left: 0; }
-.beat--myth.has-media .myth .t-src { text-align: left; }
-.beat--myth.has-media .claims--myth { margin-left: 0; }
 
 .moment.is-after .wipe__mark,
 .moment.is-after .wipe__lab { opacity: 0 !important; visibility: hidden !important; }

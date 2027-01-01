@@ -95,7 +95,7 @@ export function createEngine(canvas, { reducedMotion = false, tier, noShake = fa
   // ── Rig de càmera ─────────────────────────────────────────
   // El timeline anima aquest objecte; cada frame se li suma una respiració (molt) suau.
   // trauma (0–1): el temblor ∝ trauma², soroll suau de 2–12 Hz, sobretot rotació.
-  const rig = { x: 0, y: 0, z: 0, tx: 0, ty: 0, tz: -1, fov: 40, sx: 0, sy: 0, roll: 0, shake: 0, trauma: 0, sceneTrauma: 0, breathe: 1, dolly: 0 };
+  const rig = { x: 0, y: 0, z: 0, tx: 0, ty: 0, tz: -1, fov: 40, sx: 0, sy: 0, roll: 0, shake: 0, trauma: 0, sceneTrauma: 0, breathe: 1, dolly: 0, ox: 0, oy: 0 }; // ox, oy: desplaçament òptic extra, en temps real
   const shakeOff = reducedMotion || noShake;
   let copK = 0; // força del cop (0–1): engine.kick() el dispara i s'apaga sol. No depèn de l'àudio
   const look = new THREE.Vector3();
@@ -139,10 +139,11 @@ export function createEngine(canvas, { reducedMotion = false, tier, noShake = fa
     const fov = fitFov(rig.fov, camera.aspect);
     // Desplaçament òptic (com un objectiu descentrable): el que mirem surt a (sx, sy) de la
     // pantalla en lloc del centre, sense girar la càmera. Així el text té sempre la seva meitat.
-    if (Math.abs(camera.fov - fov) > 0.001 || shifted.x !== rig.sx || shifted.y !== rig.sy) {
+    const sx = rig.sx + rig.ox, sy = rig.sy + rig.oy;
+    if (Math.abs(camera.fov - fov) > 0.001 || shifted.x !== sx || shifted.y !== sy) {
       camera.fov = fov;
-      shifted.x = rig.sx;
-      shifted.y = rig.sy;
+      shifted.x = sx;
+      shifted.y = sy;
       project();
     }
     // Velocitat suavitzada: alimenta el desenfocament radial

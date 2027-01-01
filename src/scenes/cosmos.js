@@ -38,7 +38,10 @@ export function createSky() {
         vec3 d = normalize(vD);
         vec2 uv = vec2(atan(-d.z, d.x) / 6.2831853, asin(clamp(d.y, -1.0, 1.0)) / 3.14159265 + 0.5);
         vec3 c = textureLod(uMap, uv, 0.0).rgb;
-        gl_FragColor = vec4(c * c * vec3(0.95, 0.97, 1.06) * 0.03 * uIntensity, 1.0);
+        // Corba amb contrast: el fons entre estrelles continua negre, la Via Làctia es veu en un projector
+        float l = dot(c, vec3(0.3, 0.5, 0.2)), m = smoothstep(0.10, 0.90, l);
+        vec3 col = mix(vec3(0.42, 0.55, 0.95), vec3(1.0, 0.86, 0.70), smoothstep(0.22, 0.7, l)) * m * m * 0.085 + vec3(0.0010, 0.0014, 0.0028);
+        gl_FragColor = vec4(col * uIntensity, 1.0);
       }
     `,
   });
@@ -96,7 +99,7 @@ export function createStars(count = N) {
         // Cap punt per sota d'1,6 px: les febles es veuen més tènues, no més petites (no parpellegen)
         float s = clamp(1.5 + 0.55 * sqrt(f), 1.6, 5.0);
         gl_PointSize = s * uPixel;
-        vC = aCol * min(f * 3.2 / (s * s), 1.6);
+        vC = aCol * min(f * 5.0 / (s * s), 2.2);
         vS = s;
       }
     `,
