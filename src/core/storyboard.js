@@ -169,7 +169,7 @@ export const STORY = {
   },
   // La càmera viatja amb la llum: làser, divisor, 4 km de tub, mirall, tornada i la L sencera
   ligo: {
-    dur: 15, seg: 'ligo', ease: 'none', jumpIn: true,
+    dur: 15, seg: 'ligo', ease: 'none', talla: 0.5, // el tall, tapat pel feix del púlsar (main.js)
     cam: {
       shots: [
         { at: 0, p0: at(W.LI, -6.2, 1.5, 4.6), p1: at(W.LI, -1.6, 0.75, 2.5), l0: at(W.LI, -3.9, 0, 0), l1: at(W.LI, 0.1, 0, 0), f0: 40, s: [0.3, 0], ease: 'power1.inOut' },
@@ -180,7 +180,7 @@ export const STORY = {
       p: at(W.LI, 14.5, 11.5, 19), l: at(W.LI, 2.4, 0, -0.6), fov: 40, s: [0.4, -0.2],
     },
     params: { li: 1 },
-    track: [{ at: 0, d: 0.002, p: { ifo: 1, ns: 0, dim: 0, grid: 0, bloom: 0.5, skyI: 0, stars: 0, chroma: 0.05 }, ease: 'none' }],
+    track: [{ at: 0.0325, d: 0.001, p: { ifo: 1, ns: 0, dim: 0, grid: 0, bloom: 0.5, skyI: 0, stars: 0, chroma: 0.05 }, ease: 'none' }],
   },
   fusio: {
     dur: 3.4,

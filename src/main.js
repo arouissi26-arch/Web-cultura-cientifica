@@ -31,6 +31,8 @@ import { createMoments } from './ui/moments.js';
 import { createPreloader } from './ui/preloader.js';
 import { createIntro } from './ui/intro.js';
 import { initCursor } from './ui/cursor.js';
+import { provaOrdinador } from './ui/prova.js';
+import { createReciclatge, memoria } from './core/memoria.js';
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const query = new URLSearchParams(location.search);
@@ -180,6 +182,14 @@ async function boot() {
   const capa = document.getElementById('wipes');
   let cartellObert = null;
   function cartells(tl, { b, start, dur }) {
+    // El feix del púlsar escombra la pantalla i, en passar, ja és el làser de LIGO
+    if (b.id === 'ligo' && !reducedMotion) {
+      const f = document.createElement('div');
+      f.className = 'feix';
+      capa.append(f);
+      tl.fromTo(f, { autoAlpha: 0, rotation: -96, yPercent: -50, xPercent: -50, x: '-22vw', scaleY: 0.5 }, { autoAlpha: 1, rotation: -14, x: 0, scaleY: 3.2, duration: 0.5, ease: 'power2.in' }, start);
+      tl.to(f, { autoAlpha: 0, rotation: 0, scaleY: 0.12, duration: 0.7, ease: 'power3.out' }, start + 0.5);
+    }
     if (cartellObert) {
       tl.to(cartellObert, { autoAlpha: 0, duration: dur * 0.3, ease: 'power2.in' }, start);
       cartellObert = null;
@@ -366,6 +376,8 @@ async function boot() {
     }
   }
 
+  let enProva = false;
+  const reciclatge = has3D ? createReciclatge({ renderer: engine.renderer, scenes, ranges: director.ranges, tot: director.beats.findIndex((b) => b.id === 'lrd') }) : null;
   let rellotge = performance.now();
   function onFrame(time) {
     const ara = performance.now(), dt = Math.min((ara - rellotge) / 1000, 0.1); // temps real; 0,1 s com a molt (un parón no fa saltar l'animació)
@@ -376,7 +388,8 @@ async function boot() {
       return;
     }
     const real = engine.mesura(!introOn && (!director.navigating || P.fade > 0.985 || P.cardDip > 0.985));
-    if (!introOn) safe.watch(engine.fps, real, engine.alMinim);
+    if (!director.navigating) reciclatge?.pas();
+    if (!introOn && !enProva) safe.watch(engine.fps, real, engine.alMinim);
     // Temblor: només on toca (fusió, caiguda, clímax final). Dins de l'horitzó, quietud total
     engine.rig.trauma = scenes.ch3.camR < 1 ? 0 : P.trauma;
     if (!scenes.ch2.group.visible) engine.rig.sceneTrauma = 0;
@@ -522,6 +535,7 @@ async function boot() {
       if (esperaEl && esperaEl === items.get(director.beats[idx].id).el && !director.fast) esperaT = setTimeout(fiEspera, director.beats[idx].beat.sola * 1000);
       else fiEspera();
       photos.onBeat();
+      reciclatge?.beat(idx);
       presenter.update(idx);
       if (!ORBIT_BEATS.includes(director.beats[idx].id)) stopOrbit();
       if (director.beats[idx].id === 'roll') fitRoll();
@@ -653,12 +667,12 @@ async function boot() {
       director.prev();
     } else if (k >= '1' && k <= '4') {
       director.chapter(Number(k) - 1);
-    } else if (k === 'Home') {
+    } else if (k === 'Home' || k === '0') { // els Chromebooks no tenen Inici ni Fi: 0 i 9 fan el mateix
       e.preventDefault();
       director.goTo(0, 'jump');
-    } else if (k === 'End') {
+    } else if (k === 'End' || k === '9') {
       e.preventDefault();
-      director.goTo(director.beats.length - 1, 'jump');
+      director.goTo(director.beats.findIndex((b) => b.id === 'outro'), 'jump');
     } else if (k === 'r' || k === 'R') {
       photos.toggleZoom(director.beats[director.index].id);
     } else if (k === 'Escape') {
@@ -667,12 +681,39 @@ async function boot() {
   }
 
   // ── Inici ────────────────────────────────────────────────
-  await pre.waitForStart({
+  // Amb ?gamma=… a l'adreça es torna a carregar amb una altra gamma (funciona també obrint el fitxer amb doble clic)
+  const recarrega = (c) => {
+    const q = new URLSearchParams(location.search);
+    for (const [k, v] of Object.entries(c)) v === null ? q.delete(k) : q.set(k, v);
+    const s = q.toString().replace(/=(?=&|$)/g, '');
+    location.href = location.href.split(/[?#]/)[0] + (s ? `?${s}` : '');
+  };
+  const tria = query.has('prova') ? 'prova' : await pre.waitForStart({
+    onSafe: () => safe.toggle(),
+    onSound: toggleSound,
+    onFs: toggleFs,
+    onLow: () => recarrega({ gamma: 'baixa', safe: null, prova: null }),
     onPresenter: () => {
       presentMode = true;
       return presenter.open(0);
     },
   });
+  if (tria === 'prova') {
+    enProva = true;
+    introOn = false;
+    document.body.classList.add('en-prova');
+    document.getElementById('preloader').style.display = 'none';
+    intro.destroy();
+    P.cardDip = 0;
+    director.enable();
+    const r = await provaOrdinador({ director, engine, scene: engine.scene, safe, audio, det, has3D, reinicia: () => recarrega({ prova: null }) });
+    if (query.has('debug')) window.__PROVA = r;
+    return;
+  }
+  // La pantalla no s'ha d'apagar mentre parlen (si el navegador ho permet)
+  const desperta = () => document.visibilityState === 'visible' && navigator.wakeLock?.request('screen').catch(() => {});
+  desperta();
+  document.addEventListener('visibilitychange', desperta);
   window.addEventListener('keydown', handleKey);
   canvas.addEventListener('click', () => !introOn && !orbit.on && director.next());
   document.getElementById('safe').addEventListener('click', () => !introOn && director.next());
@@ -696,7 +737,7 @@ async function boot() {
   director.enable();
 
   // Per a proves: window.__ULTIMA = { director, P }
-  if (query.has('debug')) window.__ULTIMA = { director, P, engine, audio, scenes, moments, anchors, safe, tier: det, compareCols };
+  if (query.has('debug')) window.__ULTIMA = { director, P, engine, audio, scenes, moments, anchors, safe, tier: det, compareCols, reciclatge, memoria: () => memoria(engine, engine.scene) };
 }
 
 boot().catch((err) => {

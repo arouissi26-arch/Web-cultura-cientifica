@@ -145,7 +145,7 @@ export const BEATS = [
   {
     id: 'europa-co2', chapter: 0, layout: 'line', pla: 'lateral', pos: 'bl', who: FERNANDO, mut: 1,
     kicker: 'Telescopi James Webb, 2023',
-    big: 'El Webb hi troba diòxid de carboni.',
+    big: 'Hi ha diòxid de carboni.',
     claims: [
       { l: 'fet', t: 'Cada molècula deixa la seva empremta en la llum.' },
       { l: 'hip', t: 'El carboni vindria de l\'oceà de sota.' },
@@ -334,10 +334,10 @@ export const BEATS = [
   {
     id: 'ones-avui', chapter: 1, layout: 'line', pla: 'dada', pos: 'bl', who: LUCAS, mut: 2.8,
     kicker: 'Catàleg de desembre de 2026',
-    big: 'La primera, el 2015. Ja en són 490.',
+    big: 'Ja en són 490.',
     claims: [
-      { l: 'fet', t: 'Senyals amb més d\'un 50 % de probabilitat de ser reals.' },
-      { l: 'hip', t: 'I un brunzit de fons, potser de forats negres gegants.' },
+      { l: 'fet', t: 'Més d\'un 50 % de probabilitat de ser reals.' },
+      { l: 'hip', t: 'El brunzit de fons: potser forats negres gegants.' },
     ],
     labels: ['La primera', 'La més gran'],
     src: 'LVK, GWTC-6.0, arXiv:2612.29073 (2026) · NANOGrav, ApJL 951, L8 (2023)',
@@ -428,9 +428,9 @@ export const BEATS = [
     id: 'eht-avui', chapter: 2, layout: 'compare', pla: 'compara', who: AISSA, mut: 2,
     big: 'Un any després, l\'anell hi torna a ser.',
     left: { name: 'Abril de 2017', lines: ['publicada el 2019'] },
-    right: { name: 'Abril de 2018', lines: ['publicada el 2024', 'imatge refeta el 2025, més nítida'] },
+    right: { name: 'Abril de 2018', lines: ['refeta el 2025'] },
     claims: [
-      { l: 'fet', t: 'Mateixa mida. El que canvia és la part brillant: el gas es mou.' },
+      { l: 'fet', t: 'Mateixa mida. Canvia la part brillant: el gas es mou.' },
     ],
     src: 'EHT, A&A 681, A79 (2024) · Dahale et al. (EHT), arXiv:2505.10333, CC BY 4.0',
     img: { k: 'dades', t: 'M87*, EHT. Color fals' },
@@ -513,7 +513,7 @@ export const BEATS = [
     big: 'Mirar lluny és mirar enrere.',
     claims: [
       { l: 'fet', t: 'Veiem les galàxies com eren fa milers de milions d\'anys.' },
-      { l: 'fet', t: 'L\'expansió de l\'espai n\'ha estirat la llum.' },
+      { l: 'fet', t: 'L\'expansió n\'ha estirat la llum.' },
     ],
     src: 'NASA, Webb FAQ · ESA/Webb',
     labels: ['Surt ultraviolada', 'Arriba infraroja'],

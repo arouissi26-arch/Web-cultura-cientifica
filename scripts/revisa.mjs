@@ -17,7 +17,7 @@ for (const b of BEATS) {
   if (ko) bad++;
   console.log(`${ko ? '✗' : ' '} ${b.id.padEnd(12)} ${String(w).padStart(2)} paraules · ${seals} segells`);
 }
-console.log(`\nTemps objectiu: ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`);
+console.log(`\nTemps objectiu: ${Math.floor(sec / 60)}:${(sec % 60).toFixed(1).padStart(4, '0')}`);
 if (bad) {
   console.error(`${bad} beats passen del límit (30 paraules, 2 segells).`);
   process.exit(1);

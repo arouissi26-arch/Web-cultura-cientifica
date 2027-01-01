@@ -78,7 +78,7 @@ export function createDirector({ engine, P, items, audio, moments, onBeatChange,
       Object.assign(rig, camVals(s.cam));
     } else {
       const prev = items.get(BEATS[i - 1].id);
-      addOut(tl, prev, start, Math.min(0.7, dur * 0.25));
+      addOut(tl, prev, start, s.talla ? s.talla * 0.7 : Math.min(0.7, dur * 0.25));
       const ease = s.ease || 'power2.inOut';
 
       // Càmera
@@ -89,7 +89,7 @@ export function createDirector({ engine, P, items, audio, moments, onBeatChange,
         const v = new THREE.Vector3();
         const abans = camVals(STORY[BEATS[i - 1].id].cam);
         // Amb fosa a negre, el muntatge comença quan la pantalla ja és negra
-        const t0 = s.jump ? dur * 0.37 : 0;
+        const t0 = s.jump ? dur * 0.37 : s.talla || 0;
         tl.fromTo(
           pr,
           { u: 0 },
@@ -470,6 +470,7 @@ export function createDirector({ engine, P, items, audio, moments, onBeatChange,
     goTo,
     chapterProgress,
     sceneVisible,
+    ranges,
     get index() {
       return curIdx;
     },

@@ -63,7 +63,7 @@ export function createPreloader({ reducedMotion }) {
   return {
     // Gamma detectada (es mostra petit sota el botó)
     setTier(label, reason) {
-      if (tierEl) tierEl.textContent = `Qualitat gràfica: ${label} (${reason}) · Tecla S: mode segur amb imatges fixes`;
+      if (tierEl) tierEl.textContent = `Qualitat gràfica: ${label} (${reason}) · B: gamma baixa · S: mode segur, sense 3D · F: pantalla completa · M: so`;
     },
     setProgress(p) {
       gsap.to(S, {
@@ -75,7 +75,8 @@ export function createPreloader({ reducedMotion }) {
     },
     // Espera el gest que activa l'àudio
     // La tecla P obre la vista del presentador sense començar (i activa el mode presentació)
-    waitForStart({ onPresenter } = {}) {
+    // Retorna què s'ha triat: 'comenca' o 'prova'. S, B, M i F no comencen: preparen l'ordinador
+    waitForStart({ onPresenter, onSafe, onSound, onFs, onLow } = {}) {
       return new Promise((resolve) => {
         btn.disabled = false;
         gsap.to(S, { noise: 0.55, duration: 1 });
@@ -90,10 +91,19 @@ export function createPreloader({ reducedMotion }) {
             document.getElementById('pre-start-hint').textContent = ok ? META.presentMode : META.presentBlocked;
             return;
           }
+          if (e.type === 'keydown') {
+            const k = e.key.toLowerCase(), eina = { s: onSafe, m: onSound, f: onFs, b: onLow }[k];
+            if (eina && !e.ctrlKey && !e.metaKey) {
+              e.preventDefault();
+              return eina();
+            }
+            // Les tecles de la fila de dalt d'un Chromebook (brillantor, volum…) no han de començar la presentació
+            if (!['enter', ' ', 'arrowright', 'pagedown', 't'].includes(k)) return;
+          }
           e.preventDefault();
           window.removeEventListener('keydown', go, true);
           root.removeEventListener('pointerdown', go);
-          resolve();
+          resolve(e.type === 'keydown' && e.key.toLowerCase() === 't' ? 'prova' : 'comenca');
         };
         window.addEventListener('keydown', go, true);
         root.addEventListener('pointerdown', go);
