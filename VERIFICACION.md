@@ -112,7 +112,6 @@ En lloc seu: science.nasa.gov, ESO, arXiv i Europe PMC.
 | m87 | P «És llum de ràdio: el taronja és afegit» | Ídem | Observació a 1,3 mm | O | Correcte |
 | eht-avui | P «Mateixa mida. Canvia la part brillant: el gas es mou» · FET | EHT, A&A 681, A79 (2024); [arXiv:2505.10333](https://arxiv.org/abs/2505.10333) | Mateix diàmetre; la zona més brillant gira uns 30° | R | Correcte. **Corregit**: ara hi ha la imatge de 2018 de debò, al costat |
 | eht-avui | Imatge de 2018 «refeta el 2025» | arXiv:2505.10333, fig. 5 (CC BY 4.0) | Reconstrucció nova de les dades de 2018 | O | Correcte. *eso2406 no és M87* 2018, sinó Sagitari A* en llum polaritzada: el prompt s'equivocava* |
-| eht-avui | G «I el 2021 va tornar a sortir» | [arXiv:2509.24593](https://arxiv.org/abs/2509.24593) | Anell de 43,9 ± 0,6 µas el 2017, 2018 i 2021 | R | Correcte |
 | sgra | P «4 milions de sols, a 27.000 anys llum» | [ESO eso2208](https://www.eso.org/public/news/eso2208-eht-mw/) | Ídem | O | Correcte |
 | sgra | P «Al cel es veuen gairebé iguals» · FET | [arXiv:2311.08680](https://arxiv.org/abs/2311.08680) i [arXiv:1906.11241](https://arxiv.org/abs/1906.11241) | 51,8 ± 2,3 µas i uns 40 µas | R | Correcte, amb el «gairebé» |
 | mites-fn | P «De lluny, atrau igual que una estrella de la mateixa massa» · FALS | NASA, Black Hole Basics | «The planets would stay in their orbits» | O | Correcte |

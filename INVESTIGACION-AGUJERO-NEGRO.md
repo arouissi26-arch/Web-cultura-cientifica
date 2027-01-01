@@ -152,11 +152,11 @@ Lectura honesta:
 ## 9. Cierre: lo que hay ahora (sustituye a las decisiones anteriores)
 
 - **Trazador nuevo** (`src/scenes/forat-negre.js`). En cada fotograma, la CPU calcula una tabla con las trayectorias (ángulo de visión × ángulo recorrido → 1/r) y la
-  tarjeta gráfica solo la lee: unas 10 lecturas por píxel en lugar de 96 pasos. Es la vía C de la maqueta. Antes el agujero se dibujaba a mitad de resolución y se ampliaba;
-  ahora, a resolución completa: cuatro veces más píxeles. Por eso **no sale más barato**: las cifras están en `AUDITORIA.md`, y no hay medidas en un Chromebook real.
+  tarjeta gráfica solo la lee: unas 10 lecturas por píxel en lugar de 96 pasos. Es la vía C de la maqueta. Antes el agujero se dibujaba a menos resolución y se ampliaba;
+  ahora, a la misma que el resto de la escena: más píxeles y más detalle. Por eso **cuesta lo mismo, no menos** (`disc`, 235 → 233 ms por software; ver `AUDITORIA.md`). No hay medidas en un Chromebook real.
 - **Caída.** El observador cae de verdad (coordenadas de Painlevé–Gullstrand) y la imagen sigue siendo válida dentro del horizonte. Antes la pantalla se ponía negra al cruzar,
   y eso era falso: NASA SVS 14576 muestra que el cielo se sigue viendo. El negro del final es narrativo.
 - **Quitado:** el chorro (no se podía calcular con el mismo modelo) y la velocidad del gas del guion.
-- **Sigue siendo aproximado:** sin rotación (Kerr), disco infinitamente fino y textura de gas ilustrativa. En pantalla lo dice: «La textura del gas és il·lustrativa».
+- **Sigue siendo aproximado:** sin rotación (Kerr), disco con tres capas de gas (una sola en gama baja) y textura de gas ilustrativa. En pantalla lo dice: «La textura del gas és il·lustrativa».
 - **Sonido:** Perseo suena 6,7 s al llegar a `c3` y se apaga antes de que nadie hable.
 - Capturas de antes y después, en la misma resolución y gama: `docs/investigacion/capturas/forat-*.jpg`.

@@ -360,3 +360,120 @@ fps de un portátil. Si no llega, la resolución baja sola, y están `?gamma=bai
 - Un pase entero en tiempo real, con las cuatro personas.
 - Júpiter y Tità siguen sin compararse con una foto real (Commons no las sirvió).
 - Las naves y aparatos hechos por código (Clipper, LIGO, cilindro de Weber, microondas, antenas) no se han medido contra planos.
+
+## 10. Prompt 4 · Cierre
+
+Punto de partida: `bb988c4`. Todo se ha mirado en **gama baja**, que es lo que tocará en el Chromebook. Comparación de partida y final a 1366×768 y 1920×1080.
+
+### Lo peor, primero
+1. **Nadie lo ha visto en un Chromebook ni con una tarjeta gráfica.** Aquí se dibuja por software. Las cifras de abajo comparan versiones; no son fps.
+2. **El agujero negro es mucho mejor, pero no más barato.** Ahora va a la misma resolución que el resto de la escena (antes, a menos y borroso) y cuesta lo mismo (`disc`, 235 → 233 ms).
+   Con `huygens` y `gw170817`, es lo que hay que mirar primero con la tecla `T`.
+3. **El archivo pasa de 25 MB: 26,4 MB (25,2 MiB).** El motivo son los vídeos del modo seguro (6,8 MB). El prompt lo permitía con esa condición.
+4. **El tiempo está calculado** (130 palabras por minuto más los silencios), no cronometrado con personas. No hay margen.
+5. **Un fallo que venía de antes y que no vi hasta la última ronda:** en `m87`, el paso «nuestra simulación → como la vería el EHT → la foto
+   real» no se veía nunca. La simulación se quedaba nítida y la foto entraba de golpe. Ya funciona, y ahora hay una prueba (`scripts/recorregut.cjs`) que llega a cada
+   beat de tres maneras y las compara.
+
+### Nota por beat
+
+Se ha puntuado la captura en gama baja, como si hubiera que suspenderla: ¿se entiende desde la última fila?, ¿la imagen demuestra lo que dice el texto?, ¿es bonita?
+
+| Beat | Antes | Ahora | Qué ha cambiado, o por qué no llega a 8 |
+|---|:-:|:-:|---|
+| Intro | 5 | 8 | El montaje final parpadeaba a 4,5 destellos por segundo; ahora, a 2 como mucho. Y entre titulares vuelve a haber negro |
+| titol | 8 | 8 | Igual |
+| credits | 4 | 8 | Nombres de verdad en lugar de `[Nom N]` |
+| llegenda | 7 | 7 | **Es una tabla de ocho etiquetas.** Se explica hablando, y hace falta para entender el resto |
+| c1 | 7 | 8 | Europa tapa a Júpiter: la luna es la protagonista |
+| europa | 8 | 8 | Texto más corto |
+| europa-tall | 8 | 8 | Grosor corregido: 15–25 km |
+| marees | 7 | 8 | Europa grande, sola, y texto debajo. Al llegar, primero se cierra el corte y después se estira |
+| europa-co2 | 8 | 8 | «Vindria de l'oceà», no «probablement» |
+| encelad | 8 | 8 | Las dos lunas, centradas y grandes |
+| gueisers | 8 | 9 | Cassini cruza los chorros a contraluz |
+| mite-vida | 5 | 8 | Antes, texto sobre negro. Ahora se ve Encèlad con la nave |
+| tita | 8 | 8 | Plano más cercano |
+| huygens | 9 | 9 | Mismo plano. Sigue siendo de lo más pesado |
+| clipper | 8 | 8 | Sin día exacto, que no aportaba nada |
+| c2 | 3 | 8 | De una rejilla que no se veía a dos agujeros en una lámina iluminada |
+| espaitemps | 3 | 8 | Lo mismo. La malla sigue siendo una metáfora, y la etiqueta lo dice |
+| hulse | 7 | 8 | El haz barre la pantalla y se convierte en el láser de LIGO |
+| ligo | 8 | 8 | Igual, con la entrada desde `hulse` |
+| fusio | 4 | 9 | Los dos agujeros, solos y en grande. Después, los datos |
+| dades | 6 | 8 | Gráfico un 50 % más alto y en el centro |
+| gw170817 | 8 | 8 | «Ones i llum del mateix xoc»: antes decía «alhora», y no fue a la vez |
+| mites-ones | 8 | 8 | Textos afinados |
+| ones-avui | 8 | 8 | «Ja en són 490»: una cifra, un vistazo |
+| c3 | 6 | 8 | Anillo con el cielo curvado alrededor |
+| que-es | 4 | 8 | Restos de la supernova deformados por el agujero. Antes, un aro gris |
+| disc | 4 | 9 | Ver la comparación de capturas. Es el plano de la obra |
+| caiguda | 2 | 8 | Antes, texto sobre negro. Ahora se está cayendo de verdad: el cielo y el disco pasan al lado |
+| silenci | 8 | 8 | Negro y silencio a propósito |
+| eht | 8 | 8 | Comparación más fácil de imaginar: leer un periódico en Nova York desde París |
+| m87 | 7 | 9 | Ya se ve el paso de simulación a resolución del EHT y a foto. La foto, a sangre |
+| eht-avui | 5 | 9 | La imagen real de 2018 al lado de la de 2017. Antes se repetía la de 2017 |
+| sgra | 7 | 8 | Tamaños a la misma escala del cielo |
+| mites-fn | 4 | 8 | El Sol se cambia por un agujero y la Tierra sigue en su órbita. Antes, texto sobre una foto apagada |
+| c4 | 3 | 8 | Campo profundo real del Webb. Antes, negro con puntos |
+| frb | 8 | 8 | El sonido ya no suena si se pasa de largo |
+| magnetar | 8 | 8 | Más cerca |
+| peryton | 8 | 8 | Frase más clara |
+| webb | 8 | 8 | «Surt ultraviolada», que es lo correcto |
+| lrd | 8 | 8 | Fuentes al día |
+| lrd-mites | 7 | 7 | **Es texto y seis recortes.** Son los recortes reales, y prefiero eso a inventar una escena |
+| orc | 7 | 8 | La esfera, centrada |
+| vora | 8 | 8 | «No és una paret», para no afirmar lo contrario |
+| tornada | 8 | 8 | Acaba en negro a propósito |
+| terra | 9 | 9 | Igual |
+| outro | 6 | 7 | **Una palabra sobre estrellas.** Es la pantalla de las preguntas: no debe distraer |
+| roll | 5 | 5 | **Letra que no se lee desde la clase.** Son las fuentes completas; sirven para consultarlas, no para leerlas en voz alta |
+
+La nota la pongo yo mismo, que soy quien lo ha hecho. Vale más la opinión de alguien que no lo haya visto nunca.
+
+### Sonido
+- Antes: 3 de 45 beats por debajo de −60 dB cuando empieza a hablar quien presenta. Ahora: **45 de 45**. Cifras en `docs/mesures/silenci-abans.txt` y `silenci-despres.txt`.
+- «Antes» se midió con el beat en reposo; «ahora», con la mezcla calculada desde que empieza el turno de palabra.
+- Nadie lo ha oído en los altavoces de una clase. Solo sé que no se solapa con la voz, no que suene bien.
+
+### Coste
+Milisegundos por fotograma en gama baja a 1366×768, dibujando **por software**, una medida detrás de otra. Menos es mejor; no son fps de ningún ordenador.
+
+| | huygens | gw170817 | disc | que-es | caiguda | gueisers | orc | europa |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|
+| Antes | 244 | 296 | 235 | 243 | 131 | 142 | 160 | 133 |
+| Ahora | 211 | 262 | 233 | 175 | 144 | 141 | 134 | 122 |
+
+| | europa-tall | m87 | mites-fn | ligo | tita | c2 | espaitemps | fusio |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|
+| Antes | 181 | 236 | 243 | 181 | 162 | 97 | 97 | 94 |
+| Ahora | 120 | 73 | 77 | 108 | 96 | 112 | 108 | 104 |
+
+Media de los 46: 131 → 110 ms (un 17 % menos). Suben `c2`, `espaitemps`, `fusio` (la lámina ahora tiene luz) y `caiguda` (antes no se veía nada). `m87` y `mites-fn` bajan
+tanto porque antes calculaban el agujero debajo de la foto. Entre una tanda y otra hay un 10–20 % de ruido. La gama baja también dibuja menos píxeles que antes (950×534 en lugar de 1024×576).
+
+### Seguridad
+- **Modo seguro automático:** en un ordenador frenado a propósito salta a los 6 s. En la prueba sin frenar: toda la presentación con tres parones de un segundo y medio, y no salta.
+- **Modo seguro con vídeos**, abriendo el archivo con doble clic y sin WebGL: vídeo, textos y sonido van a la vez (menos de 0,05 s de diferencia).
+- **Destellos:** medidos sobre vídeo. La introducción pasaba del límite de 3 por segundo (4,5 en el montaje final) y venía de antes: **corregida**, 2 como mucho.
+  Los diez vídeos y `c2`, `hulse`, `gw170817`, `frb`, `magnetar` y `peryton`: 1 como mucho en zonas grandes. Se repite con `scripts/flaixos.py`. Los demás beats, quietos, se han mirado a ojo.
+- **Memoria gráfica**, entre 44 y 120 MB según el capítulo: se libera lo que queda lejos.
+- **Memoria total:** el navegador entero ocupa aquí unos 1,5 GB con la web abierta (0,4 GB vacío). Cabe en un equipo de 4 GB, pero justo: hay que cerrar las demás pestañas.
+  No se ha probado en uno de verdad. Se abre en unos 5 s.
+
+### Recorrido
+- Los 46 beats del archivo final, llegando de tres maneras (avanzando, retrocediendo y saltando): **0 errores de consola y el mismo estado**. Solo cambian las animaciones que aún están en marcha.
+- Gamas baja (1366×768 y 1920×1080), media y alta: 0 errores y ninguna escena vacía.
+- `maquetacio` en cinco tamaños, `revisa` y `text-sencer`: sin problemas. `c2` tenía poco contraste (4,9:1) y se ha corregido.
+- Etiquetas miradas en movimiento en las 45 transiciones. Se corrigieron restos en `c2`, `encelad`, `marees` y `lrd`.
+
+### Lo que pedía el prompt y no está
+- **El destello de la kilonova no se convierte en el agujero de `c3`**: entre los dos hay dos beats (`mites-ones` y `ones-avui`). Habría que reordenar el capítulo 2.
+- **Sin chorro** en el agujero: el que había parecía una barra gris. El prompt prefería ninguno a uno falso.
+- **`eso2406` no es M87\* en 2018**, como decía el prompt, sino Sagitari A\* en luz polarizada. La de 2018 sale de arXiv:2505.10333 (CC BY 4.0).
+- **Introducción y título** no tienen vídeo en el modo seguro: la intro es texto y funciona igual.
+
+### No comprobado
+- Chromebook, tarjeta gráfica, proyector y altavoces de verdad. El proyector se ha simulado.
+- Un ensayo con las cuatro personas y un reloj.
+- Cinco fuentes que no dejan leer el texto completo desde aquí; están marcadas con la letra C en `VERIFICACION.md`.

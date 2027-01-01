@@ -1,4 +1,5 @@
-// Dues proves: node scripts/prova-eines.cjs <html> prova → fa servir la tecla T i desa la taula; … segur → un ordinador massa lent ha de passar sol al mode segur
+// Tres proves: node scripts/prova-eines.cjs <html> prova → fa servir la tecla T i desa la taula; … segur → un ordinador massa lent ha de passar sol al mode segur; … no-segur → un de ràpid,
+// amb tres entrebancs d'un segon i mig, NO hi ha de passar
 const { chromium } = require('playwright'), path = require('path');
 (async () => {
   const [, , html, que, out = '/tmp/prova.jpg'] = process.argv;
@@ -21,6 +22,18 @@ const { chromium } = require('playwright'), path = require('path');
   } else {
     await p.keyboard.press('Enter');
     for (let k = 0; k < 150; k++) { if (await p.evaluate(() => !!window.__ULTIMA?.scenes)) break; await p.waitForTimeout(300); await p.keyboard.press('x'); }
+    if (que === 'no-segur') {
+      await p.evaluate(() => { const U = window.__ULTIMA; window.__n = 0; U.engine.render = () => { if (window.__frena) { const t = performance.now(); while (performance.now() - t < 1500); window.__frena = 0; window.__n++; } }; });
+      const n = await p.evaluate(() => window.__ULTIMA.director.beats.length);
+      for (let i = 1; i < n; i++) {
+        if (i % 12 === 0) await p.evaluate(() => { window.__frena = 1; });
+        await p.keyboard.press('ArrowRight'); await p.waitForTimeout(1200); await p.keyboard.press('ArrowRight'); await p.waitForTimeout(900);
+        if (await p.evaluate(() => window.__ULTIMA.safe.on)) { console.log('MAL: ha saltat al beat', i); break; }
+        if (await p.evaluate((n) => window.__ULTIMA.director.index >= n - 1, n)) break;
+      }
+      console.log('mode segur:', await p.evaluate(() => window.__ULTIMA.safe.on), '· entrebancs', await p.evaluate(() => window.__n), '· últim beat', await p.evaluate(() => window.__ULTIMA.director.index));
+      return b.close();
+    }
     await p.evaluate(() => { const U = window.__ULTIMA, r = U.engine.render; U.engine.render = (dt) => { r(dt); const t = performance.now(); while (performance.now() - t < 180); }; }); // ordinador que no pot
     const t0 = Date.now();
     await p.keyboard.press('ArrowRight');

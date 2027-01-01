@@ -154,7 +154,7 @@ export function createIntro({ audio, reducedMotion, title, P }) {
       if (reducedMotion) {
         tl.fromTo(img, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6 }, f);
       } else {
-        tl.fromTo(img, { autoAlpha: 0, scale: 1.12, filter: 'brightness(2.6) saturate(0.4)' }, { autoAlpha: 1, scale: 1.0, filter: 'brightness(1) saturate(1)', duration: 2.2, ease: 'expo.out' }, f);
+        tl.fromTo(img, { autoAlpha: 0, scale: 1.12, filter: 'brightness(2.6) saturate(0.4)' }, { autoAlpha: 1, scale: 1.0, filter: 'brightness(1) saturate(1)', duration: 2, ease: 'expo.out' }, f); // ha d'acabar abans del tall a negre; si no, la foto tornava
       }
       tl.fromTo([kind, cap.box], { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 }, f + 0.15);
       // Tall a negre
@@ -168,11 +168,14 @@ export function createIntro({ audio, reducedMotion, title, P }) {
     if (!reducedMotion) {
       // Muntatge que s'accelera: el clímax ja és dins de la mostra «intro»
       tl.call(() => ticker && gsap.to(ticker, { timeScale: 8, duration: 3, ease: 'power2.in' }), null, M);
+      const FOSC = [4, 6, 1, 0, 2, 3, 5, 7]; // Encèlad, Clipper, M87*, malla, magnetar, Sagitari A*, Europa, CHIME
       let tt = M;
       for (let k = 0; k < 16; k++) {
         const d = Math.max(0.07, 0.32 * Math.pow(0.86, k));
-        const img = imgs[k % N];
-        tl.set(img, { autoAlpha: 1, scale: 1 + k * 0.03, filter: 'brightness(1.2)' }, tt);
+        // Seguretat (epilèpsia fotosensible): menys de 3 flaixos per segon. Cada foto aguanta dos cops de la música, amb un salt
+        // de zoom, i van de la més fosca a la més clara: la llum només puja, no parpelleja
+        const img = imgs[FOSC[(k >> 1) % N]];
+        tl.set(img, { autoAlpha: 1, scale: 1 + (k & 1) * 0.16 + k * 0.01, filter: 'brightness(1)' }, tt);
         tl.set(img, { autoAlpha: 0 }, tt + d);
         tt += d;
       }

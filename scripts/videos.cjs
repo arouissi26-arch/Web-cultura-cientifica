@@ -16,7 +16,7 @@ fs.mkdirSync(TMP, { recursive: true });
     const ev = {};
     for (const id of [...Object.keys(REPOS), ...Object.keys(SONS)]) if (fs.existsSync(`${TMP}/${id}.json`)) ev[id] = JSON.parse(fs.readFileSync(`${TMP}/${id}.json`, 'utf8'));
     fs.writeFileSync(`${OUT}/esdeveniments.json`, JSON.stringify(ev) + '\n');
-    const CRF = process.env.CRF || '36';
+    const CRF = process.env.CRF || '43';
     await Promise.all(Object.keys(REPOS).filter((id) => fs.existsSync(`${TMP}/${id}.mkv`)).map((id) => new Promise((ok) => {
       const args = (p) => ['-v', 'error', '-y', '-i', `${TMP}/${id}.mkv`, '-c:v', 'libvpx-vp9', '-b:v', '0', '-crf', CRF, '-row-mt', '1', '-g', '240', '-pix_fmt', 'yuv420p', '-color_range', 'tv', '-deadline', 'good', '-cpu-used', p === 1 ? '4' : '1', '-pass', String(p), '-passlogfile', `${TMP}/${id}`, '-an', ...(p === 1 ? ['-f', 'null', '-'] : [`${OUT}/${id}.webm`])];
       spawn(FF, args(1), { stdio: 'inherit' }).on('close', () => spawn(FF, args(2), { stdio: 'inherit' }).on('close', ok));
@@ -25,7 +25,7 @@ fs.mkdirSync(TMP, { recursive: true });
     return;
   }
   const llista = que === 'sons' ? Object.keys(SONS) : ids.split(',');
-  const { b, p } = await obre(html, { w: que === 'sons' ? 320 : 1280, h: que === 'sons' ? 180 : 720, gamma: que === 'sons' ? 'baixa' : 'alta' });
+  const { b, p } = await obre(html, { w: que === 'sons' ? 320 : +(process.env.AMPLE || 1280), h: que === 'sons' ? 180 : +(process.env.AMPLE || 1280) * 0.5625, gamma: que === 'sons' ? 'baixa' : process.env.GAMMA || 'alta' });
   await p.evaluate(() => {
     const U = window.__ULTIMA;
     if (U.engine.grain) U.engine.grain.blendMode.opacity.value = 0;
@@ -44,7 +44,7 @@ fs.mkdirSync(TMP, { recursive: true });
     await p.evaluate(() => { window.__dibuixa = false; });
     await ves(p, ant, 14); // el beat anterior, acabat i en repòs
     await p.evaluate((v) => { window.__dibuixa = v; window.__rellotge.pas(33); window.__ev.length = 0; window.__t0 = window.__rellotge.t; window.__ULTIMA.director.next(); }, que !== 'sons');
-    const n = Math.round((dur + (REPOS[id] ?? SONS[id])) * 30);
+    const n = Math.round((dur + (REPOS[id] ?? SONS[id] ?? 8)) * 30);
     const ff = que === 'sons' ? null : spawn(FF, ['-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', '30', '-i', '-', '-c:v', 'copy', `${TMP}/${id}.mkv`], { stdio: ['pipe', 'inherit', 'inherit'] });
     for (let k = 0; k < n; k++) {
       const d = await p.evaluate((g) => { window.__rellotge.pas(1000 / 30); return g ? document.getElementById('gl').toDataURL('image/jpeg', 0.96).slice(23) : ''; }, !!ff);
